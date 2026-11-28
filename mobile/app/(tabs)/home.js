@@ -62,6 +62,7 @@ import { claimLeoNudge, currentLeoNudgeWindow, getLeoNudge } from "../../lib/leo
 import { contextualLeoLine } from "../../lib/leoLines";
 import { useLessonTabsHidden } from "../../lib/lessonNavigation";
 import { casesDoneToday } from "../../lib/homeSteps";
+import { useWidgetSync } from "../../hooks/useWidgetSync";
 const MARKET_ILLUSTRATIONS = {
   aerospace: require("../../assets/illustrations/aerospace.png"),
   ai: require("../../assets/illustrations/ai.png"),
@@ -166,6 +167,16 @@ function HomeScreenContent() {
     fetchData,
     onRefresh
   } = homeData;
+  useWidgetSync({
+    ready: !loading && !authLoading && !progressLoading && !xpLoading,
+    userId: user?.id,
+    marketId: selectedMarketLocal,
+    streak,
+    lessonDone: Boolean(lessonCompletedToday),
+    completionDay: dailyCompletion?.completion_date,
+    drillsCompleted: dailyCompletion?.drills_completed,
+    gamesCompleted: dailyCompletion?.games_completed
+  });
   const { evaluateRewards } = useCollectibles(selectedMarket || void 0);
   const { canFreeze, freezesUsedThisWeek, maxFreezes, useFreeze } = useStreakFreeze(
     selectedMarketLocal || void 0,

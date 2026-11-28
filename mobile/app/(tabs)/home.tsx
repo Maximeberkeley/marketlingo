@@ -81,6 +81,7 @@ import { claimLeoNudge, currentLeoNudgeWindow, getLeoNudge } from '../../lib/leo
 import { contextualLeoLine } from '../../lib/leoLines';
 import { useLessonTabsHidden } from '../../lib/lessonNavigation';
 import { casesDoneToday } from '../../lib/homeSteps';
+import { useWidgetSync } from '../../hooks/useWidgetSync';
 
 
 const MARKET_ILLUSTRATIONS: Record<string, any> = {
@@ -181,6 +182,17 @@ function HomeScreenContent() {
     streakRiskHours, socialNudge, tomorrowLesson,
     loading, refreshing, currentDay, learningGoal, fetchData, onRefresh,
   } = homeData;
+  // Home-screen widgets mirror the streak and today's path shown here.
+  useWidgetSync({
+    ready: !loading && !authLoading && !progressLoading && !xpLoading,
+    userId: user?.id,
+    marketId: selectedMarketLocal,
+    streak,
+    lessonDone: Boolean(lessonCompletedToday),
+    completionDay: dailyCompletion?.completion_date,
+    drillsCompleted: dailyCompletion?.drills_completed,
+    gamesCompleted: dailyCompletion?.games_completed,
+  });
   const { evaluateRewards } = useCollectibles(selectedMarket || undefined);
 
   const { canFreeze, freezesUsedThisWeek, maxFreezes, useFreeze } = useStreakFreeze(

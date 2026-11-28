@@ -2,7 +2,7 @@
   "expo": {
     "name": "MarketLingo",
     "slug": "marketlingo",
-    "version": "1.2.4",
+    "version": "1.2.5",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -39,7 +39,12 @@
       "associatedDomains": [
         "applinks:market-verse.com",
         "applinks:www.market-verse.com"
-      ]
+      ],
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.app.marketlingo.aerospace"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -83,6 +88,7 @@
       ],
       "expo-web-browser",
       "expo-font",
+      "@bacons/apple-targets",
       "./plugins/withIosReleaseVersion",
       "./plugins/withFmtXcodeFix"
     ],
