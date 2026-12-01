@@ -34,6 +34,17 @@ enum MLColor {
     static let night = Color(red: 49 / 255, green: 46 / 255, blue: 74 / 255)
     static let dusk = Color(red: 224 / 255, green: 231 / 255, blue: 241 / 255)
     static let surface = Color(UIColor.systemBackground)
+
+    // The night-violet scene shared with the lesson-complete screen in the app.
+    static let night0 = Color(red: 14 / 255, green: 10 / 255, blue: 34 / 255)
+    static let night1 = Color(red: 26 / 255, green: 18 / 255, blue: 64 / 255)
+    static let night2 = Color(red: 42 / 255, green: 24 / 255, blue: 99 / 255)
+    static let violet = Color(red: 139 / 255, green: 92 / 255, blue: 246 / 255)
+    static let lavender = Color(red: 196 / 255, green: 181 / 255, blue: 253 / 255)
+    static let gold = Color(red: 251 / 255, green: 191 / 255, blue: 36 / 255)
+    static let goldSoft = Color(red: 253 / 255, green: 230 / 255, blue: 138 / 255)
+    static let ember = Color(red: 251 / 255, green: 146 / 255, blue: 60 / 255)
+    static let muted = Color(red: 237 / 255, green: 233 / 255, blue: 254 / 255).opacity(0.66)
 }
 
 struct MLTerm: Codable, Hashable {
