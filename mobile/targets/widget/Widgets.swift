@@ -2,87 +2,42 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-// All three widgets share the night-violet scene from the app's lesson-complete screen: a deep gradient,
-// a soft glow where the eye should go, a few gold sparkles, gold for what was earned, violet for what's next.
-// WidgetKit draws still frames, so the "motion" is the system's own transitions between entries: Leo pops,
-// numbers roll and the flip card pushes over when a button is tapped or the timeline moves on.
+// The widgets speak the app's own language (see app/daily-leo.tsx and Home): the theme's plain
+// background, a small purple eyebrow over a heavy headline, Leo, the orange streak badge and purple
+// buttons. Light or dark follows the phone. The only motion is the system's own transitions:
+// Leo swaps with a soft pop, numbers roll and the flip card slides between front and back.
 
-// MARK: - Shared look
+// MARK: - Shared pieces
 
-struct MLSparkles: View {
-    static let points: [(x: CGFloat, y: CGFloat, size: CGFloat, alpha: Double)] = [
-        (0.12, 0.16, 9, 0.75), (0.86, 0.10, 7, 0.55), (0.62, 0.30, 5, 0.45), (0.08, 0.72, 6, 0.4), (0.94, 0.58, 8, 0.5),
-    ]
+struct MLEyebrow: View {
+    let text: String
 
     var body: some View {
-        GeometryReader { geo in
-            ForEach(Array(MLSparkles.points.enumerated()), id: \.offset) { _, p in
-                Image(systemName: "sparkle")
-                    .font(.system(size: p.size, weight: .bold))
-                    .foregroundStyle(MLColor.goldSoft.opacity(p.alpha))
-                    .position(x: geo.size.width * p.x, y: geo.size.height * p.y)
-            }
-        }
-        .accessibilityHidden(true)
+        Text(text.uppercased())
+            .font(.system(size: 10, weight: .black))
+            .tracking(1.1)
+            .foregroundStyle(MLColor.accent)
+            .lineLimit(1)
+            .widgetAccentable()
     }
 }
 
-/// The widget background: night gradient, a glow at `center`, an optional warm core, sparkles.
-struct MLNight: View {
-    var glow: Color = MLColor.violet
-    var center: UnitPoint = .bottomTrailing
-    var radius: CGFloat = 150
-    var warm = false
-    var sparkles = true
-
-    var body: some View {
-        ZStack {
-            LinearGradient(colors: [MLColor.night0, MLColor.night1, MLColor.night2],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [glow.opacity(0.6), glow.opacity(0.18), glow.opacity(0)],
-                           center: center, startRadius: 0, endRadius: radius)
-            if warm {
-                RadialGradient(colors: [MLColor.goldSoft.opacity(0.42), MLColor.gold.opacity(0)],
-                               center: center, startRadius: 0, endRadius: radius * 0.55)
-            }
-            if sparkles { MLSparkles() }
-        }
-    }
-}
-
-/// A soft halo to sit behind Leo.
-struct MLHalo: View {
-    let color: Color
-    let size: CGFloat
-
-    var body: some View {
-        Circle()
-            .fill(RadialGradient(colors: [color.opacity(0.55), color.opacity(0.2), color.opacity(0)],
-                                 center: .center, startRadius: 0, endRadius: size / 2))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
-}
-
-struct MLStreakPill: View {
+struct MLStreakBadge: View {
     let streak: Int
-    var glowing = false
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "flame.fill")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(MLColor.ember)
-                .shadow(color: MLColor.ember.opacity(glowing ? 0.9 : 0.4), radius: glowing ? 6 : 3)
             Text("\(streak)")
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                .foregroundStyle(Color.white)
+                .font(.system(size: 14, weight: .black))
                 .contentTransition(.numericText(value: Double(streak)))
         }
+        .foregroundStyle(MLColor.streak)
         .padding(.horizontal, 9)
         .padding(.vertical, 4)
-        .background(Color.white.opacity(0.1), in: Capsule())
-        .overlay(Capsule().strokeBorder(MLColor.goldSoft.opacity(glowing ? 0.6 : 0.3), lineWidth: 1))
+        .background(MLColor.streakSurface, in: Capsule())
+        .overlay(Capsule().strokeBorder(MLColor.streakBorder, lineWidth: 1))
         .widgetAccentable()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(streak) day streak")
@@ -92,11 +47,9 @@ struct MLStreakPill: View {
 // MARK: - Leo
 
 struct MLLook {
+    let eyebrow: String
     let image: String
     let line: String
-    let glow: Color
-    let warm: Bool
-    let urgent: Bool
     let imageHeight: CGFloat
 }
 
@@ -116,35 +69,28 @@ enum MLMood {
 
     static func look(for entry: MLEntry) -> MLLook {
         guard entry.signedIn else {
-            return MLLook(image: "LeoWaving", line: "Open MarketLingo to start.",
-                          glow: MLColor.violet, warm: false, urgent: false, imageHeight: 92)
+            return MLLook(eyebrow: "MarketLingo", image: "LeoWaving", line: "Open the app to start.", imageHeight: 92)
         }
         if entry.lessonDone {
             if entry.poked {
                 let pick = donePokes[max(0, entry.pokeCount - 1) % donePokes.count]
-                return MLLook(image: pick.image, line: pick.line,
-                              glow: MLColor.gold, warm: true, urgent: false, imageHeight: 92)
+                return MLLook(eyebrow: "Done today", image: pick.image, line: pick.line, imageHeight: 92)
             }
-            return MLLook(image: "LeoCelebrating", line: "Today’s done. Your streak is safe.",
-                          glow: MLColor.gold, warm: true, urgent: false, imageHeight: 92)
+            return MLLook(eyebrow: "Done today", image: "LeoCelebrating", line: "Your streak is safe.", imageHeight: 92)
         }
         if entry.poked {
             let pick = pokes[max(0, entry.pokeCount - 1) % pokes.count]
-            return MLLook(image: pick.image, line: pick.line,
-                          glow: MLColor.violet, warm: false, urgent: false, imageHeight: 92)
+            return MLLook(eyebrow: "Leo", image: pick.image, line: pick.line, imageHeight: 92)
         }
         let hour = MLDay.hour(entry.date)
         if hour < MLDay.wakeHour {
-            return MLLook(image: "LeoSleeping", line: "Wake me when you’re ready.",
-                          glow: MLColor.lavender, warm: false, urgent: false, imageHeight: 68)
+            return MLLook(eyebrow: "Good morning", image: "LeoSleeping", line: "Wake me when you’re ready.", imageHeight: 66)
         }
         if hour >= MLDay.eveningHour {
             let line = entry.streak != nil ? "Don’t let the streak slip tonight." : "Still time for today’s lesson."
-            return MLLook(image: "LeoRain", line: line,
-                          glow: MLColor.ember, warm: false, urgent: true, imageHeight: 90)
+            return MLLook(eyebrow: "Tonight", image: "LeoRain", line: line, imageHeight: 90)
         }
-        return MLLook(image: "LeoWaving", line: "Today’s lesson is ready.",
-                      glow: MLColor.violet, warm: false, urgent: false, imageHeight: 92)
+        return MLLook(eyebrow: "Today", image: "LeoWaving", line: "Today’s lesson is ready.", imageHeight: 92)
     }
 }
 
@@ -154,52 +100,37 @@ struct LeoWidgetView: View {
     var body: some View {
         let look = MLMood.look(for: entry)
         ZStack(alignment: .bottomTrailing) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
-                    if let streak = entry.streak {
-                        MLStreakPill(streak: streak, glowing: look.urgent || entry.lessonDone)
-                    }
-                    if entry.lessonDone {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(MLColor.gold)
-                            .shadow(color: MLColor.gold.opacity(0.8), radius: 5)
-                            .widgetAccentable()
-                            .accessibilityLabel("Today’s lesson done")
-                    }
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                MLEyebrow(text: look.eyebrow)
                 Text(look.line)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
+                    .font(.system(size: 16, weight: .black))
+                    .foregroundStyle(MLColor.textPrimary)
                     .lineLimit(4)
-                    .minimumScaleFactor(0.75)
-                    .frame(maxWidth: 88, alignment: .leading)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: 92, alignment: .leading)
                     .contentTransition(.opacity)
                 Spacer(minLength: 0)
+                if let streak = entry.streak {
+                    MLStreakBadge(streak: streak)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
             Button(intent: PokeLeoIntent()) {
-                ZStack {
-                    MLHalo(color: look.glow, size: look.imageHeight * 1.5)
-                    Image(look.image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: look.imageHeight)
-                        .shadow(color: look.glow.opacity(0.55), radius: 10)
-                }
-                .id(look.image)
-                .transition(.scale(scale: 0.8).combined(with: .opacity))
+                Image(look.image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: look.imageHeight)
+                    .id(look.image)
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
             .buttonStyle(.plain)
-            .padding(.trailing, -10)
-            .padding(.bottom, -8)
+            .padding(.trailing, -6)
+            .padding(.bottom, -4)
             .accessibilityLabel("Poke Leo")
         }
         .widgetURL(MLStore.homeURL)
-        .containerBackground(for: .widget) {
-            MLNight(glow: look.glow, center: .bottomTrailing, radius: 150, warm: look.warm)
-        }
+        .containerBackground(for: .widget) { MLColor.bg }
     }
 }
 
@@ -259,24 +190,16 @@ struct MLStepRing: View {
     var body: some View {
         ZStack {
             if step.done {
-                Circle()
-                    .fill(MLColor.gold)
-                    .shadow(color: MLColor.gold.opacity(0.75), radius: 5)
+                Circle().fill(MLColor.accentFill)
                 Image(systemName: "checkmark")
                     .font(.system(size: 9, weight: .black))
-                    .foregroundStyle(MLColor.night0)
+                    .foregroundStyle(Color.white)
             } else {
-                Circle().stroke(Color.white.opacity(0.16), lineWidth: 3)
+                Circle().stroke(MLColor.border, lineWidth: 3)
                 Circle()
                     .trim(from: 0, to: step.fraction)
-                    .stroke(MLColor.violet, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(MLColor.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                if step.next {
-                    Circle()
-                        .fill(MLColor.violet)
-                        .frame(width: 7, height: 7)
-                        .shadow(color: MLColor.violet, radius: 4)
-                }
             }
         }
         .frame(width: 22, height: 22)
@@ -292,12 +215,12 @@ struct MLStepRow: View {
             MLStepRing(step: step)
             VStack(alignment: .leading, spacing: 0) {
                 Text(step.name)
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundStyle(step.done ? Color.white.opacity(0.7) : Color.white)
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundStyle(MLColor.textPrimary)
                     .lineLimit(1)
                 Text(step.detail)
-                    .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                    .foregroundStyle(step.done ? MLColor.goldSoft : (step.next ? MLColor.lavender : MLColor.muted))
+                    .font(.system(size: 10.5, weight: .bold))
+                    .foregroundStyle(step.next ? MLColor.accent : MLColor.textSecondary)
                     .lineLimit(1)
                     .contentTransition(.opacity)
             }
@@ -305,15 +228,8 @@ struct MLStepRow: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 6)
-        .background {
-            if step.next {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(MLColor.violet.opacity(0.22))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(MLColor.violet.opacity(0.55), lineWidth: 1))
-                    .shadow(color: MLColor.violet.opacity(0.5), radius: 6)
-            }
-        }
+        .background(step.next ? MLColor.accentSoft : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -325,22 +241,18 @@ struct TodayPathView: View {
         let done = MLPath.doneCount(for: entry)
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(done == 3 ? "All done today" : "Today’s path")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundStyle(done == 3 ? MLColor.goldSoft : MLColor.lavender)
-                    .contentTransition(.opacity)
+                MLEyebrow(text: done == 3 ? "All done today" : "Today’s path")
                 Spacer(minLength: 0)
                 if entry.signedIn {
                     Text("\(done)/3")
-                        .font(.system(size: 13, weight: .black, design: .rounded))
-                        .foregroundStyle(MLColor.gold)
-                        .shadow(color: MLColor.gold.opacity(0.6), radius: 4)
+                        .font(.system(size: 12, weight: .black))
+                        .foregroundStyle(MLColor.textSecondary)
                         .contentTransition(.numericText(value: Double(done)))
-                        .widgetAccentable()
                         .accessibilityLabel("\(done) of 3 done")
                 }
             }
             .padding(.horizontal, 6)
+            .padding(.bottom, 2)
 
             if entry.signedIn {
                 ForEach(MLPath.steps(for: entry)) { step in
@@ -348,18 +260,15 @@ struct TodayPathView: View {
                 }
             } else {
                 Text("Open MarketLingo to see today’s steps.")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
+                    .font(.system(size: 15, weight: .black))
+                    .foregroundStyle(MLColor.textPrimary)
                     .padding(.horizontal, 6)
             }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(MLStore.homeURL)
-        .containerBackground(for: .widget) {
-            MLNight(glow: done == 3 ? MLColor.gold : MLColor.violet, center: .topTrailing, radius: 170,
-                    warm: done == 3, sparkles: false)
-        }
+        .containerBackground(for: .widget) { MLColor.bg }
     }
 }
 
@@ -384,19 +293,13 @@ struct MLPillLabel: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: 14, weight: .heavy, design: .rounded))
-            .foregroundStyle(filled ? MLColor.night0 : Color.white)
+            .font(.system(size: 14, weight: .heavy))
+            .foregroundStyle(filled ? Color.white : MLColor.accent)
             .lineLimit(1)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background {
-                if filled {
-                    Capsule().fill(MLColor.gold).shadow(color: MLColor.gold.opacity(0.6), radius: 6)
-                } else {
-                    Capsule().fill(Color.white.opacity(0.1))
-                        .overlay(Capsule().strokeBorder(MLColor.lavender.opacity(0.35), lineWidth: 1))
-                }
-            }
+            .padding(.vertical, 9)
+            .background(filled ? MLColor.accentFill : MLColor.accentSoft,
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -418,41 +321,28 @@ struct FlipCardView: View {
             }
         }
         .widgetURL(MLStore.homeURL)
-        .containerBackground(for: .widget) {
-            MLNight(glow: entry.termFlipped ? MLColor.gold : MLColor.violet,
-                    center: entry.termFlipped ? .topLeading : .trailing, radius: 220)
-        }
+        .containerBackground(for: .widget) { MLColor.bg }
     }
 
     private var header: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "sparkle")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(MLColor.gold)
-            Text("Term of the day")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                .foregroundStyle(MLColor.lavender)
+        HStack {
+            MLEyebrow(text: "Term of the day")
             Spacer(minLength: 0)
             if entry.termsSeen > 0 {
                 Text("\(entry.termsSeen) today")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundStyle(MLColor.goldSoft)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(MLColor.textSecondary)
                     .contentTransition(.numericText(value: Double(entry.termsSeen)))
             }
         }
     }
 
     private var leo: some View {
-        ZStack {
-            MLHalo(color: MLColor.violet, size: 150)
-            Image("LeoReading")
-                .resizable()
-                .scaledToFit()
-                .frame(height: 104)
-                .shadow(color: MLColor.violet.opacity(0.6), radius: 10)
-        }
-        .frame(width: 112)
-        .accessibilityHidden(true)
+        Image("LeoReading")
+            .resizable()
+            .scaledToFit()
+            .frame(height: 104)
+            .accessibilityHidden(true)
     }
 
     private func front(_ term: MLTerm) -> some View {
@@ -460,28 +350,23 @@ struct FlipCardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 header
                 Text(term.term)
-                    .font(.system(size: 30, weight: .black, design: .rounded))
-                    .foregroundStyle(Color.white)
-                    .shadow(color: MLColor.violet.opacity(0.7), radius: 8)
+                    .font(.system(size: 28, weight: .black))
+                    .foregroundStyle(MLColor.textPrimary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.55)
                     .invalidatableContent()
                 Text("Do you remember what it means?")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(MLColor.muted)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(MLColor.textSecondary)
                     .lineLimit(2)
                 Spacer(minLength: 0)
                 Button(intent: FlipTermIntent()) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 12, weight: .black))
-                        Text("Flip")
-                            .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    }
-                    .foregroundStyle(MLColor.night0)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(MLColor.gold).shadow(color: MLColor.gold.opacity(0.65), radius: 7))
+                    Text("Flip")
+                        .font(.system(size: 14, weight: .heavy))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 26)
+                        .padding(.vertical, 9)
+                        .background(MLColor.accentFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .widgetAccentable()
@@ -493,18 +378,10 @@ struct FlipCardView: View {
 
     private func back(_ term: MLTerm) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(MLColor.gold)
-                Text(term.term)
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundStyle(MLColor.goldSoft)
-                    .lineLimit(1)
-            }
+            MLEyebrow(text: term.term)
             Text(term.definition)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.white)
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(MLColor.textPrimary)
                 .lineLimit(4)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -530,8 +407,8 @@ struct FlipCardView: View {
             VStack(alignment: .leading, spacing: 6) {
                 header
                 Text("Open MarketLingo to load today’s terms.")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.white)
+                    .font(.system(size: 16, weight: .black))
+                    .foregroundStyle(MLColor.textPrimary)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

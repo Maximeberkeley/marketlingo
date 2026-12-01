@@ -26,25 +26,30 @@ enum MLStore {
     }
 }
 
+/// The app's own palette (mobile/lib/constants.ts LIGHT_COLORS / DARK_COLORS), following the phone's appearance.
 enum MLColor {
-    static let purple = Color(red: 124 / 255, green: 58 / 255, blue: 237 / 255)
-    static let orange = Color(red: 249 / 255, green: 115 / 255, blue: 22 / 255)
-    static let green = Color(red: 34 / 255, green: 197 / 255, blue: 94 / 255)
-    static let ink = Color(red: 26 / 255, green: 31 / 255, blue: 54 / 255)
-    static let night = Color(red: 49 / 255, green: 46 / 255, blue: 74 / 255)
-    static let dusk = Color(red: 224 / 255, green: 231 / 255, blue: 241 / 255)
-    static let surface = Color(UIColor.systemBackground)
+    private static func hex(_ value: UInt32, _ alpha: CGFloat = 1) -> UIColor {
+        UIColor(red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                blue: CGFloat(value & 0xFF) / 255, alpha: alpha)
+    }
 
-    // The night-violet scene shared with the lesson-complete screen in the app.
-    static let night0 = Color(red: 14 / 255, green: 10 / 255, blue: 34 / 255)
-    static let night1 = Color(red: 26 / 255, green: 18 / 255, blue: 64 / 255)
-    static let night2 = Color(red: 42 / 255, green: 24 / 255, blue: 99 / 255)
-    static let violet = Color(red: 139 / 255, green: 92 / 255, blue: 246 / 255)
-    static let lavender = Color(red: 196 / 255, green: 181 / 255, blue: 253 / 255)
-    static let gold = Color(red: 251 / 255, green: 191 / 255, blue: 36 / 255)
-    static let goldSoft = Color(red: 253 / 255, green: 230 / 255, blue: 138 / 255)
-    static let ember = Color(red: 251 / 255, green: 146 / 255, blue: 60 / 255)
-    static let muted = Color(red: 237 / 255, green: 233 / 255, blue: 254 / 255).opacity(0.66)
+    private static func pair(_ light: UIColor, _ dark: UIColor) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    }
+
+    static let bg = pair(hex(0xFFFFFF), hex(0x15171B))
+    static let card = pair(hex(0xF8F9FB), hex(0x1D2126))
+    static let border = pair(hex(0xE8EAF0), hex(0x31373F))
+    static let textPrimary = pair(hex(0x1A1F36), hex(0xF2F4F8))
+    static let textSecondary = pair(hex(0x6B7280), hex(0xAAB1BC))
+    static let accent = pair(hex(0x8B5CF6), hex(0xA78BFA))
+    static let accentFill = Color(hex(0x8B5CF6))
+    static let accentSoft = pair(hex(0x8B5CF6, 0.08), hex(0xA78BFA, 0.14))
+    static let accentMedium = pair(hex(0x8B5CF6, 0.15), hex(0xA78BFA, 0.26))
+    static let bubble = pair(hex(0xF3EEFE), hex(0x2A2440))
+    static let streak = pair(hex(0xF97316), hex(0xFB923C))
+    static let streakSurface = pair(hex(0xFFF7ED), hex(0x271B11))
+    static let streakBorder = pair(hex(0xFB923C, 0.32), hex(0xFB923C, 0))
 }
 
 struct MLTerm: Codable, Hashable {
