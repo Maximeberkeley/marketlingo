@@ -54,43 +54,81 @@ struct MLLook {
 }
 
 enum MLMood {
+    /// Picks today's line from a set, so Leo doesn't repeat himself every day.
+    static func pick<T>(_ items: [T], _ date: Date) -> T {
+        items[MLDay.dayIndex(date) % items.count]
+    }
+
     /// Lines Leo cycles through when tapped before today's lesson is done.
     static let pokes: [(image: String, line: String)] = [
-        ("LeoSassy", "Still here? I’m waiting."),
-        ("LeoThinking", "Five minutes. That’s all."),
+        ("LeoSassy", "Stop poking. Start learning."),
+        ("LeoThinking", "Five minutes. I timed it."),
+        ("LeoSassy", "I see you avoiding it."),
         ("LeoJumping", "Okay, okay. Let’s go!"),
     ]
 
     /// And once it is done.
     static let donePokes: [(image: String, line: String)] = [
         ("LeoWaving", "See you tomorrow."),
-        ("LeoJumping", "Nice work today."),
+        ("LeoJumping", "Go touch grass. You earned it."),
+        ("LeoWaving", "Still proud of you."),
+    ]
+
+    static let ready = [
+        "Today’s lesson is ready.",
+        "Five minutes. Less than a reel.",
+        "I made you a lesson. Open it.",
+        "Your lesson misses you. Weirdly.",
+        "Still faster than scrolling.",
+    ]
+
+    static let done: [(image: String, line: String)] = [
+        ("LeoCelebrating", "Your streak is safe."),
+        ("LeoJumping", "Look at you, learning things."),
+        ("LeoCelebrating", "Done already? Show-off."),
+        ("LeoJumping", "Streak safe. You may scroll."),
+    ]
+
+    static let sleepy = [
+        "Wake me when you’re ready.",
+        "Zzz… lesson… zzz…",
+        "Too early. Even for me.",
     ]
 
     static func look(for entry: MLEntry) -> MLLook {
+        let date = entry.date
         guard entry.signedIn else {
-            return MLLook(eyebrow: "MarketLingo", image: "LeoWaving", line: "Open the app to start.", imageHeight: 92)
+            return MLLook(eyebrow: "MarketLingo", image: "LeoWaving", line: "Psst. Open the app.", imageHeight: 84)
         }
         if entry.lessonDone {
             if entry.poked {
                 let pick = donePokes[max(0, entry.pokeCount - 1) % donePokes.count]
-                return MLLook(eyebrow: "Done today", image: pick.image, line: pick.line, imageHeight: 92)
+                return MLLook(eyebrow: "Done today", image: pick.image, line: pick.line, imageHeight: 84)
             }
-            return MLLook(eyebrow: "Done today", image: "LeoCelebrating", line: "Your streak is safe.", imageHeight: 92)
+            let today = pick(done, date)
+            return MLLook(eyebrow: "Done today", image: today.image, line: today.line, imageHeight: 84)
         }
         if entry.poked {
             let pick = pokes[max(0, entry.pokeCount - 1) % pokes.count]
-            return MLLook(eyebrow: "Leo", image: pick.image, line: pick.line, imageHeight: 92)
+            return MLLook(eyebrow: "Leo", image: pick.image, line: pick.line, imageHeight: 84)
         }
-        let hour = MLDay.hour(entry.date)
+        let hour = MLDay.hour(date)
         if hour < MLDay.wakeHour {
-            return MLLook(eyebrow: "Good morning", image: "LeoSleeping", line: "Wake me when you’re ready.", imageHeight: 66)
+            return MLLook(eyebrow: "Good morning", image: "LeoSleeping", line: pick(sleepy, date), imageHeight: 62)
+        }
+        // The later it gets, the more dramatic Leo becomes.
+        if hour >= MLDay.lastCallHour {
+            return MLLook(eyebrow: "Last call", image: "LeoSassy", line: "No pressure. (Pressure.)", imageHeight: 82)
+        }
+        if hour >= MLDay.lateHour {
+            let line = entry.streak.map { "Your \($0)-day streak is sweating." } ?? "The lesson is still waiting. Patiently."
+            return MLLook(eyebrow: "Late night", image: "LeoRain", line: line, imageHeight: 82)
         }
         if hour >= MLDay.eveningHour {
             let line = entry.streak != nil ? "Don’t let the streak slip tonight." : "Still time for today’s lesson."
-            return MLLook(eyebrow: "Tonight", image: "LeoRain", line: line, imageHeight: 90)
+            return MLLook(eyebrow: "Tonight", image: "LeoRain", line: line, imageHeight: 82)
         }
-        return MLLook(eyebrow: "Today", image: "LeoWaving", line: "Today’s lesson is ready.", imageHeight: 92)
+        return MLLook(eyebrow: "Today", image: "LeoWaving", line: pick(ready, date), imageHeight: 84)
     }
 }
 
@@ -103,11 +141,11 @@ struct LeoWidgetView: View {
             VStack(alignment: .leading, spacing: 4) {
                 MLEyebrow(text: look.eyebrow)
                 Text(look.line)
-                    .font(.system(size: 16, weight: .black))
+                    .font(.system(size: 15, weight: .black))
                     .foregroundStyle(MLColor.textPrimary)
                     .lineLimit(4)
                     .minimumScaleFactor(0.8)
-                    .frame(maxWidth: 92, alignment: .leading)
+                    .frame(maxWidth: 88, alignment: .leading)
                     .contentTransition(.opacity)
                 Spacer(minLength: 0)
                 if let streak = entry.streak {
@@ -167,10 +205,10 @@ enum MLPath {
         let total = entry.casesTotal
         let casesFinished = cases >= total
         return [
-            MLStep(id: "lesson", name: "Lesson", detail: lesson ? "Done" : "Start here",
+            MLStep(id: "lesson", name: "Lesson", detail: lesson ? "Done" : "Leo is waiting",
                    fraction: lesson ? 1 : 0, done: lesson, next: !lesson),
             MLStep(id: "arena", name: "Daily Arena",
-                   detail: arena ? "Done" : (lesson ? "Up next" : "After the lesson"),
+                   detail: arena ? "Done" : (lesson ? "Your move" : "After the lesson"),
                    fraction: arena ? 1 : 0, done: arena, next: lesson && !arena),
             MLStep(id: "case", name: "Deep Case",
                    detail: casesFinished ? "Done" : "\(cases) of \(total) solved",
@@ -241,7 +279,7 @@ struct TodayPathView: View {
         let done = MLPath.doneCount(for: entry)
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                MLEyebrow(text: done == 3 ? "All done today" : "Today’s path")
+                MLEyebrow(text: done == 3 ? "Legend." : "Today’s path")
                 Spacer(minLength: 0)
                 if entry.signedIn {
                     Text("\(done)/3")
@@ -324,6 +362,19 @@ struct FlipCardView: View {
         .containerBackground(for: .widget) { MLColor.bg }
     }
 
+    /// A different nudge per term, so the card doesn't read the same every time.
+    static let prompts = [
+        "Do you remember what it means?",
+        "Bet you know this one.",
+        "Say it out loud first. Then flip.",
+        "No peeking. Okay, peek.",
+    ]
+
+    static func prompt(for term: MLTerm) -> String {
+        let seed = term.term.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7FFFFFFF }
+        return prompts[seed % prompts.count]
+    }
+
     private var header: some View {
         HStack {
             MLEyebrow(text: "Term of the day")
@@ -355,7 +406,7 @@ struct FlipCardView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.55)
                     .invalidatableContent()
-                Text("Do you remember what it means?")
+                Text(FlipCardView.prompt(for: term))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(MLColor.textSecondary)
                     .lineLimit(2)
@@ -389,11 +440,11 @@ struct FlipCardView: View {
             Spacer(minLength: 0)
             HStack(spacing: 10) {
                 Button(intent: AgainTermIntent()) {
-                    MLPillLabel(title: "Again later", filled: false)
+                    MLPillLabel(title: "Not yet", filled: false)
                 }
                 .buttonStyle(.plain)
                 Button(intent: GotItTermIntent()) {
-                    MLPillLabel(title: "Got it", filled: true)
+                    MLPillLabel(title: "Knew it", filled: true)
                 }
                 .buttonStyle(.plain)
                 .widgetAccentable()
@@ -406,7 +457,7 @@ struct FlipCardView: View {
         HStack(alignment: .bottom, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
                 header
-                Text("Open MarketLingo to load today’s terms.")
+                Text("No terms yet. Open the app, I’ll wait.")
                     .font(.system(size: 16, weight: .black))
                     .foregroundStyle(MLColor.textPrimary)
                 Spacer(minLength: 0)

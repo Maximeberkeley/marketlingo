@@ -111,6 +111,13 @@ struct MLSnapshot: Codable {
 enum MLDay {
     static let wakeHour = 8
     static let eveningHour = 19
+    static let lateHour = 21
+    static let lastCallHour = 23
+
+    /// A number that changes once a day, to rotate Leo's lines.
+    static func dayIndex(_ date: Date) -> Int {
+        Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
+    }
 
     static func string(_ date: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
@@ -280,7 +287,7 @@ struct MLProvider: TimelineProvider {
         let tomorrow = MLDay.startOfTomorrow(now)
         var dates: [Date] = [now, tomorrow]
         for day in [now, tomorrow] {
-            for hour in [MLDay.wakeHour, MLDay.eveningHour] {
+            for hour in [MLDay.wakeHour, MLDay.eveningHour, MLDay.lateHour, MLDay.lastCallHour] {
                 if let moment = MLDay.at(hour: hour, on: day), moment > now { dates.append(moment) }
             }
         }
