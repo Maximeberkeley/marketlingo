@@ -50,6 +50,17 @@ enum MLColor {
     static let streak = pair(hex(0xF97316), hex(0xFB923C))
     static let streakSurface = pair(hex(0xFFF7ED), hex(0x271B11))
     static let streakBorder = pair(hex(0xFB923C, 0.32), hex(0xFB923C, 0))
+
+    // The playful widget frame: a purple tile holding a white card, chunky buttons with a darker lip.
+    static let frameTop = pair(hex(0xA78BFA), hex(0x4C2A9E))
+    static let frameBottom = pair(hex(0x7C3AED), hex(0x2E1A66))
+    static let face = pair(hex(0xFFFFFF), hex(0x1D2126))
+    static let lip = Color(hex(0x5B21B6))
+    static let faceLip = pair(hex(0xDDD6FE), hex(0x0E1013))
+    static let flame = Color(hex(0xF97316))
+    static let flameLip = Color(hex(0xC2410C))
+    static let sweat = Color(hex(0x60A5FA))
+    static let sparkle = Color(hex(0xFBBF24))
 }
 
 struct MLTerm: Codable, Hashable {
