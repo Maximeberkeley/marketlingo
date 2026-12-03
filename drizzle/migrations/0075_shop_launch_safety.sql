@@ -1,3 +1,4 @@
+-- Not in the journal: Lovable's tool runs the journaled 0075a/0075b halves instead. Kept as one readable file.
 -- Shop launch safety (Dec 7 launch). The server now refuses to sell anything the phone cannot draw: a cosmetic
 -- without art_ready (or hidden) and any set with a piece like that answer 'coming_soon', the same as the phone.
 -- Perks stay waitlist-only (shop_purchase already refuses kind 'perk'). The team can read every waitlist request

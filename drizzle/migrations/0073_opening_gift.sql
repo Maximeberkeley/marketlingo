@@ -1,3 +1,4 @@
+-- Not in the journal: Lovable's tool runs the journaled 0073a/0073b halves instead. Kept as one readable file.
 -- Shop opening gift (founder Nov 14): every learner can claim 750 XP to spend in the shop, once, from
 -- December 7, 2026 (the shop launch) to January 31, 2027. The phone claims it when the learner opens the app in
 -- that window. Gifts raise the spendable balance only; XP earned, races, the crown and levels never move.
