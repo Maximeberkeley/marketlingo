@@ -76,7 +76,8 @@ export type AnalyticsEvent =
   | 'shop_purchase'
   | 'shop_not_enough'
   | 'shop_goal_set'
-  | 'shop_gift_claimed';
+  | 'shop_gift_claimed'
+  | 'shop_waitlist_join';
 
 
 interface EventProperties {

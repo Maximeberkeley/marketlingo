@@ -505,6 +505,13 @@
       "when": 1794500000074,
       "tag": "0074_opening_gift_dec7",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1794500000075,
+      "tag": "0075_shop_launch_safety",
+      "breakpoints": true
     }
   ]
 }

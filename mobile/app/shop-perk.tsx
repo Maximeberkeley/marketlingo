@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -32,6 +32,19 @@ export default function PerkScreen() {
   const shop = useShop();
   const perk = PERKS.find(p => p.id === id) ?? PERKS[0];
   const wait = shop.perks[perk.id];
+  // Off by default: the learner chooses to be emailed when the perk opens, so the team can reach them.
+  const [email, setEmail] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const join = async (withEmail: boolean) => {
+    if (joining) return;
+    setJoining(true);
+    setFailed(false);
+    const ok = await shop.joinWaitlist(perk.id, withEmail);
+    setJoining(false);
+    if (ok) triggerHaptic('success');
+    else { setFailed(true); triggerHaptic('error'); }
+  };
   const gate = perk.requires ? requirementProgress(perk.requires, shop.stats) : null;
   const balance = shop.balance.balance;
   const enough = balance >= perk.price;
@@ -119,10 +132,27 @@ export default function PerkScreen() {
 
       <View style={styles.footer}>
         {wait?.joined ? (
-          <View style={styles.joined}><Feather name="check" size={17} color={COLORS.success} /><Text maxFontSizeMultiplier={1.3} style={styles.joinedText}>You're on the list. We'll tell you when it opens.</Text></View>
+          <>
+            <View style={styles.joined}><Feather name="check" size={17} color={COLORS.success} /><Text maxFontSizeMultiplier={1.3} style={styles.joinedText}>You're on the list. We'll tell you when it opens.</Text></View>
+            {wait.emailOk ? (
+              <Text maxFontSizeMultiplier={1.3} style={styles.after}>We'll also email you when it opens.</Text>
+            ) : (
+              <Pressable onPress={() => void join(true)} disabled={joining} accessibilityRole="button" hitSlop={8}>
+                <Text maxFontSizeMultiplier={1.3} style={styles.emailLink}>Also email me when it opens</Text>
+              </Pressable>
+            )}
+          </>
         ) : (
-          <ChunkyButton label="Join the waitlist" onPress={() => { triggerHaptic('success'); void shop.joinWaitlist(perk.id); }} height={54} />
+          <>
+            <Pressable style={styles.optIn} onPress={() => { triggerHaptic('light'); setEmail(v => !v); }}
+              accessibilityRole="checkbox" accessibilityState={{ checked: email }} hitSlop={6}>
+              <View style={[styles.box, email && styles.boxOn]}>{email && <Feather name="check" size={13} color="#FFFFFF" />}</View>
+              <Text maxFontSizeMultiplier={1.3} style={styles.optInText}>Email me when it opens</Text>
+            </Pressable>
+            <ChunkyButton label={joining ? 'Joining…' : 'Join the waitlist'} onPress={() => void join(email)} height={54} />
+          </>
         )}
+        {failed && <Text maxFontSizeMultiplier={1.3} style={styles.error}>Couldn't join the waitlist. Check your connection and try again.</Text>}
         <Text maxFontSizeMultiplier={1.3} style={styles.after}>Free to join. No XP is taken until a spot is confirmed.</Text>
       </View>
     </View>
@@ -173,4 +203,10 @@ const styles = StyleSheet.create({
   joined: { minHeight: 56, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 14, backgroundColor: COLORS.successSoft },
   joinedText: { flexShrink: 1, fontSize: 15, fontWeight: '800', color: COLORS.success },
   after: { fontSize: 12.5, fontWeight: '600', color: COLORS.textMuted, textAlign: 'center' },
+  optIn: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 10, paddingVertical: 4 },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: COLORS.border, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: COLORS.accentFill, borderColor: COLORS.accentFill },
+  optInText: { fontSize: 14.5, fontWeight: '700', color: COLORS.textPrimary },
+  emailLink: { fontSize: 14, fontWeight: '800', color: COLORS.accent, textAlign: 'center' },
+  error: { fontSize: 13, fontWeight: '700', color: COLORS.error, textAlign: 'center' },
 });

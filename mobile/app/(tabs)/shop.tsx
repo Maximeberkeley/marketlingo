@@ -275,7 +275,10 @@ export default function ShopScreen() {
                 waitlist={shop.perks[p.id]?.waitlist ?? 0}
                 joined={!!shop.perks[p.id]?.joined}
                 locked={!!p.requires && !requirementProgress(p.requires, shop.stats).met}
-                onJoin={() => { triggerHaptic('success'); void shop.joinWaitlist(p.id); }}
+                onJoin={() => {
+                  // A failed join opens the perk page, which says so and lets the learner retry (and opt in to email).
+                  void shop.joinWaitlist(p.id).then(ok => { if (ok) triggerHaptic('success'); else open(`/shop-perk?id=${p.id}`); });
+                }}
               />
             )}
           />
