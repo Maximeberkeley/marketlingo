@@ -3237,6 +3237,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_shop_goal: {
+        Row: {
+          item_id: string
+          set_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          item_id: string
+          set_at?: string
+          user_id: string
+        }
+        Update: {
+          item_id?: string
+          set_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_shop_goal_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "shop_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_xp: {
         Row: {
           created_at: string
@@ -4050,6 +4077,7 @@ export type Database = {
         Returns: {
           balance: number
           earned: number
+          gifted: number
           spent: number
         }[]
       }
@@ -4060,6 +4088,7 @@ export type Database = {
           name: string
         }[]
       }
+      shop_claim_gift: { Args: { p_gift: string }; Returns: Json }
       shop_daily_deals: {
         Args: { p_date: string }
         Returns: {
@@ -4077,6 +4106,7 @@ export type Database = {
       shop_perks: {
         Args: Record<PropertyKey, never>
         Returns: {
+          email_ok: boolean
           item_id: string
           joined: boolean
           waitlist: number

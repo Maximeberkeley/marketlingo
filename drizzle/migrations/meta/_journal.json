@@ -519,6 +519,13 @@
       "when": 1794500000077,
       "tag": "0075b_shop_launch_safety_data",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796340675973,
+      "tag": "0074_run_pending_shop_migrations",
+      "breakpoints": true
     }
   ]
 }
