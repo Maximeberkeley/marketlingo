@@ -1,7 +1,8 @@
 /**
  * The proposed first-open flow, as a preview. It walks the whole new flow with the Runway Leo
  * clips: welcome, three questions, the payoff, the widget, the first lesson, the reward,
- * the streak, a streak goal and sign-up. Nothing is saved; the real flow still runs from
+ * the streak, a streak goal and sign-up. Only the streak goal is saved (on this device, adopted
+ * by the learner who signs in); the real flow still runs from
  * onboarding/index. Open /onboarding/preview to try it.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,6 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FAMILIARITY_LEVELS } from '../../lib/constants';
 import { markets } from '../../lib/markets';
 import { STARTUP_STAGES } from '../../hooks/useUserXP';
+import { setStreakGoal as saveStreakGoal } from '../../lib/streakGoal';
 import { LeoAnimated } from '../../components/mascot/LeoAnimated';
 import { LeoClip } from '../../components/mascot/leoClips';
 import { LeoAnim } from '../../components/mascot/LeoCharacter';
@@ -506,6 +508,8 @@ export default function OnboardingPreview() {
   };
   const next = () => {
     if (step === 'ready') return startLesson();
+    // The streak goal is the one choice the preview keeps: Home shows it and the reminders use it.
+    if (step === 'commit' && streakGoal) void saveStreakGoal(streakGoal);
     if (step === 'signup') { setIndustry(null); setGoal(null); setLevel(null); setStreakGoal(null); return go('welcome'); }
     go(ORDER[i + 1]);
   };

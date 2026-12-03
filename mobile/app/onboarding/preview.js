@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS, FAMILIARITY_LEVELS } from "../../lib/constants";
 import { markets } from "../../lib/markets";
 import { STARTUP_STAGES } from "../../hooks/useUserXP";
+import { setStreakGoal as saveStreakGoal } from "../../lib/streakGoal";
 import { LeoAnimated } from "../../components/mascot/LeoAnimated";
 import { Campfire } from "../../components/onboarding/Campfire";
 import { ConfettiBurst } from "../../components/ui/ConfettiBurst";
@@ -270,6 +271,7 @@ function OnboardingPreview() {
   };
   const next = () => {
     if (step === "ready") return startLesson();
+    if (step === "commit" && streakGoal) void saveStreakGoal(streakGoal);
     if (step === "signup") {
       setIndustry(null);
       setGoal(null);
