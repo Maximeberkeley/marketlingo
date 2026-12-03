@@ -70,7 +70,7 @@ export type AnalyticsEvent =
   | 'case_started'
   | 'case_finished'
   | 'lesson_exit'
-  // Shop (launch Dec 17)
+  // Shop (launch Dec 7)
   | 'shop_view'
   | 'shop_item_view'
   | 'shop_purchase'

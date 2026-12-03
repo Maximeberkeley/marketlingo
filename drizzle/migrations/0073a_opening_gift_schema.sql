@@ -1,5 +1,5 @@
 -- Shop opening gift (founder Nov 14): every learner can claim 750 XP to spend in the shop, once, from
--- December 17, 2026 (the shop launch) to January 31, 2027. The phone claims it when the learner opens the app in
+-- December 7, 2026 (the shop launch) to January 31, 2027. The phone claims it when the learner opens the app in
 -- that window. Gifts raise the spendable balance only; XP earned, races, the crown and levels never move.
 -- shop_balance() gains a fourth column, `gifted`; older app versions read the first three and still work.
 -- Schema half of 0073 (run first, then 0073b_opening_gift_data.sql). Safe to run again.
