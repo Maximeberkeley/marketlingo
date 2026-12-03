@@ -36,7 +36,11 @@ describe('shop opening gift', () => {
   it('splits into schema then data for Lovable, and is journaled', () => {
     expect(read('drizzle/migrations/0073a_opening_gift_schema.sql')).toContain('CREATE OR REPLACE FUNCTION public.shop_claim_gift(p_gift text)');
     expect(read('drizzle/migrations/0073b_opening_gift_data.sql')).toContain("'opening-gift-2026'");
-    expect(read('drizzle/migrations/meta/_journal.json')).toContain('"tag": "0073_opening_gift"');
+    // Lovable's tool runs journaled files in order, so the journal lists the a/b halves, not the combined copy.
+    const journal = read('drizzle/migrations/meta/_journal.json');
+    expect(journal).toContain('"tag": "0073a_opening_gift_schema"');
+    expect(journal).toContain('"tag": "0073b_opening_gift_data"');
+    expect(journal).not.toContain('"tag": "0073_opening_gift"');
   });
 });
 

@@ -60,7 +60,21 @@ describe('shop launch safety (0075)', () => {
     expect(outside).not.toMatch(/^\s*(INSERT|UPDATE|DELETE)\b/m);
     expect(outside).not.toMatch(/^\s*DO\s/m);
     const journal = read('drizzle/migrations/meta/_journal.json');
-    expect(journal).toContain('"tag": "0075_shop_launch_safety"');
-    expect(journal).toContain('"when": 1794500000075');
+    expect(journal).toContain('"tag": "0075a_shop_launch_safety_schema"');
+    expect(journal).toContain('"tag": "0075b_shop_launch_safety_data"');
+    expect(journal).not.toContain('"tag": "0075_shop_launch_safety"');
+  });
+
+  it('journals exactly the files Lovable should run after 0066, strictly in order', () => {
+    const entries = (JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[])
+      .filter(e => e.when > 1794500000066);
+    expect(entries.map(e => e.tag)).toEqual([
+      '0067_eternal_flame_150', '0068_shop_catalog_stethoscope', '0069_shop_catalog_ember_blazer_scarf',
+      '0071_shop_catalog_new_arrivals', '0072_shop_goal', '0073a_opening_gift_schema', '0073b_opening_gift_data',
+      '0074_opening_gift_dec7', '0075a_shop_launch_safety_schema', '0075b_shop_launch_safety_data',
+    ]);
+    for (let i = 1; i < entries.length; i += 1) expect(entries[i].when).toBeGreaterThan(entries[i - 1].when);
+    // 0070 (AI lessons) reaches the database through the load-handwritten-lessons edge functions, never the tool.
+    expect(entries.some(e => e.tag.startsWith('0070_'))).toBe(false);
   });
 });
