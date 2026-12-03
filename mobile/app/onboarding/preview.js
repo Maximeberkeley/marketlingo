@@ -10,19 +10,21 @@ import {
   Text,
   View
 } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { COLORS, FAMILIARITY_LEVELS } from "../../lib/constants";
+import { COLORS, FAMILIARITY_LEVELS, SHADOWS } from "../../lib/constants";
 import { markets } from "../../lib/markets";
+import { STARTUP_STAGES } from "../../hooks/useUserXP";
 import { LeoAnimated } from "../../components/mascot/LeoAnimated";
+import { SpeechBubble } from "../../components/ui/SpeechBubble";
+import { OnboardingProgress } from "../../components/onboarding/OnboardingProgress";
+import { Campfire } from "../../components/onboarding/Campfire";
 import { ConfettiBurst } from "../../components/ui/ConfettiBurst";
-import { Pop, Twinkle, useReduceMotion } from "../../components/shop/Motion";
+import { Pop, useReduceMotion } from "../../components/shop/Motion";
 import { triggerCelebration, triggerHaptic } from "../../lib/haptics";
 import { playSound } from "../../lib/sounds";
 const { height: SCREEN_H } = Dimensions.get("window");
-const LIP = "#6D28D9";
-const BUBBLE = "#F3EEFE";
 const MARKET_ART = {
   aerospace: require("../../assets/illustrations/aerospace.png"),
   ai: require("../../assets/illustrations/ai.png"),
@@ -41,22 +43,9 @@ const MARKET_ART = {
   neuroscience: require("../../assets/illustrations/neuroscience.png")
 };
 const ART = {
-  flames: [
-    require("../../assets/onboarding/flame-0-ember.png"),
-    require("../../assets/onboarding/flame-1-small.png"),
-    require("../../assets/onboarding/flame-2-medium.png"),
-    require("../../assets/onboarding/flame-3-big.png")
-  ],
-  glow: require("../../assets/onboarding/flame-glow.png"),
-  dotDone: require("../../assets/onboarding/week-dot-done.png"),
-  dotEmpty: require("../../assets/onboarding/week-dot-empty.png"),
   phone: require("../../assets/onboarding/phone-frame.png"),
   widget: require("../../assets/onboarding/widget-leo-tile.png"),
-  clouds: require("../../assets/onboarding/transition-cloud-band.png"),
-  xp: require("../../assets/onboarding/badge-xp.png"),
-  accuracy: require("../../assets/onboarding/badge-accuracy.png"),
-  time: require("../../assets/onboarding/badge-time.png"),
-  sparkle: require("../../assets/onboarding/sparkle-gold.png")
+  clouds: require("../../assets/onboarding/transition-cloud-band.png")
 };
 const GOALS = [
   { id: "join_industry", icon: "briefcase", title: "Join the industry", subtitle: "Career Move", color: "#3B82F6" },
@@ -77,10 +66,11 @@ const DESTINATIONS = {
   curiosity: "In 30 days you\u2019ll be the person at the table who explains how this industry really works."
 };
 const STREAK_GOALS = [
-  { days: 7, label: "Good start" },
-  { days: 14, label: "Serious" },
-  { days: 30, label: "Unstoppable" }
+  { days: 7, title: "One week", note: "Warm-up" },
+  { days: 14, title: "Two weeks", note: "Committed" },
+  { days: 30, title: "All 30 days", note: "The full plan" }
 ];
+const PREVIEW_XP = 20;
 const ORDER = ["welcome", "industry", "goal", "level", "payoff", "widget", "ready", "complete", "streak", "commit", "signup"];
 const QUESTIONS = ["industry", "goal", "level"];
 function useTyped(text) {
@@ -100,50 +90,49 @@ function useTyped(text) {
     }, 28);
     return () => clearInterval(t);
   }, [text, reduce]);
-  return { shown: text.slice(0, n), done: n >= text.length };
+  return text.slice(0, n);
 }
-function Bubble({ text, tail = "left", big }) {
-  const { shown } = useTyped(text);
-  return /* @__PURE__ */ React.createElement(Pop, { style: tail === "down" ? { alignSelf: "center" } : { flex: 1 } }, /* @__PURE__ */ React.createElement(View, { style: [styles.bubble, tail === "left" ? styles.bubbleLeft : styles.bubbleDown] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.bubbleText, big && styles.bubbleTextBig, { opacity: 0 }] }, text), /* @__PURE__ */ React.createElement(Text, { style: [styles.bubbleText, big && styles.bubbleTextBig, StyleSheet.absoluteFillObject, styles.bubbleOverlay] }, shown)), tail === "down" && /* @__PURE__ */ React.createElement(View, { style: styles.tailDown }));
+function LeoSays({ text }) {
+  const shown = useTyped(text);
+  return /* @__PURE__ */ React.createElement(Pop, { style: { alignSelf: "center" } }, /* @__PURE__ */ React.createElement(SpeechBubble, { tail: "bottom-center", showLabel: true, style: styles.says }, /* @__PURE__ */ React.createElement(View, null, /* @__PURE__ */ React.createElement(Text, { style: [styles.saysText, { opacity: 0 }] }, text), /* @__PURE__ */ React.createElement(Text, { style: [styles.saysText, StyleSheet.absoluteFillObject] }, shown))));
 }
-function Chunky({ label, onPress, disabled, tone = "accent" }) {
-  const face = disabled ? "#E5E7EB" : tone === "accent" ? COLORS.accentFill : COLORS.bg2;
-  const lip = disabled ? "#D1D5DB" : tone === "accent" ? LIP : COLORS.border;
-  return /* @__PURE__ */ React.createElement(Pressable, { onPress: disabled ? void 0 : () => {
-    void triggerHaptic("medium");
-    onPress();
-  }, accessibilityRole: "button", accessibilityState: { disabled } }, ({ pressed }) => /* @__PURE__ */ React.createElement(View, { style: [styles.chunkyLip, { backgroundColor: lip, paddingBottom: pressed && !disabled ? 0 : 4, marginTop: pressed && !disabled ? 4 : 0 }] }, /* @__PURE__ */ React.createElement(View, { style: [styles.chunkyFace, { backgroundColor: face }, tone === "plain" && { borderWidth: 2, borderColor: COLORS.border }] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.chunkyText, { color: disabled ? "#9CA3AF" : tone === "accent" ? "#FFFFFF" : COLORS.accent }] }, label))));
+function PrimaryButton({ label, onPress, disabled, arrow = true }) {
+  const s = useRef(new Animated.Value(1)).current;
+  const to = (v) => Animated.spring(s, { toValue: v, friction: 6, tension: 260, useNativeDriver: true }).start();
+  return /* @__PURE__ */ React.createElement(
+    Pressable,
+    {
+      disabled,
+      onPressIn: () => to(0.97),
+      onPressOut: () => to(1),
+      onPress: () => {
+        void triggerHaptic("medium");
+        onPress();
+      },
+      accessibilityRole: "button",
+      accessibilityState: { disabled }
+    },
+    /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.primary, disabled && styles.primaryOff, { transform: [{ scale: s }] }] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.primaryText, disabled && { color: COLORS.textMuted }] }, label), arrow && /* @__PURE__ */ React.createElement(Feather, { name: "arrow-right", size: 20, color: disabled ? COLORS.textMuted : "#FFFFFF" }))
+  );
 }
-function OptionRow({ selected, onPress, children }) {
+function Choice({ selected, onPress, children }) {
   const s = useRef(new Animated.Value(1)).current;
   const press = () => {
     void triggerHaptic("light");
     Animated.sequence([
-      Animated.timing(s, { toValue: 1.04, duration: 110, useNativeDriver: true }),
-      Animated.spring(s, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true })
+      Animated.timing(s, { toValue: 0.97, duration: 90, useNativeDriver: true }),
+      Animated.spring(s, { toValue: 1, friction: 4, tension: 180, useNativeDriver: true })
     ]).start();
     onPress();
   };
-  return /* @__PURE__ */ React.createElement(Pressable, { onPress: press, accessibilityRole: "radio", accessibilityState: { selected } }, /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.option, selected && styles.optionOn, { transform: [{ scale: s }] }] }, children));
+  return /* @__PURE__ */ React.createElement(Pressable, { onPress: press, accessibilityRole: "radio", accessibilityState: { selected } }, /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.choice, selected && styles.choiceOn, { transform: [{ scale: s }] }] }, children, selected && /* @__PURE__ */ React.createElement(Pop, { style: styles.check }, /* @__PURE__ */ React.createElement(Feather, { name: "check", size: 13, color: "#FFFFFF" }))));
 }
 function RiseIn({ index, children }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: 320, delay: 80 + index * 60, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: 1, duration: 320, delay: 80 + index * 55, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [index, v]);
-  return /* @__PURE__ */ React.createElement(Animated.View, { style: { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] } }, children);
-}
-function ProgressBar({ value }) {
-  const w = useRef(new Animated.Value(value)).current;
-  const shine = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    shine.setValue(0);
-    Animated.sequence([
-      Animated.timing(w, { toValue: value, duration: 400, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
-      Animated.timing(shine, { toValue: 1, duration: 500, useNativeDriver: false })
-    ]).start();
-  }, [value, w, shine]);
-  return /* @__PURE__ */ React.createElement(View, { style: styles.track }, /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.fill, { width: w.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }] }, /* @__PURE__ */ React.createElement(View, { style: styles.fillHighlight }), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.shine, { left: shine.interpolate({ inputRange: [0, 1], outputRange: ["-30%", "110%"] }) }] })));
+  return /* @__PURE__ */ React.createElement(Animated.View, { style: { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] } }, children);
 }
 function Leo({ intro, loop, size, fallback, react, onReactEnd }) {
   const [introDone, setIntroDone] = useState(!intro);
@@ -161,44 +150,40 @@ function Leo({ intro, loop, size, fallback, react, onReactEnd }) {
     }
   );
 }
-function CountUp({ to, prefix = "", suffix = "", delay = 0, style }) {
+function useCountUp(to, delay) {
   const [n, setN] = useState(0);
   useEffect(() => {
     let raf = 0;
     const start = Date.now() + delay;
     const tick = () => {
-      const t = Math.min(1, Math.max(0, (Date.now() - start) / 700));
+      const t = Math.min(1, Math.max(0, (Date.now() - start) / 800));
       setN(Math.round(to * (1 - Math.pow(1 - t, 3))));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [to, delay]);
-  return /* @__PURE__ */ React.createElement(Text, { style }, prefix, n, suffix);
+  return n;
 }
 function Welcome() {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Bubble, { tail: "down", big: true, text: "Hi! I'm Leo." }), /* @__PURE__ */ React.createElement(View, { style: { height: 8 } }), /* @__PURE__ */ React.createElement(Leo, { intro: "leo-greet", loop: "leo-wave-loop", size: 210, fallback: "waving" }), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Learn how an industry really works"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Three quick questions, then your first lesson."));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(LeoSays, { text: "Hi! I'm Leo, your industry coach." }), /* @__PURE__ */ React.createElement(Leo, { intro: "leo-greet", loop: "leo-wave-loop", size: 200, fallback: "waving" }), /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, "MARKETLINGO"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Learn how an industry really works"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Three quick questions, then your first lesson."));
 }
 function Industry({ value, onPick }) {
-  return /* @__PURE__ */ React.createElement(ScrollView, { contentContainerStyle: styles.grid, showsVerticalScrollIndicator: false }, markets.map((m, i) => /* @__PURE__ */ React.createElement(View, { key: m.id, style: styles.gridCell }, /* @__PURE__ */ React.createElement(RiseIn, { index: Math.min(i, 8) }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === m.id, onPress: () => onPick(m.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.marketInner }, /* @__PURE__ */ React.createElement(Image, { source: MARKET_ART[m.id], style: styles.marketArt, resizeMode: "contain" }), /* @__PURE__ */ React.createElement(Text, { style: [styles.marketName, value === m.id && { color: COLORS.accent }], numberOfLines: 2 }, m.name)))))));
+  return /* @__PURE__ */ React.createElement(ScrollView, { contentContainerStyle: styles.grid, showsVerticalScrollIndicator: false }, markets.map((m, i) => /* @__PURE__ */ React.createElement(View, { key: m.id, style: styles.gridCell }, /* @__PURE__ */ React.createElement(RiseIn, { index: Math.min(i, 8) }, /* @__PURE__ */ React.createElement(Choice, { selected: value === m.id, onPress: () => onPick(m.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.marketInner }, /* @__PURE__ */ React.createElement(Image, { source: MARKET_ART[m.id], style: styles.marketArt, resizeMode: "contain" }), /* @__PURE__ */ React.createElement(Text, { style: [styles.marketName, value === m.id && { color: COLORS.accent }], numberOfLines: 2 }, m.name)))))));
 }
 function GoalPick({ value, onPick }) {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.list }, GOALS.map((g, i) => /* @__PURE__ */ React.createElement(RiseIn, { key: g.id, index: i }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === g.id, onPress: () => onPick(g.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.rowInner }, /* @__PURE__ */ React.createElement(View, { style: [styles.rowIcon, { backgroundColor: g.color + "1A" }] }, /* @__PURE__ */ React.createElement(Feather, { name: g.icon, size: 22, color: g.color })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.rowTitle }, g.title), /* @__PURE__ */ React.createElement(Text, { style: styles.rowSub }, g.subtitle)))))));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.list }, GOALS.map((g, i) => /* @__PURE__ */ React.createElement(RiseIn, { key: g.id, index: i }, /* @__PURE__ */ React.createElement(Choice, { selected: value === g.id, onPress: () => onPick(g.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.rowInner }, /* @__PURE__ */ React.createElement(View, { style: [styles.rowIcon, { backgroundColor: g.color + "1A" }] }, /* @__PURE__ */ React.createElement(Feather, { name: g.icon, size: 21, color: g.color })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.rowTitle }, g.title), /* @__PURE__ */ React.createElement(Text, { style: styles.rowSub }, g.subtitle)))))));
 }
 function LevelPick({ value, onPick }) {
-  const bars = [1, 2, 3];
-  return /* @__PURE__ */ React.createElement(View, { style: styles.list }, FAMILIARITY_LEVELS.map((l, i) => /* @__PURE__ */ React.createElement(RiseIn, { key: l.id, index: i }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === l.id, onPress: () => onPick(l.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.rowInner }, /* @__PURE__ */ React.createElement(View, { style: styles.levelBars }, bars.map((b) => /* @__PURE__ */ React.createElement(View, { key: b, style: [styles.levelBar, { height: 8 + b * 6, backgroundColor: b <= i + 1 ? COLORS.accentFill : COLORS.border }] }))), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.rowTitle }, l.name), /* @__PURE__ */ React.createElement(Text, { style: styles.rowSub }, l.description)))))));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.list }, FAMILIARITY_LEVELS.map((l, i) => /* @__PURE__ */ React.createElement(RiseIn, { key: l.id, index: i }, /* @__PURE__ */ React.createElement(Choice, { selected: value === l.id, onPress: () => onPick(l.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.rowInner }, /* @__PURE__ */ React.createElement(View, { style: styles.levelBars }, [1, 2, 3].map((b) => /* @__PURE__ */ React.createElement(View, { key: b, style: [styles.levelBar, { height: 8 + b * 6, backgroundColor: b <= i + 1 ? COLORS.accentFill : COLORS.accentMedium }] }))), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.rowTitle }, l.name), /* @__PURE__ */ React.createElement(Text, { style: styles.rowSub }, l.description)))))));
 }
 function Payoff({ goal, market }) {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(View, null, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-excited", loop: "leo-idle-loop", size: 190, fallback: "success" }), /* @__PURE__ */ React.createElement(Twinkle, { style: { ...styles.spark, top: 6, left: -14 }, phase: 0 }, /* @__PURE__ */ React.createElement(Image, { source: ART.sparkle, style: { width: 26, height: 26 } })), /* @__PURE__ */ React.createElement(Twinkle, { style: { ...styles.spark, top: 34, right: -18 }, phase: 500 }, /* @__PURE__ */ React.createElement(Image, { source: ART.sparkle, style: { width: 18, height: 18 } }))), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Here's your plan"), /* @__PURE__ */ React.createElement(Pop, { delay: 250, style: styles.planCard }, /* @__PURE__ */ React.createElement(Text, { style: styles.planEyebrow }, market), /* @__PURE__ */ React.createElement(Text, { style: styles.planText }, DESTINATIONS[goal]), /* @__PURE__ */ React.createElement(View, { style: styles.planRow }, /* @__PURE__ */ React.createElement(View, { style: styles.planPill }, /* @__PURE__ */ React.createElement(Feather, { name: "calendar", size: 14, color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: styles.planPillText }, "30 days")), /* @__PURE__ */ React.createElement(View, { style: styles.planPill }, /* @__PURE__ */ React.createElement(Feather, { name: "sun", size: 14, color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: styles.planPillText }, "One lesson a day")))));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-excited", loop: "leo-idle-loop", size: 180, fallback: "success" }), /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, `YOUR PLAN \xB7 ${market.toUpperCase()}`), /* @__PURE__ */ React.createElement(Pop, { delay: 250, style: styles.planCard }, /* @__PURE__ */ React.createElement(Text, { style: styles.planText }, DESTINATIONS[goal]), /* @__PURE__ */ React.createElement(View, { style: styles.planRow }, /* @__PURE__ */ React.createElement(View, { style: styles.planPill }, /* @__PURE__ */ React.createElement(Feather, { name: "calendar", size: 14, color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: styles.planPillText }, "30 days")), /* @__PURE__ */ React.createElement(View, { style: styles.planPill }, /* @__PURE__ */ React.createElement(Feather, { name: "sun", size: 14, color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: styles.planPillText }, "One lesson a day")))));
 }
 function WidgetPitch() {
   const drop = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.sequence([
-      Animated.delay(900),
-      Animated.spring(drop, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true })
-    ]).start();
+    Animated.sequence([Animated.delay(900), Animated.spring(drop, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true })]).start();
   }, [drop]);
   return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(View, { style: styles.widgetStage }, /* @__PURE__ */ React.createElement(View, { style: styles.phoneWrap }, /* @__PURE__ */ React.createElement(Image, { source: ART.phone, style: styles.phone, resizeMode: "contain" }), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.widgetTile, {
     opacity: drop,
@@ -206,42 +191,44 @@ function WidgetPitch() {
   }] }, /* @__PURE__ */ React.createElement(Image, { source: ART.widget, style: { width: "100%", height: "100%" } })), /* @__PURE__ */ React.createElement(View, { style: styles.appDots }, Array.from({ length: 8 }, (_, i) => /* @__PURE__ */ React.createElement(View, { key: i, style: styles.appDot })))), /* @__PURE__ */ React.createElement(View, { style: styles.widgetLeo }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-phone-peek", loop: "leo-phone-peek", size: 150, fallback: "idle" }))), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "I'll cheer you on from your home screen"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Add the Leo widget to see your streak and today's lesson at a glance."));
 }
 function Ready({ market }) {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Bubble, { tail: "down", big: true, text: "Your first lesson is ready." }), /* @__PURE__ */ React.createElement(View, { style: styles.readyRow }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-point", loop: "leo-point", size: 170, fallback: "idle" })), /* @__PURE__ */ React.createElement(Pop, { delay: 1300, style: styles.lessonCard }, /* @__PURE__ */ React.createElement(View, { style: styles.lessonBadge }, /* @__PURE__ */ React.createElement(Feather, { name: "play", size: 20, color: "#FFFFFF" })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.lessonEyebrow }, "DAY 1"), /* @__PURE__ */ React.createElement(Text, { style: styles.lessonTitle }, market)), /* @__PURE__ */ React.createElement(View, { style: styles.xpChip }, /* @__PURE__ */ React.createElement(Text, { style: styles.xpChipText }, "+20 XP"))));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(LeoSays, { text: "Your first lesson is ready." }), /* @__PURE__ */ React.createElement(Leo, { intro: "leo-point", loop: "leo-point", size: 170, fallback: "idle" }), /* @__PURE__ */ React.createElement(Pop, { delay: 1300, style: styles.lessonCard }, /* @__PURE__ */ React.createElement(View, { style: styles.lessonBadge }, /* @__PURE__ */ React.createElement(Feather, { name: "play", size: 20, color: "#FFFFFF" })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.lessonEyebrow }, "DAY 1"), /* @__PURE__ */ React.createElement(Text, { style: styles.lessonTitle }, market)), /* @__PURE__ */ React.createElement(View, { style: [styles.badgePill, { backgroundColor: COLORS.xpBadgeSurface, borderColor: COLORS.xpBadgeBorder }] }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "flask", size: 14, color: COLORS.xpBadgeIcon }), /* @__PURE__ */ React.createElement(Text, { style: [styles.badgePillText, { color: COLORS.xpBadgeText }] }, "+", PREVIEW_XP, " XP"))));
 }
-function Complete() {
+function Complete({ market }) {
   useEffect(() => {
     void triggerCelebration();
     void playSound("celebration");
   }, []);
-  const tiles = [
-    { img: ART.xp, label: "Total XP", to: 20, prefix: "+", suffix: "", color: "#F59E0B" },
-    { img: ART.accuracy, label: "Accuracy", to: 90, prefix: "", suffix: "%", color: "#22C55E" },
-    { img: ART.time, label: "Minutes", to: 4, prefix: "", suffix: "", color: COLORS.accentFill }
-  ];
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(ConfettiBurst, { show: true, count: 28 }), /* @__PURE__ */ React.createElement(Leo, { intro: "leo-cheer", loop: "leo-cheer", size: 200, fallback: "celebrating" }), /* @__PURE__ */ React.createElement(Text, { style: [styles.heroTitle, { color: "#F59E0B" }] }, "Lesson complete!"), /* @__PURE__ */ React.createElement(View, { style: styles.tiles }, tiles.map((t, i) => /* @__PURE__ */ React.createElement(Pop, { key: t.label, delay: 500 + i * 220, style: { ...styles.tile, borderColor: t.color } }, /* @__PURE__ */ React.createElement(View, { style: [styles.tileHead, { backgroundColor: t.color }] }, /* @__PURE__ */ React.createElement(Text, { style: styles.tileHeadText }, t.label)), /* @__PURE__ */ React.createElement(View, { style: styles.tileBody }, /* @__PURE__ */ React.createElement(Image, { source: t.img, style: styles.tileIcon }), /* @__PURE__ */ React.createElement(CountUp, { to: t.to, prefix: t.prefix, suffix: t.suffix, delay: 600 + i * 220, style: [styles.tileValue, { color: t.color }] }))))));
+  const xp = useCountUp(PREVIEW_XP, 500);
+  const cur = STARTUP_STAGES[0], next = STARTUP_STAGES[1];
+  const pct = Math.min(1, PREVIEW_XP / (next.xpRequired - cur.xpRequired));
+  const [barW, setBarW] = useState(0);
+  const bar = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(bar, { toValue: pct, duration: 800, delay: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [bar, pct]);
+  return /* @__PURE__ */ React.createElement(View, { style: [styles.center, { alignItems: "stretch" }] }, /* @__PURE__ */ React.createElement(ConfettiBurst, { show: true, count: 26 }), /* @__PURE__ */ React.createElement(Text, { style: [styles.eyebrow, { alignSelf: "center" }] }, `DAY 1 \xB7 ${market.toUpperCase()}`), /* @__PURE__ */ React.createElement(Text, { style: [styles.heroTitle, { alignSelf: "center", marginTop: 4 }] }, "Lesson complete"), /* @__PURE__ */ React.createElement(View, { style: { alignItems: "center", marginVertical: 6 } }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-cheer", loop: "leo-cheer", size: 180, fallback: "celebrating" })), /* @__PURE__ */ React.createElement(View, { style: styles.badges }, /* @__PURE__ */ React.createElement(Pop, { delay: 450, style: { ...styles.badge, backgroundColor: COLORS.xpBadgeSurface, borderColor: COLORS.xpBadgeBorder } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "flask", size: 18, color: COLORS.xpBadgeIcon }), /* @__PURE__ */ React.createElement(Text, { style: [styles.badgeValue, { color: COLORS.xpBadgeText }] }, "+", xp), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "XP earned")), /* @__PURE__ */ React.createElement(Pop, { delay: 650, style: { ...styles.badge, backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "fire", size: 18, color: COLORS.streak }), /* @__PURE__ */ React.createElement(Text, { style: [styles.badgeValue, { color: COLORS.streak }] }, "1"), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "day streak")), /* @__PURE__ */ React.createElement(Pop, { delay: 850, style: { ...styles.badge, backgroundColor: COLORS.bg1, borderColor: COLORS.border } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "star-four-points-outline", size: 18, color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeValue }, xp), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "total XP"))), /* @__PURE__ */ React.createElement(Pop, { delay: 1e3, style: styles.stage }, /* @__PURE__ */ React.createElement(View, { style: styles.stageHead }, /* @__PURE__ */ React.createElement(Text, { style: styles.stageName }, cur.name), /* @__PURE__ */ React.createElement(Text, { style: styles.stageNote }, `${next.xpRequired - PREVIEW_XP} XP to ${next.name}`)), /* @__PURE__ */ React.createElement(View, { style: styles.track, onLayout: (e) => setBarW(e.nativeEvent.layout.width) }, barW > 0 && /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.fill, { transform: [{ translateX: bar.interpolate({ inputRange: [0, 1], outputRange: [-barW, 0] }) }] }] }))));
 }
 function Streak() {
-  const [stage, setStage] = useState(0);
-  const glow = useRef(new Animated.Value(0.6)).current;
+  const [lit, setLit] = useState(false);
+  const leoIn = useRef(new Animated.Value(0)).current;
   const num = useRef(new Animated.Value(0)).current;
-  const today = (/* @__PURE__ */ new Date()).getDay();
-  const days = ["S", "M", "T", "W", "T", "F", "S"];
+  const size = 230;
   useEffect(() => {
-    const timers = [1, 2, 3].map((s) => setTimeout(() => setStage(s), 500 + s * 200));
-    Animated.sequence([
-      Animated.delay(600),
-      Animated.timing(glow, { toValue: 1.15, duration: 400, useNativeDriver: true }),
-      Animated.spring(glow, { toValue: 1, friction: 4, useNativeDriver: true })
-    ]).start();
-    Animated.sequence([Animated.delay(1300), Animated.spring(num, { toValue: 1, friction: 4, tension: 90, useNativeDriver: true })]).start(() => {
-      void triggerHaptic("success");
-    });
-    return () => timers.forEach(clearTimeout);
-  }, [glow, num]);
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(View, { style: styles.flameStage }, /* @__PURE__ */ React.createElement(Animated.Image, { source: ART.glow, style: [styles.flameGlow, { transform: [{ scale: glow }] }] }), /* @__PURE__ */ React.createElement(Image, { source: ART.flames[stage], style: styles.flame, resizeMode: "contain" })), /* @__PURE__ */ React.createElement(Animated.Text, { style: [styles.streakNum, { opacity: num, transform: [{ scale: num.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }] }, "1"), /* @__PURE__ */ React.createElement(Text, { style: styles.streakLabel }, "day streak"), /* @__PURE__ */ React.createElement(View, { style: styles.week }, days.map((d, i) => /* @__PURE__ */ React.createElement(View, { key: i, style: styles.weekDay }, /* @__PURE__ */ React.createElement(Text, { style: [styles.weekLetter, i === today && { color: COLORS.streak }] }, d), i === today ? /* @__PURE__ */ React.createElement(Pop, { delay: 1600 }, /* @__PURE__ */ React.createElement(Image, { source: ART.dotDone, style: styles.weekDot })) : /* @__PURE__ */ React.createElement(Image, { source: ART.dotEmpty, style: styles.weekDot })))), /* @__PURE__ */ React.createElement(View, { style: styles.streakLeoRow }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-flame-loop", size: 120, fallback: "idle" }), /* @__PURE__ */ React.createElement(Bubble, { text: "Keep it warm. One lesson a day keeps it lit." })));
+    const t = setTimeout(() => setLit(true), 900);
+    return () => clearTimeout(t);
+  }, []);
+  const onLit = () => {
+    void triggerHaptic("success");
+    Animated.spring(num, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }).start();
+  };
+  useEffect(() => {
+    if (lit) Animated.timing(leoIn, { toValue: 1, duration: 450, delay: 150, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [lit, leoIn]);
+  const fireW = size * 0.5;
+  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Animated.View, { style: { alignItems: "center", opacity: num, transform: [{ scale: num.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] } }, /* @__PURE__ */ React.createElement(View, { style: [styles.badgePill, styles.streakPill] }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "fire", size: 22, color: COLORS.streak }), /* @__PURE__ */ React.createElement(Text, { style: styles.streakPillText }, "1 day streak"))), /* @__PURE__ */ React.createElement(View, { style: { width: size, height: size + 40, marginTop: 6 } }, /* @__PURE__ */ React.createElement(Animated.View, { style: { position: "absolute", top: 0, left: 0, opacity: leoIn, transform: [{ translateY: leoIn.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] } }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-flame-loop", size, fallback: "idle" })), /* @__PURE__ */ React.createElement(View, { style: { position: "absolute", left: (size - fireW) / 2, top: size * 0.66 } }, /* @__PURE__ */ React.createElement(Campfire, { width: fireW, lit, onLit }))), /* @__PURE__ */ React.createElement(Animated.View, { style: { alignItems: "center", opacity: num } }, /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Your fire is lit"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Every lesson adds a log. Miss a day and it goes out, so come back tomorrow.")));
 }
 function Commit({ value, onPick }) {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Can you come back tomorrow?"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Pick a streak goal. Learners with a goal are likelier to stick with it."), /* @__PURE__ */ React.createElement(View, { style: styles.commitLeo }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-calendar", loop: "leo-calendar", size: 170, fallback: "idle" })), /* @__PURE__ */ React.createElement(View, { style: styles.commitCard }, STREAK_GOALS.map((g, i) => /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "How long will you keep it going?"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Pick your first streak goal. You can change it later."), /* @__PURE__ */ React.createElement(View, { style: { marginTop: 10, zIndex: 0 } }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-calendar", loop: "leo-calendar", size: 170, fallback: "idle" })), /* @__PURE__ */ React.createElement(View, { style: styles.commitCard }, STREAK_GOALS.map((g, i) => /* @__PURE__ */ React.createElement(
     Pressable,
     {
       key: g.days,
@@ -251,12 +238,12 @@ function Commit({ value, onPick }) {
       },
       style: [styles.commitRow, i > 0 && styles.commitDivider, value === g.days && styles.commitRowOn]
     },
-    /* @__PURE__ */ React.createElement(Text, { style: [styles.commitDays, value === g.days && { color: COLORS.accent }] }, g.days, "-day streak"),
-    /* @__PURE__ */ React.createElement(Text, { style: [styles.commitLabel, value === g.days && { color: COLORS.accent }] }, g.label)
+    /* @__PURE__ */ React.createElement(View, { style: { flexDirection: "row", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "fire", size: 20, color: value === g.days ? COLORS.streak : COLORS.textMuted }), /* @__PURE__ */ React.createElement(Text, { style: [styles.commitDays, value === g.days && { color: COLORS.accent }] }, g.title)),
+    /* @__PURE__ */ React.createElement(Text, { style: [styles.commitLabel, value === g.days && { color: COLORS.accent }] }, g.note)
   ))));
 }
 function Signup() {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Bubble, { tail: "down", big: true, text: "Don't lose that streak!" }), /* @__PURE__ */ React.createElement(View, { style: { height: 8 } }), /* @__PURE__ */ React.createElement(Leo, { loop: "leo-wave-loop", size: 190, fallback: "waving" }), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Save your progress"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Create a profile so your streak, XP and plan follow you to any device."));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(LeoSays, { text: "Let's keep your fire going." }), /* @__PURE__ */ React.createElement(Leo, { loop: "leo-wave-loop", size: 190, fallback: "waving" }), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Save your progress"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Create a profile so your streak, XP and plan follow you to any device."));
 }
 function OnboardingPreview() {
   const insets = useSafeAreaInsets();
@@ -310,71 +297,62 @@ function OnboardingPreview() {
     industry: "Continue",
     goal: "Continue",
     level: "Continue",
-    payoff: "Let's do it",
+    payoff: "Show me",
     widget: "Sounds good",
     ready: "Start lesson",
     complete: "Continue",
     streak: "Continue",
-    commit: "Commit to my goal",
+    commit: "Set my goal",
     signup: "Create a profile"
   };
-  const leoLine = step === "industry" ? industry ? `${marketName}. Great pick!` : "Which industry do you want to learn?" : step === "goal" ? goal ? REACTIONS[goal] : "What brings you here?" : `How much do you know about ${marketName}?`;
-  return /* @__PURE__ */ React.createElement(View, { style: [styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }] }, /* @__PURE__ */ React.createElement(View, { style: styles.topBar }, i > 0 && step !== "complete" ? /* @__PURE__ */ React.createElement(Pressable, { onPress: back, hitSlop: 12, accessibilityLabel: "Back" }, /* @__PURE__ */ React.createElement(Feather, { name: "arrow-left", size: 24, color: COLORS.textMuted })) : /* @__PURE__ */ React.createElement(View, { style: { width: 24 } }), q >= 0 ? /* @__PURE__ */ React.createElement(ProgressBar, { value: (q + 1) / (QUESTIONS.length + 1) }) : /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } })), q >= 0 && /* @__PURE__ */ React.createElement(View, { style: styles.leoRow }, /* @__PURE__ */ React.createElement(
+  const leoLine = step === "industry" ? industry ? `${marketName}. Great pick!` : "Which industry do you want to learn?" : step === "goal" ? goal ? REACTIONS[goal] : "What brings you here?" : `How well do you know ${marketName}?`;
+  return /* @__PURE__ */ React.createElement(View, { style: [styles.screen, { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 16 }] }, /* @__PURE__ */ React.createElement(View, { style: styles.topBar }, i > 0 && step !== "complete" ? /* @__PURE__ */ React.createElement(Pressable, { onPress: back, hitSlop: 12, accessibilityLabel: "Back" }, /* @__PURE__ */ React.createElement(Feather, { name: "chevron-left", size: 26, color: COLORS.textSecondary })) : /* @__PURE__ */ React.createElement(View, { style: { width: 26 } })), q >= 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(View, { style: { marginHorizontal: -16, marginTop: -30 } }, /* @__PURE__ */ React.createElement(OnboardingProgress, { currentStep: q, totalSteps: 3, labels: ["Industry", "Goal", "Level"] })), /* @__PURE__ */ React.createElement(View, { style: styles.leoHead }, /* @__PURE__ */ React.createElement(LeoSays, { key: leoLine, text: leoLine }), /* @__PURE__ */ React.createElement(
     Leo,
     {
       intro: step === "level" ? void 0 : "leo-clipboard-in",
       loop: step === "level" ? "leo-idle-loop" : "leo-clipboard-loop",
       key: step === "level" ? "plain" : "notes",
-      size: 104,
+      size: 88,
       fallback: "thinking",
       react: step === "level" && nod ? "leo-nod" : null,
       onReactEnd: () => setNod(false)
     }
-  ), /* @__PURE__ */ React.createElement(Bubble, { key: leoLine, text: leoLine })), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.body, { opacity: enter, transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }] }, step === "welcome" && /* @__PURE__ */ React.createElement(Welcome, null), step === "industry" && /* @__PURE__ */ React.createElement(Industry, { value: industry, onPick: setIndustry }), step === "goal" && /* @__PURE__ */ React.createElement(GoalPick, { value: goal, onPick: setGoal }), step === "level" && /* @__PURE__ */ React.createElement(LevelPick, { value: level, onPick: (id) => {
+  ))), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.body, { opacity: enter, transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }] }, step === "welcome" && /* @__PURE__ */ React.createElement(Welcome, null), step === "industry" && /* @__PURE__ */ React.createElement(Industry, { value: industry, onPick: setIndustry }), step === "goal" && /* @__PURE__ */ React.createElement(GoalPick, { value: goal, onPick: setGoal }), step === "level" && /* @__PURE__ */ React.createElement(LevelPick, { value: level, onPick: (id) => {
     setLevel(id);
     setNod(true);
-  } }), step === "payoff" && /* @__PURE__ */ React.createElement(Payoff, { goal: goal ?? "curiosity", market: marketName }), step === "widget" && /* @__PURE__ */ React.createElement(WidgetPitch, null), step === "ready" && /* @__PURE__ */ React.createElement(Ready, { market: marketName }), step === "complete" && /* @__PURE__ */ React.createElement(Complete, null), step === "streak" && /* @__PURE__ */ React.createElement(Streak, null), step === "commit" && /* @__PURE__ */ React.createElement(Commit, { value: streakGoal, onPick: setStreakGoal }), step === "signup" && /* @__PURE__ */ React.createElement(Signup, null)), /* @__PURE__ */ React.createElement(View, { style: styles.footer }, /* @__PURE__ */ React.createElement(Chunky, { label: cta[step], onPress: next, disabled: !canContinue }), step === "welcome" && /* @__PURE__ */ React.createElement(Chunky, { label: "I already have an account", tone: "plain", onPress: () => router.push("/auth") }), step === "signup" && /* @__PURE__ */ React.createElement(Pressable, { onPress: next }, /* @__PURE__ */ React.createElement(Text, { style: styles.later }, "Maybe later"))), wiping && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.wipe, {
+  } }), step === "payoff" && /* @__PURE__ */ React.createElement(Payoff, { goal: goal ?? "curiosity", market: marketName }), step === "widget" && /* @__PURE__ */ React.createElement(WidgetPitch, null), step === "ready" && /* @__PURE__ */ React.createElement(Ready, { market: marketName }), step === "complete" && /* @__PURE__ */ React.createElement(Complete, { market: marketName }), step === "streak" && /* @__PURE__ */ React.createElement(Streak, null), step === "commit" && /* @__PURE__ */ React.createElement(Commit, { value: streakGoal, onPick: setStreakGoal }), step === "signup" && /* @__PURE__ */ React.createElement(Signup, null)), /* @__PURE__ */ React.createElement(View, { style: styles.footer }, /* @__PURE__ */ React.createElement(PrimaryButton, { label: cta[step], onPress: next, disabled: !canContinue }), step === "welcome" && /* @__PURE__ */ React.createElement(Pressable, { style: styles.secondary, onPress: () => router.push("/auth"), accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(Text, { style: styles.secondaryText }, "I already have an account")), step === "signup" && /* @__PURE__ */ React.createElement(Pressable, { onPress: next }, /* @__PURE__ */ React.createElement(Text, { style: styles.later }, "Maybe later"))), wiping && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.wipe, {
     opacity: wipeFade,
     transform: [{ translateY: wipe.interpolate({ inputRange: [0, 1], outputRange: [SCREEN_H + 120, -60] }) }]
   }] }, /* @__PURE__ */ React.createElement(Image, { source: ART.clouds, style: styles.wipeBand, resizeMode: "cover" }), /* @__PURE__ */ React.createElement(View, { style: styles.wipeFill }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-reading-loop", size: 150, fallback: "reading" }), /* @__PURE__ */ React.createElement(Text, { style: styles.wipeText }, "Your first lesson plays here"))));
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg0, paddingHorizontal: 20 },
-  topBar: { flexDirection: "row", alignItems: "center", gap: 14, height: 36 },
-  track: { flex: 1, height: 16, borderRadius: 8, backgroundColor: "#ECEEF3", overflow: "hidden" },
-  fill: { height: "100%", borderRadius: 8, backgroundColor: COLORS.accentFill, overflow: "hidden" },
-  fillHighlight: { position: "absolute", top: 3, left: 8, right: 8, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.35)" },
-  shine: { position: "absolute", top: 0, bottom: 0, width: "25%", backgroundColor: "rgba(255,255,255,0.45)", transform: [{ skewX: "-20deg" }] },
-  leoRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, marginBottom: 8, zIndex: 2 },
-  bubble: { backgroundColor: BUBBLE, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 13, borderWidth: 2, borderColor: "#E4DAFD" },
-  bubbleLeft: { borderTopLeftRadius: 6 },
-  bubbleDown: { maxWidth: 300 },
-  bubbleOverlay: { paddingHorizontal: 16, paddingVertical: 13 },
-  bubbleText: { fontSize: 16, lineHeight: 22, fontWeight: "700", color: COLORS.textPrimary },
-  bubbleTextBig: { fontSize: 19, lineHeight: 25, textAlign: "center" },
-  tailDown: { alignSelf: "center", width: 16, height: 16, marginTop: -9, backgroundColor: BUBBLE, borderRightWidth: 2, borderBottomWidth: 2, borderColor: "#E4DAFD", transform: [{ rotate: "45deg" }] },
+  topBar: { flexDirection: "row", alignItems: "center", height: 34, zIndex: 3 },
+  leoHead: { alignItems: "center", marginBottom: 6 },
+  says: { maxWidth: 280, marginBottom: 2, alignSelf: "center" },
+  saysText: { color: COLORS.textPrimary, fontSize: 16, lineHeight: 23, fontWeight: "600" },
   body: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "900", color: COLORS.textPrimary, textAlign: "center", marginTop: 18, maxWidth: 330 },
-  heroBody: { fontSize: 16, lineHeight: 23, color: COLORS.textSecondary, textAlign: "center", marginTop: 8, maxWidth: 310, fontWeight: "500" },
-  option: { borderWidth: 2, borderBottomWidth: 4, borderColor: COLORS.border, borderRadius: 16, backgroundColor: COLORS.bg2 },
-  optionOn: { borderColor: COLORS.accentFill, backgroundColor: "#F5F1FF" },
-  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -5, paddingTop: 4, paddingBottom: 12 },
+  eyebrow: { fontSize: 11, fontWeight: "900", color: COLORS.accent, letterSpacing: 1.2, marginTop: 14 },
+  heroTitle: { fontSize: 28, lineHeight: 34, fontWeight: "900", color: COLORS.textPrimary, textAlign: "center", marginTop: 8, maxWidth: 330 },
+  heroBody: { fontSize: 16, lineHeight: 23, color: COLORS.textSecondary, textAlign: "center", marginTop: 8, maxWidth: 310, fontWeight: "600" },
+  choice: { borderWidth: 1.5, borderColor: COLORS.border, borderRadius: 16, backgroundColor: COLORS.bg2, ...SHADOWS.sm },
+  choiceOn: { borderColor: COLORS.accentFill, backgroundColor: COLORS.accentSoft },
+  check: { position: "absolute", top: -7, right: -7, width: 22, height: 22, borderRadius: 11, backgroundColor: COLORS.accentFill, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: COLORS.bg0 },
+  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -5, paddingTop: 8, paddingBottom: 12 },
   gridCell: { width: "50%", padding: 5 },
-  marketInner: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 58, paddingVertical: 8, paddingHorizontal: 10 },
+  marketInner: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 58, paddingVertical: 8, paddingLeft: 10, paddingRight: 8 },
   marketArt: { width: 36, height: 36 },
   marketName: { flex: 1, fontSize: 13.5, lineHeight: 17, fontWeight: "800", color: COLORS.textPrimary },
-  list: { gap: 10, paddingTop: 6 },
+  list: { gap: 10, paddingTop: 10 },
   rowInner: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 14 },
   rowIcon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   rowTitle: { fontSize: 17, fontWeight: "800", color: COLORS.textPrimary },
-  rowSub: { fontSize: 13.5, color: COLORS.textSecondary, marginTop: 2, fontWeight: "500" },
+  rowSub: { fontSize: 13.5, color: COLORS.textSecondary, marginTop: 2, fontWeight: "600" },
   levelBars: { width: 44, height: 44, flexDirection: "row", alignItems: "flex-end", justifyContent: "center", gap: 4, paddingBottom: 10 },
   levelBar: { width: 7, borderRadius: 3 },
-  spark: { position: "absolute" },
-  planCard: { marginTop: 16, width: "100%", borderRadius: 20, borderWidth: 2, borderBottomWidth: 5, borderColor: "#E4DAFD", backgroundColor: "#FBF9FF", padding: 18 },
-  planEyebrow: { fontSize: 13, fontWeight: "900", color: COLORS.accent },
-  planText: { fontSize: 18, lineHeight: 25, fontWeight: "800", color: COLORS.textPrimary, marginTop: 6 },
+  planCard: { marginTop: 12, width: "100%", borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg1, padding: 18 },
+  planText: { fontSize: 19, lineHeight: 26, fontWeight: "800", color: COLORS.textPrimary },
   planRow: { flexDirection: "row", gap: 8, marginTop: 14, flexWrap: "wrap" },
   planPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: COLORS.accentSoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
   planPillText: { fontSize: 13, fontWeight: "800", color: COLORS.accent },
@@ -383,43 +361,38 @@ const styles = StyleSheet.create({
   phone: { width: 150, height: 305 },
   widgetTile: { position: "absolute", top: 34, left: 14, width: 122, height: 122, borderRadius: 22, overflow: "hidden" },
   appDots: { position: "absolute", top: 170, left: 18, right: 18, flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  appDot: { width: 22, height: 22, borderRadius: 6, backgroundColor: "#ECEEF3" },
+  appDot: { width: 22, height: 22, borderRadius: 6, backgroundColor: COLORS.bg1, borderWidth: 1, borderColor: COLORS.border },
   widgetLeo: { position: "absolute", right: -6, bottom: -10 },
-  readyRow: { marginTop: 4 },
-  lessonCard: { marginTop: 14, width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2 },
-  lessonBadge: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.accentFill, alignItems: "center", justifyContent: "center", borderBottomWidth: 4, borderColor: LIP },
-  lessonEyebrow: { fontSize: 12, fontWeight: "900", color: COLORS.accent, letterSpacing: 0.6 },
+  lessonCard: { marginTop: 14, width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg2, ...SHADOWS.md },
+  lessonBadge: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.accentFill, alignItems: "center", justifyContent: "center", ...SHADOWS.accent },
+  lessonEyebrow: { fontSize: 11, fontWeight: "900", color: COLORS.accent, letterSpacing: 1.2 },
   lessonTitle: { fontSize: 17, fontWeight: "800", color: COLORS.textPrimary, marginTop: 2 },
-  xpChip: { backgroundColor: "#FEF3C7", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  xpChipText: { fontSize: 13, fontWeight: "900", color: "#B45309" },
-  tiles: { flexDirection: "row", gap: 10, marginTop: 20, width: "100%" },
-  tile: { flex: 1, borderWidth: 2, borderRadius: 16, overflow: "hidden", backgroundColor: COLORS.bg2 },
-  tileHead: { paddingVertical: 5, alignItems: "center" },
-  tileHeadText: { fontSize: 12, fontWeight: "900", color: "#FFFFFF" },
-  tileBody: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 12 },
-  tileIcon: { width: 24, height: 25 },
-  tileValue: { fontSize: 20, fontWeight: "900" },
-  flameStage: { width: 160, height: 170, alignItems: "center", justifyContent: "center" },
-  flameGlow: { position: "absolute", width: 220, height: 220 },
-  flame: { width: 110, height: 143 },
-  streakNum: { fontSize: 64, lineHeight: 70, fontWeight: "900", color: COLORS.streak, marginTop: -4 },
-  streakLabel: { fontSize: 20, fontWeight: "800", color: COLORS.streak },
-  week: { flexDirection: "row", gap: 8, marginTop: 18, padding: 12, borderRadius: 18, borderWidth: 2, borderColor: COLORS.border },
-  weekDay: { alignItems: "center", gap: 6 },
-  weekLetter: { fontSize: 13, fontWeight: "800", color: COLORS.textMuted },
-  weekDot: { width: 30, height: 30 },
-  streakLeoRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 14, width: "100%" },
-  commitLeo: { marginTop: 10, zIndex: 0 },
-  commitCard: { width: "100%", marginTop: -4, zIndex: 1, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2, overflow: "hidden" },
+  badgePill: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5 },
+  badgePillText: { fontSize: 13, fontWeight: "900" },
+  badges: { flexDirection: "row", gap: 10 },
+  badge: { flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 16, borderWidth: 1, gap: 2 },
+  badgeValue: { fontSize: 20, fontWeight: "900", color: COLORS.textPrimary, fontVariant: ["tabular-nums"], marginTop: 2 },
+  badgeLabel: { fontSize: 11.5, fontWeight: "700", color: COLORS.textSecondary },
+  stage: { marginTop: 12, padding: 14, borderRadius: 16, backgroundColor: COLORS.bg1, borderWidth: 1, borderColor: COLORS.border },
+  stageHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 },
+  stageName: { fontSize: 15, fontWeight: "900", color: COLORS.textPrimary },
+  stageNote: { fontSize: 12.5, fontWeight: "700", color: COLORS.textSecondary },
+  track: { height: 8, borderRadius: 4, backgroundColor: COLORS.accentMedium, overflow: "hidden" },
+  fill: { ...StyleSheet.absoluteFillObject, borderRadius: 4, backgroundColor: COLORS.accentFill },
+  streakPill: { backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder, paddingHorizontal: 16, paddingVertical: 8, gap: 6 },
+  streakPillText: { fontSize: 20, fontWeight: "900", color: COLORS.streak },
+  commitCard: { width: "100%", marginTop: -4, zIndex: 1, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border, backgroundColor: COLORS.bg2, overflow: "hidden", ...SHADOWS.md },
   commitRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 16, paddingHorizontal: 16 },
-  commitDivider: { borderTopWidth: 2, borderColor: COLORS.border },
-  commitRowOn: { backgroundColor: "#F5F1FF" },
+  commitDivider: { borderTopWidth: 1, borderColor: COLORS.border },
+  commitRowOn: { backgroundColor: COLORS.accentSoft },
   commitDays: { fontSize: 17, fontWeight: "800", color: COLORS.textPrimary },
   commitLabel: { fontSize: 14, fontWeight: "700", color: COLORS.textMuted },
-  footer: { gap: 12, paddingTop: 10 },
-  chunkyLip: { borderRadius: 16 },
-  chunkyFace: { minHeight: 54, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
-  chunkyText: { fontSize: 16, fontWeight: "900", letterSpacing: 0.3 },
+  footer: { gap: 10, paddingTop: 10 },
+  primary: { height: 58, borderRadius: 18, backgroundColor: COLORS.accentFill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, ...SHADOWS.accent },
+  primaryOff: { backgroundColor: COLORS.bg1, borderWidth: 1, borderColor: COLORS.border, shadowOpacity: 0, elevation: 0 },
+  primaryText: { color: "#FFFFFF", fontSize: 17, fontWeight: "900" },
+  secondary: { height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.accentSoft },
+  secondaryText: { color: COLORS.accent, fontSize: 15, fontWeight: "800" },
   later: { textAlign: "center", fontSize: 15, fontWeight: "800", color: COLORS.textMuted, paddingVertical: 6 },
   wipe: { position: "absolute", left: 0, right: 0, top: 0, height: SCREEN_H + 200, zIndex: 50 },
   wipeBand: { width: "100%", height: 90 },
