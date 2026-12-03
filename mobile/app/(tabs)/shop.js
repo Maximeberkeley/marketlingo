@@ -138,8 +138,10 @@ function ShopScreen() {
             joined: !!shop.perks[p.id]?.joined,
             locked: !!p.requires && !requirementProgress(p.requires, shop.stats).met,
             onJoin: () => {
-              triggerHaptic("success");
-              void shop.joinWaitlist(p.id);
+              void shop.joinWaitlist(p.id).then((ok) => {
+                if (ok) triggerHaptic("success");
+                else open(`/shop-perk?id=${p.id}`);
+              });
             }
           }
         )

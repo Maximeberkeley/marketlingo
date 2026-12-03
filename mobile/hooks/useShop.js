@@ -75,7 +75,7 @@ async function load(uid) {
   const dealRows = Array.isArray(deals.data) ? deals.data : null;
   const perkMap = {};
   for (const r of Array.isArray(perks.data) ? perks.data : []) {
-    perkMap[r.item_id] = { waitlist: Number(r.waitlist) || 0, joined: !!r.joined };
+    perkMap[r.item_id] = { waitlist: Number(r.waitlist) || 0, joined: !!r.joined, emailOk: !!r.email_ok };
   }
   const rows = progress.data ?? [];
   const stats = {
@@ -176,16 +176,19 @@ function useShop() {
     }
     return true;
   }, [user]);
-  const joinWaitlist = useCallback(async (perkId) => {
+  const joinWaitlist = useCallback(async (perkId, email = false) => {
     if (!user) return false;
     const before = state.perks[perkId];
-    emit({ perks: { ...state.perks, [perkId]: { waitlist: (before?.waitlist ?? 0) + (before?.joined ? 0 : 1), joined: true } } });
-    const { data, error } = await supabase.rpc("shop_join_waitlist", { p_item_id: perkId, p_consent: false });
+    const emailOk = !!before?.emailOk || email;
+    emit({ perks: { ...state.perks, [perkId]: { waitlist: (before?.waitlist ?? 0) + (before?.joined ? 0 : 1), joined: true, emailOk } } });
+    const { data, error } = await supabase.rpc("shop_join_waitlist", { p_item_id: perkId, p_consent: email });
     if (error) {
+      log.warn("[Shop] Could not join the waitlist:", perkId, error.message);
       emit({ perks: { ...state.perks, [perkId]: before ?? { waitlist: 0, joined: false } } });
       return false;
     }
-    emit({ perks: { ...state.perks, [perkId]: { waitlist: Number(data) || 1, joined: true } } });
+    trackEvent("shop_waitlist_join", { perk: perkId, email });
+    emit({ perks: { ...state.perks, [perkId]: { waitlist: Number(data) || 1, joined: true, emailOk } } });
     return true;
   }, [user]);
   const checkRewards = useCallback(async () => {

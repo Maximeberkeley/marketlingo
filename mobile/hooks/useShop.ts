@@ -30,7 +30,8 @@ export interface ShopState {
   wearsCrown: boolean;
   deals: Deal[];
   dealDate: string;
-  perks: Record<string, { waitlist: number; joined: boolean }>;
+  /** emailOk: the learner agreed to be emailed when the perk opens (so the team can reach them). */
+  perks: Record<string, { waitlist: number; joined: boolean; emailOk?: boolean }>;
   stats: EarnStats;
   /** When the running Double XP ends (epoch ms), 0 when none runs. */
   doubleXpUntil: number;
@@ -111,8 +112,8 @@ async function load(uid: string): Promise<void> {
   const me = Array.isArray(looks.data) ? (looks.data as { wears_crown: boolean }[])[0] : null;
   const dealRows = Array.isArray(deals.data) ? (deals.data as { item_id: string; price: number; deal_price: number }[]) : null;
   const perkMap: ShopState['perks'] = {};
-  for (const r of (Array.isArray(perks.data) ? perks.data : []) as { item_id: string; waitlist: number; joined: boolean }[]) {
-    perkMap[r.item_id] = { waitlist: Number(r.waitlist) || 0, joined: !!r.joined };
+  for (const r of (Array.isArray(perks.data) ? perks.data : []) as { item_id: string; waitlist: number; joined: boolean; email_ok?: boolean }[]) {
+    perkMap[r.item_id] = { waitlist: Number(r.waitlist) || 0, joined: !!r.joined, emailOk: !!r.email_ok };
   }
   const rows = (progress.data ?? []) as { longest_streak: number | null; completed_stacks: string[] | null }[];
   const stats: EarnStats = {
@@ -216,16 +217,20 @@ export function useShop() {
     return true;
   }, [user]);
 
-  const joinWaitlist = useCallback(async (perkId: string): Promise<boolean> => {
+  /** Joins a perk's waitlist; `email` also records that the learner agreed to be emailed when it opens. */
+  const joinWaitlist = useCallback(async (perkId: string, email = false): Promise<boolean> => {
     if (!user) return false;
     const before = state.perks[perkId];
-    emit({ perks: { ...state.perks, [perkId]: { waitlist: (before?.waitlist ?? 0) + (before?.joined ? 0 : 1), joined: true } } });
-    const { data, error } = await supabase.rpc('shop_join_waitlist', { p_item_id: perkId, p_consent: false });
+    const emailOk = !!before?.emailOk || email;
+    emit({ perks: { ...state.perks, [perkId]: { waitlist: (before?.waitlist ?? 0) + (before?.joined ? 0 : 1), joined: true, emailOk } } });
+    const { data, error } = await supabase.rpc('shop_join_waitlist', { p_item_id: perkId, p_consent: email });
     if (error) {
+      log.warn('[Shop] Could not join the waitlist:', perkId, error.message);
       emit({ perks: { ...state.perks, [perkId]: before ?? { waitlist: 0, joined: false } } });
       return false;
     }
-    emit({ perks: { ...state.perks, [perkId]: { waitlist: Number(data) || 1, joined: true } } });
+    trackEvent('shop_waitlist_join', { perk: perkId, email });
+    emit({ perks: { ...state.perks, [perkId]: { waitlist: Number(data) || 1, joined: true, emailOk } } });
     return true;
   }, [user]);
 
