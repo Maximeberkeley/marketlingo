@@ -23,7 +23,8 @@ const leoClips = {
   // Onboarding
   "leo-wave-loop": { source: require("../../assets/mascot/anim/leo-wave-loop.webp"), ms: 5267, loop: true },
   "leo-clipboard-in": { source: require("../../assets/mascot/anim/leo-clipboard-in.webp"), ms: 1667, loop: false },
-  "leo-clipboard-loop": { source: require("../../assets/mascot/anim/leo-clipboard-loop.webp"), ms: 1733, loop: true },
+  "leo-clipboard-hold": { source: require("../../assets/mascot/anim/leo-clipboard-hold.webp"), ms: 67, loop: false },
+  "leo-clipboard-write": { source: require("../../assets/mascot/anim/leo-clipboard-write.webp"), ms: 2733, loop: false },
   "leo-nod": { source: require("../../assets/mascot/anim/leo-nod.webp"), ms: 2533, loop: false },
   "leo-excited": { source: require("../../assets/mascot/anim/leo-excited.webp"), ms: 2667, loop: false },
   "leo-phone-peek": { source: require("../../assets/mascot/anim/leo-phone-peek.webp"), ms: 3133, loop: false },

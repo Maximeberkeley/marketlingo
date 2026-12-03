@@ -26,7 +26,6 @@ import { STARTUP_STAGES } from '../../hooks/useUserXP';
 import { LeoAnimated } from '../../components/mascot/LeoAnimated';
 import { LeoClip } from '../../components/mascot/leoClips';
 import { LeoAnim } from '../../components/mascot/LeoCharacter';
-import { OnboardingProgress } from '../../components/onboarding/OnboardingProgress';
 import { Campfire } from '../../components/onboarding/Campfire';
 import { ConfettiBurst } from '../../components/ui/ConfettiBurst';
 import { Pop, Twinkle, useReduceMotion } from '../../components/shop/Motion';
@@ -168,6 +167,20 @@ function RiseIn({ index, children }: { index: number; children: React.ReactNode 
     Animated.timing(v, { toValue: 1, duration: 320, delay: 80 + index * 60, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [index, v]);
   return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>{children}</Animated.View>;
+}
+
+/** The app's progress bar (the lesson reward's stage bar): a soft purple track that fills. */
+function StepBar({ value }: { value: number }) {
+  const [w, setW] = useState(0);
+  const v = useRef(new Animated.Value(value)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: value, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [value, v]);
+  return (
+    <View style={styles.stepTrack} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && <Animated.View style={[styles.stepFill, { transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] }) }] }]} />}
+    </View>
+  );
 }
 
 /** One Leo that plays `intro` once, then `loop` (the same one-shot clip in both holds its last frame); a new `react` clip plays once on top and hands back. */
@@ -474,7 +487,8 @@ export default function OnboardingPreview() {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [level, setLevel] = useState<string | null>(null);
   const [streakGoal, setStreakGoal] = useState<number | null>(null);
-  const [nod, setNod] = useState(false);
+  // Leo reacts only to a tap: he writes your answer down, or nods at your level.
+  const [reaction, setReaction] = useState<LeoClip | null>(null);
   const wipe = useRef(new Animated.Value(0)).current;
   const wipeFade = useRef(new Animated.Value(1)).current;
   const [wiping, setWiping] = useState(false);
@@ -486,6 +500,7 @@ export default function OnboardingPreview() {
 
   const go = (next: Step) => {
     enter.setValue(0);
+    setReaction(null);
     setStep(next);
     Animated.timing(enter, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   };
@@ -532,24 +547,19 @@ export default function OnboardingPreview() {
         {i > 0 && step !== 'complete' ? (
           <Pressable onPress={back} hitSlop={12} accessibilityLabel="Back"><Feather name="arrow-left" size={24} color={COLORS.textMuted} /></Pressable>
         ) : <View style={{ width: 24 }} />}
+        {q >= 0 ? <StepBar value={(q + 1) / (QUESTIONS.length + 1)} /> : <View style={{ flex: 1 }} />}
       </View>
-
-      {q >= 0 && (
-        <View style={{ marginHorizontal: -16, marginTop: -30 }}>
-          <OnboardingProgress currentStep={q} totalSteps={3} labels={['Industry', 'Goal', 'Level']} />
-        </View>
-      )}
 
       {q >= 0 && (
         <View style={styles.leoRow}>
           <Leo
             intro={step === 'level' ? undefined : 'leo-clipboard-in'}
-            loop={step === 'level' ? 'leo-idle-loop' : 'leo-clipboard-loop'}
+            loop={step === 'level' ? 'leo-idle-loop' : 'leo-clipboard-hold'}
             key={step === 'level' ? 'plain' : 'notes'}
             size={104}
             fallback="thinking"
-            react={step === 'level' && nod ? 'leo-nod' : null}
-            onReactEnd={() => setNod(false)}
+            react={reaction}
+            onReactEnd={() => setReaction(null)}
           />
           <Bubble key={leoLine} text={leoLine} />
         </View>
@@ -557,9 +567,9 @@ export default function OnboardingPreview() {
 
       <Animated.View style={[styles.body, { opacity: enter, transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }]}>
         {step === 'welcome' && <Welcome />}
-        {step === 'industry' && <Industry value={industry} onPick={setIndustry} />}
-        {step === 'goal' && <GoalPick value={goal} onPick={setGoal} />}
-        {step === 'level' && <LevelPick value={level} onPick={id => { setLevel(id); setNod(true); }} />}
+        {step === 'industry' && <Industry value={industry} onPick={id => { setIndustry(id); setReaction('leo-clipboard-write'); }} />}
+        {step === 'goal' && <GoalPick value={goal} onPick={g => { setGoal(g); setReaction('leo-clipboard-write'); }} />}
+        {step === 'level' && <LevelPick value={level} onPick={id => { setLevel(id); setReaction('leo-nod'); }} />}
         {step === 'payoff' && <Payoff goal={goal ?? 'curiosity'} market={marketName} />}
         {step === 'widget' && <WidgetPitch />}
         {step === 'ready' && <Ready market={marketName} />}
@@ -595,7 +605,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg0, paddingHorizontal: 20 },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 36, zIndex: 3 },
 
-  leoRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2, marginBottom: 8, zIndex: 2 },
+  leoRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 8, zIndex: 2 },
   bubble: { backgroundColor: BUBBLE, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 13, borderWidth: 2, borderColor: '#E4DAFD' },
   bubbleLeft: { borderTopLeftRadius: 6 },
   bubbleDown: { maxWidth: 300 },
@@ -674,6 +684,9 @@ const styles = StyleSheet.create({
   fill: { ...StyleSheet.absoluteFillObject, borderRadius: 4, backgroundColor: COLORS.accentFill },
   streakPill: { backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder, paddingHorizontal: 16, paddingVertical: 8, gap: 6 },
   streakPillText: { fontSize: 20, fontWeight: '900', color: COLORS.streak },
+
+  stepTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: COLORS.accentMedium, overflow: 'hidden' },
+  stepFill: { ...StyleSheet.absoluteFillObject, borderRadius: 4, backgroundColor: COLORS.accentFill },
 
   footer: { gap: 12, paddingTop: 10 },
   chunkyLip: { borderRadius: 16 },

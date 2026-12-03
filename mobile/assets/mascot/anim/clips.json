@@ -27,13 +27,17 @@
     "ms": 3133,
     "loop": false
   },
+  "leo-clipboard-hold": {
+    "ms": 67,
+    "loop": false
+  },
   "leo-clipboard-in": {
     "ms": 1667,
     "loop": false
   },
-  "leo-clipboard-loop": {
-    "ms": 1733,
-    "loop": true
+  "leo-clipboard-write": {
+    "ms": 2733,
+    "loop": false
   },
   "leo-done": {
     "ms": 5067,

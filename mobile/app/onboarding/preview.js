@@ -17,7 +17,6 @@ import { COLORS, FAMILIARITY_LEVELS } from "../../lib/constants";
 import { markets } from "../../lib/markets";
 import { STARTUP_STAGES } from "../../hooks/useUserXP";
 import { LeoAnimated } from "../../components/mascot/LeoAnimated";
-import { OnboardingProgress } from "../../components/onboarding/OnboardingProgress";
 import { Campfire } from "../../components/onboarding/Campfire";
 import { ConfettiBurst } from "../../components/ui/ConfettiBurst";
 import { Pop, Twinkle, useReduceMotion } from "../../components/shop/Motion";
@@ -124,6 +123,14 @@ function RiseIn({ index, children }) {
     Animated.timing(v, { toValue: 1, duration: 320, delay: 80 + index * 60, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [index, v]);
   return /* @__PURE__ */ React.createElement(Animated.View, { style: { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] } }, children);
+}
+function StepBar({ value }) {
+  const [w, setW] = useState(0);
+  const v = useRef(new Animated.Value(value)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: value, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [value, v]);
+  return /* @__PURE__ */ React.createElement(View, { style: styles.stepTrack, onLayout: (e) => setW(e.nativeEvent.layout.width) }, w > 0 && /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.stepFill, { transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] }) }] }] }));
 }
 function Leo({ intro, loop, size, fallback, react, onReactEnd }) {
   const [introDone, setIntroDone] = useState(!intro);
@@ -247,7 +254,7 @@ function OnboardingPreview() {
   const [goal, setGoal] = useState(null);
   const [level, setLevel] = useState(null);
   const [streakGoal, setStreakGoal] = useState(null);
-  const [nod, setNod] = useState(false);
+  const [reaction, setReaction] = useState(null);
   const wipe = useRef(new Animated.Value(0)).current;
   const wipeFade = useRef(new Animated.Value(1)).current;
   const [wiping, setWiping] = useState(false);
@@ -257,6 +264,7 @@ function OnboardingPreview() {
   const marketName = useMemo(() => markets.find((m) => m.id === industry)?.name ?? "Your industry", [industry]);
   const go = (next2) => {
     enter.setValue(0);
+    setReaction(null);
     setStep(next2);
     Animated.timing(enter, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   };
@@ -301,20 +309,26 @@ function OnboardingPreview() {
     signup: "Create a profile"
   };
   const leoLine = step === "industry" ? industry ? `${marketName}. Great pick!` : "Which industry do you want to learn?" : step === "goal" ? goal ? REACTIONS[goal] : "What brings you here?" : `How much do you know about ${marketName}?`;
-  return /* @__PURE__ */ React.createElement(View, { style: [styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }] }, /* @__PURE__ */ React.createElement(View, { style: styles.topBar }, i > 0 && step !== "complete" ? /* @__PURE__ */ React.createElement(Pressable, { onPress: back, hitSlop: 12, accessibilityLabel: "Back" }, /* @__PURE__ */ React.createElement(Feather, { name: "arrow-left", size: 24, color: COLORS.textMuted })) : /* @__PURE__ */ React.createElement(View, { style: { width: 24 } })), q >= 0 && /* @__PURE__ */ React.createElement(View, { style: { marginHorizontal: -16, marginTop: -30 } }, /* @__PURE__ */ React.createElement(OnboardingProgress, { currentStep: q, totalSteps: 3, labels: ["Industry", "Goal", "Level"] })), q >= 0 && /* @__PURE__ */ React.createElement(View, { style: styles.leoRow }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(View, { style: [styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }] }, /* @__PURE__ */ React.createElement(View, { style: styles.topBar }, i > 0 && step !== "complete" ? /* @__PURE__ */ React.createElement(Pressable, { onPress: back, hitSlop: 12, accessibilityLabel: "Back" }, /* @__PURE__ */ React.createElement(Feather, { name: "arrow-left", size: 24, color: COLORS.textMuted })) : /* @__PURE__ */ React.createElement(View, { style: { width: 24 } }), q >= 0 ? /* @__PURE__ */ React.createElement(StepBar, { value: (q + 1) / (QUESTIONS.length + 1) }) : /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } })), q >= 0 && /* @__PURE__ */ React.createElement(View, { style: styles.leoRow }, /* @__PURE__ */ React.createElement(
     Leo,
     {
       intro: step === "level" ? void 0 : "leo-clipboard-in",
-      loop: step === "level" ? "leo-idle-loop" : "leo-clipboard-loop",
+      loop: step === "level" ? "leo-idle-loop" : "leo-clipboard-hold",
       key: step === "level" ? "plain" : "notes",
       size: 104,
       fallback: "thinking",
-      react: step === "level" && nod ? "leo-nod" : null,
-      onReactEnd: () => setNod(false)
+      react: reaction,
+      onReactEnd: () => setReaction(null)
     }
-  ), /* @__PURE__ */ React.createElement(Bubble, { key: leoLine, text: leoLine })), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.body, { opacity: enter, transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }] }, step === "welcome" && /* @__PURE__ */ React.createElement(Welcome, null), step === "industry" && /* @__PURE__ */ React.createElement(Industry, { value: industry, onPick: setIndustry }), step === "goal" && /* @__PURE__ */ React.createElement(GoalPick, { value: goal, onPick: setGoal }), step === "level" && /* @__PURE__ */ React.createElement(LevelPick, { value: level, onPick: (id) => {
+  ), /* @__PURE__ */ React.createElement(Bubble, { key: leoLine, text: leoLine })), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.body, { opacity: enter, transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }] }, step === "welcome" && /* @__PURE__ */ React.createElement(Welcome, null), step === "industry" && /* @__PURE__ */ React.createElement(Industry, { value: industry, onPick: (id) => {
+    setIndustry(id);
+    setReaction("leo-clipboard-write");
+  } }), step === "goal" && /* @__PURE__ */ React.createElement(GoalPick, { value: goal, onPick: (g) => {
+    setGoal(g);
+    setReaction("leo-clipboard-write");
+  } }), step === "level" && /* @__PURE__ */ React.createElement(LevelPick, { value: level, onPick: (id) => {
     setLevel(id);
-    setNod(true);
+    setReaction("leo-nod");
   } }), step === "payoff" && /* @__PURE__ */ React.createElement(Payoff, { goal: goal ?? "curiosity", market: marketName }), step === "widget" && /* @__PURE__ */ React.createElement(WidgetPitch, null), step === "ready" && /* @__PURE__ */ React.createElement(Ready, { market: marketName }), step === "complete" && /* @__PURE__ */ React.createElement(Complete, { market: marketName }), step === "streak" && /* @__PURE__ */ React.createElement(Streak, null), step === "commit" && /* @__PURE__ */ React.createElement(Commit, { value: streakGoal, onPick: setStreakGoal }), step === "signup" && /* @__PURE__ */ React.createElement(Signup, null)), /* @__PURE__ */ React.createElement(View, { style: styles.footer }, /* @__PURE__ */ React.createElement(Chunky, { label: cta[step], onPress: next, disabled: !canContinue }), step === "welcome" && /* @__PURE__ */ React.createElement(Chunky, { label: "I already have an account", tone: "plain", onPress: () => router.push("/auth") }), step === "signup" && /* @__PURE__ */ React.createElement(Pressable, { onPress: next }, /* @__PURE__ */ React.createElement(Text, { style: styles.later }, "Maybe later"))), wiping && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.wipe, {
     opacity: wipeFade,
     transform: [{ translateY: wipe.interpolate({ inputRange: [0, 1], outputRange: [SCREEN_H + 120, -60] }) }]
@@ -323,7 +337,7 @@ function OnboardingPreview() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg0, paddingHorizontal: 20 },
   topBar: { flexDirection: "row", alignItems: "center", gap: 14, height: 36, zIndex: 3 },
-  leoRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2, marginBottom: 8, zIndex: 2 },
+  leoRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, marginBottom: 8, zIndex: 2 },
   bubble: { backgroundColor: BUBBLE, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 13, borderWidth: 2, borderColor: "#E4DAFD" },
   bubbleLeft: { borderTopLeftRadius: 6 },
   bubbleDown: { maxWidth: 300 },
@@ -392,6 +406,8 @@ const styles = StyleSheet.create({
   fill: { ...StyleSheet.absoluteFillObject, borderRadius: 4, backgroundColor: COLORS.accentFill },
   streakPill: { backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder, paddingHorizontal: 16, paddingVertical: 8, gap: 6 },
   streakPillText: { fontSize: 20, fontWeight: "900", color: COLORS.streak },
+  stepTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: COLORS.accentMedium, overflow: "hidden" },
+  stepFill: { ...StyleSheet.absoluteFillObject, borderRadius: 4, backgroundColor: COLORS.accentFill },
   footer: { gap: 12, paddingTop: 10 },
   chunkyLip: { borderRadius: 16 },
   chunkyFace: { minHeight: 54, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
