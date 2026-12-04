@@ -14,6 +14,7 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS, FAMILIARITY_LEVELS } from "../../lib/constants";
+import { isDark } from "../../lib/theme";
 import { markets } from "../../lib/markets";
 import { STARTUP_STAGES } from "../../hooks/useUserXP";
 import { setStreakGoal as saveStreakGoal } from "../../lib/streakGoal";
@@ -28,8 +29,10 @@ import { Pop, Twinkle, useReduceMotion } from "../../components/shop/Motion";
 import { triggerCelebration, triggerHaptic } from "../../lib/haptics";
 import { playSound } from "../../lib/sounds";
 const { height: SCREEN_H } = Dimensions.get("window");
-const LIP = "#6D28D9";
-const BUBBLE = "#F3EEFE";
+const LIP = isDark ? "#5B21B6" : "#6D28D9";
+const BUBBLE = isDark ? "#2A2440" : "#F3EEFE";
+const BUBBLE_EDGE = isDark ? "#3B3258" : "#E4DAFD";
+const PICKED = isDark ? "rgba(139, 92, 246, 0.16)" : "#F5F1FF";
 const MARKET_ART = {
   aerospace: require("../../assets/illustrations/aerospace.png"),
   ai: require("../../assets/illustrations/ai.png"),
@@ -103,12 +106,12 @@ function Bubble({ text, tail = "left", big }) {
   return /* @__PURE__ */ React.createElement(Pop, { style: tail === "down" ? { alignSelf: "center" } : { flex: 1 } }, /* @__PURE__ */ React.createElement(View, { style: [styles.bubble, tail === "left" ? styles.bubbleLeft : styles.bubbleDown] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.bubbleText, big && styles.bubbleTextBig, { opacity: 0 }] }, text), /* @__PURE__ */ React.createElement(Text, { style: [styles.bubbleText, big && styles.bubbleTextBig, StyleSheet.absoluteFillObject, styles.bubbleOverlay] }, shown)), tail === "down" && /* @__PURE__ */ React.createElement(View, { style: styles.tailDown }));
 }
 function Chunky({ label, onPress, disabled, tone = "accent" }) {
-  const face = disabled ? "#E5E7EB" : tone === "accent" ? COLORS.accentFill : COLORS.bg2;
-  const lip = disabled ? "#D1D5DB" : tone === "accent" ? LIP : COLORS.border;
+  const face = disabled ? isDark ? "#2A2F37" : "#E5E7EB" : tone === "accent" ? COLORS.accentFill : COLORS.bg2;
+  const lip = disabled ? isDark ? "#1F2329" : "#D1D5DB" : tone === "accent" ? LIP : COLORS.border;
   return /* @__PURE__ */ React.createElement(Pressable, { onPress: disabled ? void 0 : () => {
     void triggerHaptic("medium");
     onPress();
-  }, accessibilityRole: "button", accessibilityState: { disabled } }, ({ pressed }) => /* @__PURE__ */ React.createElement(View, { style: [styles.chunkyLip, { backgroundColor: lip, paddingBottom: pressed && !disabled ? 0 : 4, marginTop: pressed && !disabled ? 4 : 0 }] }, /* @__PURE__ */ React.createElement(View, { style: [styles.chunkyFace, { backgroundColor: face }, tone === "plain" && { borderWidth: 2, borderColor: COLORS.border }] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.chunkyText, { color: disabled ? "#9CA3AF" : tone === "accent" ? "#FFFFFF" : COLORS.accent }] }, label))));
+  }, accessibilityRole: "button", accessibilityState: { disabled } }, ({ pressed }) => /* @__PURE__ */ React.createElement(View, { style: [styles.chunkyLip, { backgroundColor: lip, paddingBottom: pressed && !disabled ? 0 : 4, marginTop: pressed && !disabled ? 4 : 0 }] }, /* @__PURE__ */ React.createElement(View, { style: [styles.chunkyFace, { backgroundColor: face }, tone === "plain" && { borderWidth: 2, borderColor: COLORS.border }] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.chunkyText, { color: disabled ? COLORS.textMuted : tone === "accent" ? "#FFFFFF" : COLORS.accent }] }, label))));
 }
 function OptionRow({ selected, onPress, children }) {
   const s = useRef(new Animated.Value(1)).current;
@@ -172,7 +175,22 @@ function Welcome() {
   return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Bubble, { tail: "down", big: true, text: "Hi! I'm Leo." }), /* @__PURE__ */ React.createElement(View, { style: { height: 8 } }), /* @__PURE__ */ React.createElement(Leo, { intro: "leo-greet", loop: "leo-wave-loop", size: 210, fallback: "waving" }), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "Learn how an industry really works"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Three quick questions, then your first lesson."));
 }
 function Industry({ value, onPick }) {
-  return /* @__PURE__ */ React.createElement(ScrollView, { contentContainerStyle: styles.grid, showsVerticalScrollIndicator: false }, /* @__PURE__ */ React.createElement(Text, { style: styles.gridNote }, "Choose one to start. You can switch anytime."), markets.map((m, i) => /* @__PURE__ */ React.createElement(View, { key: m.id, style: styles.gridCell }, /* @__PURE__ */ React.createElement(RiseIn, { index: Math.min(i, 8) }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === m.id, onPress: () => onPick(m.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.marketInner }, /* @__PURE__ */ React.createElement(Image, { source: MARKET_ART[m.id], style: styles.marketArt, resizeMode: "contain" }), /* @__PURE__ */ React.createElement(Text, { style: [styles.marketName, value === m.id && { color: COLORS.accent }], numberOfLines: 2 }, m.name)))))));
+  return (
+    // Rows of two with flex cells: percentage widths inside a ScrollView made the page wider than
+    // the phone on iOS, so it could be dragged sideways.
+    /* @__PURE__ */ React.createElement(
+      ScrollView,
+      {
+        contentContainerStyle: styles.grid,
+        showsVerticalScrollIndicator: false,
+        showsHorizontalScrollIndicator: false,
+        alwaysBounceHorizontal: false,
+        directionalLockEnabled: true
+      },
+      /* @__PURE__ */ React.createElement(Text, { style: styles.gridNote }, "Choose one to start. You can switch anytime."),
+      Array.from({ length: Math.ceil(markets.length / 2) }, (_, r) => markets.slice(r * 2, r * 2 + 2)).map((row, r) => /* @__PURE__ */ React.createElement(View, { key: r, style: styles.gridRow }, row.map((m, k) => /* @__PURE__ */ React.createElement(View, { key: m.id, style: styles.gridCell }, /* @__PURE__ */ React.createElement(RiseIn, { index: Math.min(r * 2 + k, 8) }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === m.id, onPress: () => onPick(m.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.marketInner }, /* @__PURE__ */ React.createElement(Image, { source: MARKET_ART[m.id], style: styles.marketArt, resizeMode: "contain" }), /* @__PURE__ */ React.createElement(Text, { style: [styles.marketName, value === m.id && { color: COLORS.accent }], numberOfLines: 2 }, m.name)))))), row.length === 1 && /* @__PURE__ */ React.createElement(View, { style: styles.gridCell })))
+    )
+  );
 }
 function GoalPick({ value, onPick }) {
   return /* @__PURE__ */ React.createElement(View, { style: styles.list }, GOALS.map((g, i) => /* @__PURE__ */ React.createElement(RiseIn, { key: g.id, index: i }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === g.id, onPress: () => onPick(g.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.rowInner }, /* @__PURE__ */ React.createElement(View, { style: [styles.rowIcon, { backgroundColor: g.color + "1A" }] }, /* @__PURE__ */ React.createElement(Feather, { name: g.icon, size: 22, color: g.color })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.rowTitle }, g.title), /* @__PURE__ */ React.createElement(Text, { style: styles.rowSub }, g.subtitle)))))));
@@ -372,22 +390,23 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg0, paddingHorizontal: 20 },
   topBar: { flexDirection: "row", alignItems: "center", gap: 14, height: 36, zIndex: 3 },
   leoRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, marginBottom: 8, zIndex: 2 },
-  bubble: { backgroundColor: BUBBLE, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 13, borderWidth: 2, borderColor: "#E4DAFD" },
+  bubble: { backgroundColor: BUBBLE, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 13, borderWidth: 2, borderColor: BUBBLE_EDGE },
   bubbleLeft: { borderTopLeftRadius: 6 },
   bubbleDown: { maxWidth: 300 },
   bubbleOverlay: { paddingHorizontal: 16, paddingVertical: 13 },
   bubbleText: { fontSize: 16, lineHeight: 22, fontWeight: "700", color: COLORS.textPrimary },
   bubbleTextBig: { fontSize: 19, lineHeight: 25, textAlign: "center" },
-  tailDown: { alignSelf: "center", width: 16, height: 16, marginTop: -9, backgroundColor: BUBBLE, borderRightWidth: 2, borderBottomWidth: 2, borderColor: "#E4DAFD", transform: [{ rotate: "45deg" }] },
+  tailDown: { alignSelf: "center", width: 16, height: 16, marginTop: -9, backgroundColor: BUBBLE, borderRightWidth: 2, borderBottomWidth: 2, borderColor: BUBBLE_EDGE, transform: [{ rotate: "45deg" }] },
   body: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "900", color: COLORS.textPrimary, textAlign: "center", marginTop: 18, maxWidth: 330 },
   heroBody: { fontSize: 16, lineHeight: 23, color: COLORS.textSecondary, textAlign: "center", marginTop: 8, maxWidth: 310, fontWeight: "500" },
   option: { borderWidth: 2, borderBottomWidth: 4, borderColor: COLORS.border, borderRadius: 16, backgroundColor: COLORS.bg2 },
-  optionOn: { borderColor: COLORS.accentFill, backgroundColor: "#F5F1FF" },
-  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -5, paddingTop: 4, paddingBottom: 12 },
-  gridCell: { width: "50%", padding: 5 },
-  gridNote: { width: "100%", paddingHorizontal: 5, marginBottom: 4, fontSize: 13.5, fontWeight: "600", color: COLORS.textSecondary },
+  optionOn: { borderColor: COLORS.accentFill, backgroundColor: PICKED },
+  grid: { paddingTop: 4, paddingBottom: 12, gap: 10 },
+  gridRow: { flexDirection: "row", gap: 10 },
+  gridCell: { flex: 1 },
+  gridNote: { marginBottom: -2, fontSize: 13.5, fontWeight: "600", color: COLORS.textSecondary },
   marketInner: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 58, paddingVertical: 8, paddingHorizontal: 10 },
   marketArt: { width: 36, height: 36 },
   marketName: { flex: 1, fontSize: 13.5, lineHeight: 17, fontWeight: "800", color: COLORS.textPrimary },
@@ -399,7 +418,7 @@ const styles = StyleSheet.create({
   levelBars: { width: 44, height: 44, flexDirection: "row", alignItems: "flex-end", justifyContent: "center", gap: 4, paddingBottom: 10 },
   levelBar: { width: 7, borderRadius: 3 },
   spark: { position: "absolute" },
-  planCard: { marginTop: 16, width: "100%", borderRadius: 20, borderWidth: 2, borderBottomWidth: 5, borderColor: "#E4DAFD", backgroundColor: "#FBF9FF", padding: 18 },
+  planCard: { marginTop: 16, width: "100%", borderRadius: 20, borderWidth: 2, borderBottomWidth: 5, borderColor: BUBBLE_EDGE, backgroundColor: isDark ? COLORS.bg2 : "#FBF9FF", padding: 18 },
   planEyebrow: { fontSize: 13, fontWeight: "900", color: COLORS.accent },
   planText: { fontSize: 18, lineHeight: 25, fontWeight: "800", color: COLORS.textPrimary, marginTop: 6 },
   planRow: { flexDirection: "row", gap: 8, marginTop: 14, flexWrap: "wrap" },
@@ -410,20 +429,20 @@ const styles = StyleSheet.create({
   phone: { width: 150, height: 305 },
   widgetTile: { position: "absolute", top: 34, left: 14, width: 122, height: 122, borderRadius: 22, overflow: "hidden" },
   appDots: { position: "absolute", top: 170, left: 18, right: 18, flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  appDot: { width: 22, height: 22, borderRadius: 6, backgroundColor: "#ECEEF3" },
+  appDot: { width: 22, height: 22, borderRadius: 6, backgroundColor: isDark ? COLORS.bg2 : "#ECEEF3" },
   widgetLeo: { position: "absolute", right: -6, bottom: -10 },
   readyRow: { marginTop: 4 },
   lessonCard: { marginTop: 14, width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2 },
   lessonBadge: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.accentFill, alignItems: "center", justifyContent: "center", borderBottomWidth: 4, borderColor: LIP },
   lessonEyebrow: { fontSize: 12, fontWeight: "900", color: COLORS.accent, letterSpacing: 0.6 },
   lessonTitle: { fontSize: 17, fontWeight: "800", color: COLORS.textPrimary, marginTop: 2 },
-  xpChip: { backgroundColor: "#FEF3C7", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  xpChipText: { fontSize: 13, fontWeight: "900", color: "#B45309" },
+  xpChip: { backgroundColor: isDark ? "rgba(251, 191, 36, 0.16)" : "#FEF3C7", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  xpChipText: { fontSize: 13, fontWeight: "900", color: isDark ? "#FBBF24" : "#B45309" },
   commitLeo: { marginTop: 10, zIndex: 0 },
   commitCard: { width: "100%", marginTop: -4, zIndex: 1, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2, overflow: "hidden" },
   commitRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 16, paddingHorizontal: 16 },
   commitDivider: { borderTopWidth: 2, borderColor: COLORS.border },
-  commitRowOn: { backgroundColor: "#F5F1FF" },
+  commitRowOn: { backgroundColor: PICKED },
   commitDays: { fontSize: 17, fontWeight: "800", color: COLORS.textPrimary },
   commitLabel: { fontSize: 14, fontWeight: "700", color: COLORS.textMuted },
   eyebrow: { fontSize: 11, fontWeight: "900", color: COLORS.accent, letterSpacing: 1.2, marginTop: 14 },
@@ -450,7 +469,7 @@ const styles = StyleSheet.create({
   later: { textAlign: "center", fontSize: 15, fontWeight: "800", color: COLORS.textMuted, paddingVertical: 6 },
   wipe: { position: "absolute", left: 0, right: 0, top: 0, height: SCREEN_H + 200, zIndex: 50 },
   wipeBand: { width: "100%", height: 90 },
-  wipeFill: { flex: 1, backgroundColor: "#EEEAFE", alignItems: "center", paddingTop: SCREEN_H * 0.28 },
+  wipeFill: { flex: 1, backgroundColor: isDark ? "#1E1A33" : "#EEEAFE", alignItems: "center", paddingTop: SCREEN_H * 0.28 },
   wipeText: { marginTop: 12, fontSize: 16, fontWeight: "800", color: COLORS.accent }
 });
 export {
