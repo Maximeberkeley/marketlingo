@@ -17,7 +17,7 @@ function render(notes: boolean, otherDone = false) {
     React: { createElement: (type: any, props: any, ...children: any[]) => ({ type, props, children }) },
     MODULES: kinds.map(kind => ({ kind, label: kind })),
     COLORS: {}, styles: {}, View: 'View', Svg: 'Svg', Circle: 'Circle', Text: 'Text',
-    TouchableOpacity: 'TouchableOpacity', Coin: 'Coin', SectionHeader: 'Header',
+    TouchableOpacity: 'TouchableOpacity', Coin: 'Coin', SectionHeader: 'Header', OrbitLane: 'OrbitLane',
     MovingLessonTitle: 'Title', LeoCharacter: 'Leo', lessonDayLabel: () => 'Day 1',
     LeoAnimated: 'AnimatedLeo', useHomeLeo: () => ({ clip: 'leo-sleep-loop', onTap: () => {}, onEnd: () => {} }),
     DAILY_CASES, nextHomeStep,
@@ -36,16 +36,16 @@ function nodes(tree: any): any[] {
 describe('Notes Home orbit', () => {
   it('fills one fifth and checks Notes after a saved note', () => {
     const tree = nodes(render(true));
-    const circle = tree.find(n => n.type === 'Circle' && n.props.strokeDasharray);
-    expect(circle.props.strokeDashoffset).toBeCloseTo(2 * Math.PI * 132.5 * 0.8);
+    const orbit = tree.find(n => n.type === 'OrbitLane');
+    expect(orbit.props.fraction).toBeCloseTo(0.2);
     const coin = tree.find(n => n.type === 'Coin' && n.props.label === 'notes');
     expect(coin.props.completed).toBe(true);
     expect(coin.props.muted).toBe(false);
     expect(coin.props.reveal).toBeUndefined();
   });
   it('requires all five activities for a full circle', () => {
-    expect(nodes(render(true, true)).find(n => n.type === 'Circle' && n.props.strokeDasharray).props.strokeDashoffset).toBe(0);
-    expect(nodes(render(false, true)).find(n => n.type === 'Circle' && n.props.strokeDasharray).props.strokeDashoffset).toBeGreaterThan(0);
+    expect(nodes(render(true, true)).find(n => n.type === 'OrbitLane').props.fraction).toBe(1);
+    expect(nodes(render(false, true)).find(n => n.type === 'OrbitLane').props.fraction).toBeLessThan(1);
   });
   it('queries current learner and industry within local midnight boundaries on focus', () => {
     const home = readFileSync('mobile/app/(tabs)/home.tsx', 'utf8');

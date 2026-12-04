@@ -53,7 +53,7 @@ describe('Home SectionCluster wiring', () => {
       React: { createElement: (type: any, props: any, ...children: any[]) => ({ type, props, children }) },
       MODULES: kinds.map(kind => ({ kind, label: kind })),
       COLORS: {}, styles: {}, View: 'View', Svg: 'Svg', Circle: 'Circle', Text: 'Text',
-      TouchableOpacity: 'TouchableOpacity', Coin: 'Coin', SectionHeader: 'Header',
+      TouchableOpacity: 'TouchableOpacity', Coin: 'Coin', SectionHeader: 'Header', OrbitLane: 'OrbitLane',
       MovingLessonTitle: 'Title', LeoCharacter: 'Leo', lessonDayLabel: () => 'Day 1',
       LeoAnimated: 'AnimatedLeo', useHomeLeo: () => ({ clip: 'leo-sleep-loop', onTap: () => {}, onEnd: () => {} }),
       DAILY_CASES, nextHomeStep,
@@ -65,7 +65,7 @@ describe('Home SectionCluster wiring', () => {
     const nodes = (t: any): any[] => !t || typeof t !== 'object' ? [] : Array.isArray(t) ? t.flatMap(nodes) : [t, ...(t.children ?? []).flatMap(nodes)];
     const all = nodes(tree);
     const coin = (kind: string) => all.find(n => n.type === 'Coin' && n.props.label === kind || (kind === 'lesson' && n.type === 'Coin' && n.props.label === 'Start here'));
-    return { coin, orbit: all.find(n => n.type === 'Circle' && n.props.strokeDasharray) };
+    return { coin, orbit: all.find(n => n.type === 'OrbitLane') };
   };
 
   it('moves the ring from the lesson to the Arena to the Deep Case', () => {
@@ -99,10 +99,9 @@ describe('Home SectionCluster wiring', () => {
   });
 
   it('fills the case share of the orbit a third at a time', () => {
-    const circumference = 2 * Math.PI * 132.5;
-    const lessonOnly = render({ lesson: true, arena: false, cases: 0 }).orbit.props.strokeDashoffset;
-    const oneCase = render({ lesson: true, arena: false, cases: 1 }).orbit.props.strokeDashoffset;
-    expect(lessonOnly - oneCase).toBeCloseTo(circumference / 5 / 3);
+    const lessonOnly = render({ lesson: true, arena: false, cases: 0 }).orbit.props.fraction;
+    const oneCase = render({ lesson: true, arena: false, cases: 1 }).orbit.props.fraction;
+    expect(oneCase - lessonOnly).toBeCloseTo(1 / 5 / 3);
   });
 
   it('passes the solved count from the daily completion counter on Home', () => {
@@ -163,7 +162,7 @@ describe('Deep Case XP reaches the friend race and the crown', () => {
 describe('JavaScript copies stay in sync', () => {
   it('match their source and import React when they use it', () => {
     for (const [path, loader] of [
-      ['components/course/CourseJourney', 'tsx'], ['app/(tabs)/home', 'tsx'], ['app/deep-case', 'tsx'],
+      ['components/course/CourseJourney', 'tsx'], ['components/course/OrbitLane', 'tsx'], ['app/(tabs)/home', 'tsx'], ['app/deep-case', 'tsx'],
       ['hooks/useUserXP', 'ts'], ['lesson-kit/case/buildCase', 'ts'], ['lesson-kit/case/CaseScreen', 'tsx'], ['lib/homeSteps', 'ts'], ['lib/xpSource', 'ts'],
       ['lesson-kit/case/authoredCase', 'ts'], ['hooks/useAuthoredCase', 'ts'],
     ]) {

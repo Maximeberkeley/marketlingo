@@ -42,6 +42,7 @@ import { HomeSkeleton } from '../home/HomeSkeleton';
 import { lessonDayLabel, realLessonTitle } from '../../lib/lessonIdentity';
 import { lessonPriority } from '../../lib/handwritten';
 import { caseRingSegments, DAILY_CASES, nextHomeStep } from '../../lib/homeSteps';
+import { OrbitLane } from './OrbitLane';
 
 function MovingLessonTitle({ title, long, active }: { title: string; long: boolean; active: boolean }) {
   const sweep = useRef(new Animated.Value(0)).current;
@@ -282,7 +283,8 @@ function Coin({ label, icon, position, locked, completed, onPress, emphasis = fa
           {({ pressed }) => (
             <View style={[styles.coinBody, emphasis && styles.coinBodyEmphasis]}>
               <Animated.View style={[styles.coinLip, { backgroundColor: lip }]} />
-              <Animated.View style={[styles.coinFace, { backgroundColor: fill }, pressed && styles.coinFacePressed]}>
+              <Animated.View style={[styles.coinFace, { backgroundColor: fill }, completed && !locked && styles.coinFaceEarned, pressed && styles.coinFacePressed]}>
+                <View pointerEvents="none" style={styles.coinGloss} />
                 <Feather name={iconName} size={29} color={iconColor} />
                 {reveal && <Animated.View pointerEvents="none" style={[styles.coinIconOverlay, { opacity: reveal }]}>
                   <Feather name={iconName} size={29} color={COLORS.textOnAccent} />
@@ -371,9 +373,6 @@ function SectionCluster({
   // The ring moves along the day: today's lesson, then the Daily Arena, then the Deep Cases.
   const nextStep = activeSection ? nextHomeStep({ lessonDone, arenaDone: arenaCompletedToday, casesDone: casesCompletedToday }) : null;
   const caseRingShown = activeSection && casesCompletedToday < DAILY_CASES && (nextStep === 'case' || casesCompletedToday > 0);
-  const orbitRadius = 132.5;
-  const orbitCircumference = 2 * Math.PI * orbitRadius;
-  const orbitOffset = orbitCircumference * (1 - coreCompleted / MODULES.length);
   const longTitle = weekTitle.length > 35;
 
   return (
@@ -394,22 +393,7 @@ function SectionCluster({
       </View>
 
       <View style={[styles.cluster, !section.unlocked && styles.clusterLocked]}>
-        <Svg width={268} height={268} style={styles.orbitSvg} pointerEvents="none">
-          <Circle cx={134} cy={134} r={orbitRadius} fill="none" stroke={COLORS.accentMedium} strokeWidth={3} />
-          <Circle
-            cx={134}
-            cy={134}
-            r={orbitRadius}
-            fill="none"
-            stroke={COLORS.accent}
-            strokeWidth={4}
-            strokeLinecap="round"
-            strokeDasharray={`${orbitCircumference} ${orbitCircumference}`}
-            strokeDashoffset={orbitOffset}
-            rotation={-90}
-            origin="134, 134"
-          />
-        </Svg>
+        <OrbitLane fraction={coreCompleted / MODULES.length} moving={isFocused && !reduceMotion} />
         {MODULES.map((module, index) => (
           <View key={`marker-${module.kind}`} style={[styles.orbitMarker, styles[`orbitMarker${index}` as keyof typeof styles] as object, moduleComplete(module.kind) && styles.orbitMarkerComplete]} />
         ))}
@@ -1053,14 +1037,15 @@ const styles = StyleSheet.create({
   cluster: { height: 374, position: 'relative', marginTop: 6, width: '100%', maxWidth: ACTIVITY_CLUSTER_MAX, alignSelf: 'center' },
   column: { width: '100%', maxWidth: HOME_COLUMN_MAX, alignSelf: 'center' },
   clusterLocked: { opacity: 0.66 },
-  orbitSvg: { position: 'absolute', width: 268, height: 268, left: '50%', marginLeft: -134, top: 42 },
-  orbitMarker: { position: 'absolute', width: 9, height: 9, borderRadius: 5, backgroundColor: COLORS.bg2, borderWidth: 2, borderColor: COLORS.accent, zIndex: 1 },
-  orbitMarkerComplete: { backgroundColor: COLORS.accentFill },
-  orbitMarker0: { top: 38, left: '50%', marginLeft: -4 },
-  orbitMarker1: { top: 116, right: 30 },
-  orbitMarker2: { top: 287, right: 78 },
-  orbitMarker3: { top: 287, left: 78 },
-  orbitMarker4: { top: 116, left: 30 },
+  // Checkpoints on the lane: hollow until that activity is done, then gold like an earned coin's rim.
+  orbitMarker: { position: 'absolute', width: 13, height: 13, borderRadius: 7, backgroundColor: COLORS.bg2, borderWidth: 2.5, borderColor: COLORS.accent, zIndex: 1,
+    shadowColor: COLORS.accent, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.5, shadowRadius: 5, elevation: 3 },
+  orbitMarkerComplete: { backgroundColor: COLORS.gold, borderColor: COLORS.gold, shadowColor: COLORS.gold },
+  orbitMarker0: { top: 36, left: '50%', marginLeft: -6 },
+  orbitMarker1: { top: 114, right: 28 },
+  orbitMarker2: { top: 285, right: 76 },
+  orbitMarker3: { top: 285, left: 76 },
+  orbitMarker4: { top: 114, left: 28 },
   coinPosition: { position: 'absolute', width: 94, alignItems: 'center', zIndex: 3 },
   coinGlowWide: {
     position: 'absolute', top: -7, width: 98, height: 98, borderRadius: 49,
@@ -1087,13 +1072,18 @@ const styles = StyleSheet.create({
   // A thin lighter rim along the top edge reads as light catching the coin.
   coinFace: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: 'rgba(255, 255, 255, 0.22)' },
   coinFacePressed: { transform: [{ translateY: COIN_LIP - 1 }] },
+  // Light across the top half of the face, so the coin reads as rounded rather than flat.
+  coinGloss: { position: 'absolute', top: 4, width: 62, height: 26, borderRadius: 31, backgroundColor: 'rgba(255, 255, 255, 0.08)' },
+  // A done activity keeps its colour and gains a gold rim: earned, not greyed out.
+  coinFaceEarned: { borderWidth: 3, borderColor: COLORS.gold, borderTopColor: COLORS.gold },
   // A soft ring around the coin to tap next: the lesson, then the Daily Arena, then the Deep Cases.
   recommendRing: { position: 'absolute', top: -8, width: 112, height: 112, borderRadius: 56, borderWidth: 4, borderColor: COLORS.courseCoinRing },
   // The Deep Case ring draws its own arcs, so the plain border steps aside.
   segmentRing: { borderWidth: 0, alignItems: 'center', justifyContent: 'center' },
   coinLocked: { backgroundColor: COLORS.lockedSurface, borderColor: COLORS.border, shadowColor: COLORS.cardShadow, shadowOpacity: 0.1, elevation: 3 },
   coinFaceLocked: { backgroundColor: COLORS.lockedSurface, borderColor: COLORS.border },
-  coinLabel: { ...TYPE.caption, color: COLORS.textPrimary, marginTop: 7, textAlign: 'center' },
+  // The label sits on the page colour so the lane passes behind it instead of striking through it.
+  coinLabel: { ...TYPE.caption, color: COLORS.textPrimary, marginTop: 5, textAlign: 'center', backgroundColor: COLORS.bg0, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden' },
   lockedText: { color: COLORS.textMuted },
   leoCenter: { position: 'absolute', width: 166, height: 166, left: '50%', marginLeft: -83, top: 107, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
   leoVisual: { width: 144, height: 144, backfaceVisibility: 'hidden', overflow: 'visible' },
