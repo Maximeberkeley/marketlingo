@@ -13,6 +13,7 @@ import {
   Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useLocalSearchParams } from 'expo-router';
 import { COLORS } from '../lib/constants';
@@ -99,6 +100,16 @@ export default function AuthScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {/* Back to the first-open screens: opened from them, or straight after a relaunch. */}
+        <TouchableOpacity
+          style={[styles.back, { top: insets.top + 8 }]}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/onboarding' as any))}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
+          <Feather name="arrow-left" size={24} color={COLORS.textMuted} />
+        </TouchableOpacity>
         <View style={styles.leoSection}>
           {mode === 'signup' && signupStep === 'name'
             ? <LeoCharacter size="lg" animation="thinking" still />
@@ -195,9 +206,6 @@ export default function AuthScreen() {
             </TouchableOpacity>
           )}
 
-          <Text style={styles.helperText}>
-            Social sign-in has been removed from the mobile app until the native OAuth flow is fully configured.
-          </Text>
             </>
           )}
 
@@ -225,6 +233,7 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg0 },
   scrollContent: { paddingHorizontal: 24, flexGrow: 1 },
+  back: { position: 'absolute', left: 20, zIndex: 2 },
   leoSection: { alignItems: 'center', marginBottom: 32 },
   leoImage: { width: 160, height: 160 },
   appName: { fontSize: 28, fontWeight: '700', color: COLORS.textPrimary, marginTop: 8 },
