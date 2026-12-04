@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Stop } from "react-native-svg";
 import { COLORS } from "../../lib/constants";
-const ORBIT = { radius: 132.5, canvas: 300, centre: 150, track: 10, arc: 10, glow: 20 };
+const ORBIT = { radius: 132.5, canvas: 300, centre: 150, track: 3, arc: 6, glow: 14 };
 const STARS = [
   { left: "7%", top: 28, size: 3, delay: 0, duration: 2600 },
   { left: "29%", top: 16, size: 5, diamond: true, delay: 900, duration: 3200 },

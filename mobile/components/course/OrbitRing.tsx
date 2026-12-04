@@ -10,7 +10,7 @@ import { COLORS } from '../../lib/constants';
  */
 
 /** The orbit's radius and centre inside its canvas; the canvas is wider than the ring so thick strokes are never clipped. */
-export const ORBIT = { radius: 132.5, canvas: 300, centre: 150, track: 10, arc: 10, glow: 20 } as const;
+export const ORBIT = { radius: 132.5, canvas: 300, centre: 150, track: 3, arc: 6, glow: 14 } as const;
 
 const STARS: Array<{ left: `${number}%`; top: number; size: number; diamond?: boolean; delay: number; duration: number }> = [
   { left: '7%', top: 28, size: 3, delay: 0, duration: 2600 },
