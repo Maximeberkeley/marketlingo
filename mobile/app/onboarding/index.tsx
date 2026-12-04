@@ -1,6 +1,7 @@
 /**
  * First open: welcome, three questions (industry, goal, level), the plan, the widget pitch,
- * the first lesson (the demo lesson), the reward, Leo's campfire streak, a streak goal, then
+ * the first lesson (a short, playful Day 1 of the chosen industry from lib/firstLessons; the AI demo
+ * lesson for AI), the reward, Leo's campfire streak, a streak goal, then
  * sign-up. Choices are kept on the device as they are made; after sign-up,
  * onboarding/familiarity?resume=1 attaches them to the account and shows the walkthrough.
  * A signed-in learner without an industry goes through the same screens and lands there too.
@@ -27,9 +28,11 @@ import { markets } from '../../lib/markets';
 import { STARTUP_STAGES } from '../../hooks/useUserXP';
 import { setStreakGoal as saveStreakGoal } from '../../lib/streakGoal';
 import { storage } from '../../lib/storage';
-import { getDemoXP } from '../../lib/demoXPBridge';
+import { clearDemoXP, getDemoXP, saveDemoXP } from '../../lib/demoXPBridge';
 import { useAuth } from '../../hooks/useAuth';
 import { DemoLesson } from '../../components/demo/DemoLesson';
+import { FirstLessonPlayer } from '../../components/demo/FirstLessonPlayer';
+import { AI_FIRST_LESSON_TITLE, firstLessonFor } from '../../lib/firstLessons';
 import { LessonScreen } from '../../lesson-kit/screens/LessonScreen';
 import { FirstLesson, fetchFirstLesson, savePendingLessonCredit } from '../../lib/onboardingLesson';
 import { XP_REWARDS } from '../../hooks/useUserXP';
@@ -508,7 +511,8 @@ export default function OnboardingScreen() {
   const { user } = useAuth();
   const [earned, setEarned] = useState(LESSON_XP);
   const [skipped, setSkipped] = useState(false);
-  // The industry's real Day 1 lesson, loaded once industry and goal are known; null plays the demo lesson.
+  // The industry's Day 1 stack, loaded once industry and goal are known. Its id credits the playful
+  // lesson; an industry without a playful lesson plays this one in LessonScreen.
   const [first, setFirst] = useState<FirstLesson | null>(null);
   const firstLoad = useRef<Promise<FirstLesson | null> | null>(null);
   const [step, setStep] = useState<Step>('welcome');
@@ -535,6 +539,10 @@ export default function OnboardingScreen() {
   const i = ORDER.indexOf(step);
   const q = QUESTIONS.indexOf(step);
   const marketName = useMemo(() => markets.find(m => m.id === industry)?.name ?? 'Your industry', [industry]);
+  // The playful Day 1 for this industry, bundled so it starts at once (AI plays the demo lesson).
+  const bundled = useMemo(() => firstLessonFor(industry), [industry]);
+  const instant = !!bundled || industry === 'ai';
+  const lessonTitle = bundled?.title ?? (industry === 'ai' ? AI_FIRST_LESSON_TITLE : first?.title ?? AI_FIRST_LESSON_TITLE);
 
   const go = (next: Step) => {
     enter.setValue(0);
@@ -579,9 +587,11 @@ export default function OnboardingScreen() {
     setWiping(true);
     wipeFade.setValue(0);
     Animated.timing(wipeFade, { toValue: 1, duration: 260, useNativeDriver: true }).start(async () => {
-      const wait = new Promise<null>(resolve => setTimeout(() => resolve(null), 4000));
-      const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]) : null);
-      if (found && found !== first) setFirst(found);
+      if (!instant) {
+        const wait = new Promise<null>(resolve => setTimeout(() => resolve(null), 4000));
+        const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]) : null);
+        if (found && found !== first) setFirst(found);
+      }
       go('lesson');
       setTimeout(() => {
         Animated.timing(wipeFade, { toValue: 0, duration: 320, useNativeDriver: true }).start(() => setWiping(false));
@@ -594,11 +604,27 @@ export default function OnboardingScreen() {
     setEarned(banked);
     go('complete');
   };
+  // The playful lesson counts as the industry's Day 1 once Day 1 has loaded (it almost always has
+  // by the end of the lesson): Home credits it after sign-up, so the streak it lights is real.
+  // Offline, it falls back to the demo reward, which the account claims the same way as before.
+  const playfulLessonDone = async () => {
+    const wait = new Promise<null>(resolve => setTimeout(() => resolve(null), 2500));
+    const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]).catch(() => null) : null);
+    if (found && industry) {
+      await savePendingLessonCredit({ stackId: found.stackId, marketId: industry, xp: XP_REWARDS.LESSON_COMPLETE });
+      await clearDemoXP();
+      setEarned(XP_REWARDS.LESSON_COMPLETE);
+    } else {
+      await Promise.all([saveDemoXP(LESSON_XP), storage.setDemoStatus('completed').catch(() => {})]);
+      setEarned(LESSON_XP);
+    }
+    go('complete');
+  };
   const curtain = wiping ? (
     <Animated.View pointerEvents="none" style={[styles.curtain, { opacity: wipeFade }]}>
       <Leo loop="leo-reading-loop" size={150} fallback="reading" />
       <Text style={styles.curtainEyebrow}>DAY 1</Text>
-      <Text style={styles.curtainTitle} numberOfLines={2}>{first?.title ?? 'Your first lesson'}</Text>
+      <Text style={styles.curtainTitle} numberOfLines={2}>{lessonTitle}</Text>
     </Animated.View>
   ) : null;
 
@@ -623,7 +649,11 @@ export default function OnboardingScreen() {
   if (step === 'lesson') {
     return (
       <View style={{ flex: 1, backgroundColor: COLORS.bg0 }}>
-        {first ? (
+        {bundled ? (
+          <FirstLessonPlayer lesson={bundled} onComplete={() => void playfulLessonDone()} onSkip={() => { setSkipped(true); go('signup'); }} />
+        ) : industry === 'ai' ? (
+          <DemoLesson handBack onComplete={() => void playfulLessonDone()} onSkip={() => { setSkipped(true); go('signup'); }} />
+        ) : first ? (
           <LessonScreen
             lesson={first.lesson}
             marketId={industry ?? undefined}
@@ -672,8 +702,8 @@ export default function OnboardingScreen() {
         {step === 'level' && <LevelPick value={level} onPick={id => { setLevel(id); setReaction('leo-nod'); }} />}
         {step === 'payoff' && <Payoff goal={goal ?? 'curiosity'} market={marketName} />}
         {step === 'widget' && <WidgetPitch />}
-        {step === 'ready' && <Ready title={first?.title ?? 'What is an LLM doing right now?'} xp={first ? XP_REWARDS.LESSON_COMPLETE : LESSON_XP} />}
-        {step === 'complete' && <Complete earned={earned} eyebrow={first ? `DAY 1 · ${marketName.toUpperCase()}` : 'FIRST LESSON'} />}
+        {step === 'ready' && <Ready title={lessonTitle} xp={instant || first ? XP_REWARDS.LESSON_COMPLETE : LESSON_XP} />}
+        {step === 'complete' && <Complete earned={earned} eyebrow={earned >= XP_REWARDS.LESSON_COMPLETE ? `DAY 1 · ${marketName.toUpperCase()}` : 'FIRST LESSON'} />}
         {step === 'streak' && <Streak />}
         {step === 'commit' && <Commit value={streakGoal} onPick={setStreakGoal} />}
         {step === 'signup' && <Signup skipped={skipped} />}

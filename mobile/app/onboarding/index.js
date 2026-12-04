@@ -19,9 +19,11 @@ import { markets } from "../../lib/markets";
 import { STARTUP_STAGES } from "../../hooks/useUserXP";
 import { setStreakGoal as saveStreakGoal } from "../../lib/streakGoal";
 import { storage } from "../../lib/storage";
-import { getDemoXP } from "../../lib/demoXPBridge";
+import { clearDemoXP, getDemoXP, saveDemoXP } from "../../lib/demoXPBridge";
 import { useAuth } from "../../hooks/useAuth";
 import { DemoLesson } from "../../components/demo/DemoLesson";
+import { FirstLessonPlayer } from "../../components/demo/FirstLessonPlayer";
+import { AI_FIRST_LESSON_TITLE, firstLessonFor } from "../../lib/firstLessons";
 import { LessonScreen } from "../../lesson-kit/screens/LessonScreen";
 import { fetchFirstLesson, savePendingLessonCredit } from "../../lib/onboardingLesson";
 import { XP_REWARDS } from "../../hooks/useUserXP";
@@ -305,6 +307,9 @@ function OnboardingScreen() {
   const i = ORDER.indexOf(step);
   const q = QUESTIONS.indexOf(step);
   const marketName = useMemo(() => markets.find((m) => m.id === industry)?.name ?? "Your industry", [industry]);
+  const bundled = useMemo(() => firstLessonFor(industry), [industry]);
+  const instant = !!bundled || industry === "ai";
+  const lessonTitle = bundled?.title ?? (industry === "ai" ? AI_FIRST_LESSON_TITLE : first?.title ?? AI_FIRST_LESSON_TITLE);
   const go = (next2) => {
     enter.setValue(0);
     setReaction(null);
@@ -346,9 +351,11 @@ function OnboardingScreen() {
     setWiping(true);
     wipeFade.setValue(0);
     Animated.timing(wipeFade, { toValue: 1, duration: 260, useNativeDriver: true }).start(async () => {
-      const wait = new Promise((resolve) => setTimeout(() => resolve(null), 4e3));
-      const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]) : null);
-      if (found && found !== first) setFirst(found);
+      if (!instant) {
+        const wait = new Promise((resolve) => setTimeout(() => resolve(null), 4e3));
+        const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]) : null);
+        if (found && found !== first) setFirst(found);
+      }
       go("lesson");
       setTimeout(() => {
         Animated.timing(wipeFade, { toValue: 0, duration: 320, useNativeDriver: true }).start(() => setWiping(false));
@@ -361,7 +368,21 @@ function OnboardingScreen() {
     setEarned(banked);
     go("complete");
   };
-  const curtain = wiping ? /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.curtain, { opacity: wipeFade }] }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-reading-loop", size: 150, fallback: "reading" }), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainEyebrow }, "DAY 1"), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainTitle, numberOfLines: 2 }, first?.title ?? "Your first lesson")) : null;
+  const playfulLessonDone = async () => {
+    const wait = new Promise((resolve) => setTimeout(() => resolve(null), 2500));
+    const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]).catch(() => null) : null);
+    if (found && industry) {
+      await savePendingLessonCredit({ stackId: found.stackId, marketId: industry, xp: XP_REWARDS.LESSON_COMPLETE });
+      await clearDemoXP();
+      setEarned(XP_REWARDS.LESSON_COMPLETE);
+    } else {
+      await Promise.all([saveDemoXP(LESSON_XP), storage.setDemoStatus("completed").catch(() => {
+      })]);
+      setEarned(LESSON_XP);
+    }
+    go("complete");
+  };
+  const curtain = wiping ? /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.curtain, { opacity: wipeFade }] }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-reading-loop", size: 150, fallback: "reading" }), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainEyebrow }, "DAY 1"), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainTitle, numberOfLines: 2 }, lessonTitle)) : null;
   const canContinue = step === "industry" ? !!industry : step === "goal" ? !!goal : step === "level" ? !!level : step === "commit" ? !!streakGoal : true;
   const cta = {
     welcome: "Get started",
@@ -379,7 +400,13 @@ function OnboardingScreen() {
   };
   const leoLine = step === "industry" ? industry ? `${marketName}. Great pick!` : "Which industry do you want to learn?" : step === "goal" ? goal ? REACTIONS[goal] : "What brings you here?" : `How much do you know about ${marketName}?`;
   if (step === "lesson") {
-    return /* @__PURE__ */ React.createElement(View, { style: { flex: 1, backgroundColor: COLORS.bg0 } }, first ? /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement(View, { style: { flex: 1, backgroundColor: COLORS.bg0 } }, bundled ? /* @__PURE__ */ React.createElement(FirstLessonPlayer, { lesson: bundled, onComplete: () => void playfulLessonDone(), onSkip: () => {
+      setSkipped(true);
+      go("signup");
+    } }) : industry === "ai" ? /* @__PURE__ */ React.createElement(DemoLesson, { handBack: true, onComplete: () => void playfulLessonDone(), onSkip: () => {
+      setSkipped(true);
+      go("signup");
+    } }) : first ? /* @__PURE__ */ React.createElement(
       LessonScreen,
       {
         lesson: first.lesson,
@@ -420,7 +447,7 @@ function OnboardingScreen() {
   } }), step === "level" && /* @__PURE__ */ React.createElement(LevelPick, { value: level, onPick: (id) => {
     setLevel(id);
     setReaction("leo-nod");
-  } }), step === "payoff" && /* @__PURE__ */ React.createElement(Payoff, { goal: goal ?? "curiosity", market: marketName }), step === "widget" && /* @__PURE__ */ React.createElement(WidgetPitch, null), step === "ready" && /* @__PURE__ */ React.createElement(Ready, { title: first?.title ?? "What is an LLM doing right now?", xp: first ? XP_REWARDS.LESSON_COMPLETE : LESSON_XP }), step === "complete" && /* @__PURE__ */ React.createElement(Complete, { earned, eyebrow: first ? `DAY 1 \xB7 ${marketName.toUpperCase()}` : "FIRST LESSON" }), step === "streak" && /* @__PURE__ */ React.createElement(Streak, null), step === "commit" && /* @__PURE__ */ React.createElement(Commit, { value: streakGoal, onPick: setStreakGoal }), step === "signup" && /* @__PURE__ */ React.createElement(Signup, { skipped })), /* @__PURE__ */ React.createElement(View, { style: styles.footer }, /* @__PURE__ */ React.createElement(Chunky, { label: cta[step], onPress: next, disabled: !canContinue }), step === "welcome" && !user && /* @__PURE__ */ React.createElement(Chunky, { label: "I already have an account", tone: "plain", onPress: () => router.push("/auth") })), curtain);
+  } }), step === "payoff" && /* @__PURE__ */ React.createElement(Payoff, { goal: goal ?? "curiosity", market: marketName }), step === "widget" && /* @__PURE__ */ React.createElement(WidgetPitch, null), step === "ready" && /* @__PURE__ */ React.createElement(Ready, { title: lessonTitle, xp: instant || first ? XP_REWARDS.LESSON_COMPLETE : LESSON_XP }), step === "complete" && /* @__PURE__ */ React.createElement(Complete, { earned, eyebrow: earned >= XP_REWARDS.LESSON_COMPLETE ? `DAY 1 \xB7 ${marketName.toUpperCase()}` : "FIRST LESSON" }), step === "streak" && /* @__PURE__ */ React.createElement(Streak, null), step === "commit" && /* @__PURE__ */ React.createElement(Commit, { value: streakGoal, onPick: setStreakGoal }), step === "signup" && /* @__PURE__ */ React.createElement(Signup, { skipped })), /* @__PURE__ */ React.createElement(View, { style: styles.footer }, /* @__PURE__ */ React.createElement(Chunky, { label: cta[step], onPress: next, disabled: !canContinue }), step === "welcome" && !user && /* @__PURE__ */ React.createElement(Chunky, { label: "I already have an account", tone: "plain", onPress: () => router.push("/auth") })), curtain);
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg0, paddingHorizontal: 20 },
