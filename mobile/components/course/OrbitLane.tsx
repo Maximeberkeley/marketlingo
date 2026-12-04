@@ -4,13 +4,16 @@ import Svg, { Circle, Defs, LinearGradient, RadialGradient, Stop } from 'react-n
 import { COLORS } from '../../lib/constants';
 
 /**
- * The Course orbit: a thin ring, the day's progress as a glowing gradient arc
- * with a bright head, a soft halo behind Leo and a few twinkling stars. Presentation only: the
+ * The Course orbit drawn as a lane: a wide soft band, a dashed centre line that
+ * drifts slowly round, the day's progress as a glowing arc with a bright head,
+ * a soft halo behind Leo and a few twinkling stars. Presentation only: the
  * fraction comes from the same five activities the ring has always counted.
  */
 
 /** The orbit's radius and centre inside its canvas; the canvas is wider than the ring so thick strokes are never clipped. */
-export const ORBIT = { radius: 132.5, canvas: 300, centre: 150, track: 3, arc: 6, glow: 14 } as const;
+export const ORBIT = { radius: 132.5, canvas: 300, centre: 150, band: 18, arc: 8 } as const;
+/** One full turn of the dashed centre line. Slow enough to read as drift, never as spinning. */
+export const LANE_TURN_MS = 90000;
 
 const STARS: Array<{ left: `${number}%`; top: number; size: number; diamond?: boolean; delay: number; duration: number }> = [
   { left: '7%', top: 28, size: 3, delay: 0, duration: 2600 },
@@ -58,7 +61,7 @@ function Star({ star, moving }: { star: typeof STARS[number]; moving: boolean })
   );
 }
 
-export function OrbitRing({ fraction, moving }: { fraction: number; moving: boolean }) {
+export function OrbitLane({ fraction, moving }: { fraction: number; moving: boolean }) {
   const progress = Math.max(0, Math.min(1, fraction));
   const { radius, canvas, centre } = ORBIT;
   const circumference = 2 * Math.PI * radius;
@@ -69,11 +72,19 @@ export function OrbitRing({ fraction, moving }: { fraction: number; moving: bool
   const headY = centre + radius * Math.sin(angle);
   const showHead = progress > 0 && progress < 1;
 
+  const turn = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!moving) return;
+    const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: LANE_TURN_MS, easing: Easing.linear, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [moving, turn]);
+
   return (
     <>
       {STARS.map((star, index) => <Star key={index} star={star} moving={moving} />)}
       <View pointerEvents="none" style={styles.canvas}>
-        {/* Halo behind Leo and the ring itself. */}
+        {/* Halo behind Leo and the band the lane runs along. */}
         <Svg width={canvas} height={canvas} style={StyleSheet.absoluteFill}>
           <Defs>
             <RadialGradient id="leoHalo" cx="50%" cy="50%" r="50%">
@@ -83,8 +94,14 @@ export function OrbitRing({ fraction, moving }: { fraction: number; moving: bool
             </RadialGradient>
           </Defs>
           <Circle cx={centre} cy={centre + 10} r={92} fill="url(#leoHalo)" />
-          <Circle cx={centre} cy={centre} r={radius} fill="none" stroke={COLORS.accentMedium} strokeWidth={ORBIT.track} />
+          <Circle cx={centre} cy={centre} r={radius} fill="none" stroke={COLORS.accent} strokeOpacity={0.1} strokeWidth={ORBIT.band} />
         </Svg>
+        {/* The dashed centre line drifts round the band. */}
+        <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>
+          <Svg width={canvas} height={canvas}>
+            <Circle cx={centre} cy={centre} r={radius} fill="none" stroke={COLORS.accent} strokeOpacity={0.42} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="1 11" />
+          </Svg>
+        </Animated.View>
         {/* Progress: a soft glow under a gradient arc, then the bright head. */}
         <Svg width={canvas} height={canvas} style={StyleSheet.absoluteFill}>
           <Defs>
@@ -94,7 +111,7 @@ export function OrbitRing({ fraction, moving }: { fraction: number; moving: bool
             </LinearGradient>
           </Defs>
           {progress > 0 && <>
-            <Circle cx={centre} cy={centre} r={radius} fill="none" stroke={COLORS.accent} strokeOpacity={0.22} strokeWidth={ORBIT.glow}
+            <Circle cx={centre} cy={centre} r={radius} fill="none" stroke={COLORS.accent} strokeOpacity={0.22} strokeWidth={ORBIT.band}
               strokeLinecap="round" strokeDasharray={`${circumference} ${circumference}`} strokeDashoffset={offset} rotation={-90} origin={`${centre}, ${centre}`} />
             <Circle cx={centre} cy={centre} r={radius} fill="none" stroke="url(#orbitArc)" strokeWidth={ORBIT.arc}
               strokeLinecap="round" strokeDasharray={`${circumference} ${circumference}`} strokeDashoffset={offset} rotation={-90} origin={`${centre}, ${centre}`} />
