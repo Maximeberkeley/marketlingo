@@ -42,7 +42,7 @@ import { HomeSkeleton } from '../home/HomeSkeleton';
 import { lessonDayLabel, realLessonTitle } from '../../lib/lessonIdentity';
 import { lessonPriority } from '../../lib/handwritten';
 import { caseRingSegments, DAILY_CASES, nextHomeStep } from '../../lib/homeSteps';
-import { OrbitLane } from './OrbitLane';
+import { OrbitRing } from './OrbitRing';
 
 function MovingLessonTitle({ title, long, active }: { title: string; long: boolean; active: boolean }) {
   const sweep = useRef(new Animated.Value(0)).current;
@@ -393,7 +393,7 @@ function SectionCluster({
       </View>
 
       <View style={[styles.cluster, !section.unlocked && styles.clusterLocked]}>
-        <OrbitLane fraction={coreCompleted / MODULES.length} moving={isFocused && !reduceMotion} />
+        <OrbitRing fraction={coreCompleted / MODULES.length} moving={isFocused && !reduceMotion} />
         {MODULES.map((module, index) => (
           <View key={`marker-${module.kind}`} style={[styles.orbitMarker, styles[`orbitMarker${index}` as keyof typeof styles] as object, moduleComplete(module.kind) && styles.orbitMarkerComplete]} />
         ))}
@@ -1082,7 +1082,7 @@ const styles = StyleSheet.create({
   segmentRing: { borderWidth: 0, alignItems: 'center', justifyContent: 'center' },
   coinLocked: { backgroundColor: COLORS.lockedSurface, borderColor: COLORS.border, shadowColor: COLORS.cardShadow, shadowOpacity: 0.1, elevation: 3 },
   coinFaceLocked: { backgroundColor: COLORS.lockedSurface, borderColor: COLORS.border },
-  // The label sits on the page colour so the lane passes behind it instead of striking through it.
+  // The label sits on the page colour so the ring passes behind it instead of striking through it.
   coinLabel: { ...TYPE.caption, color: COLORS.textPrimary, marginTop: 5, textAlign: 'center', backgroundColor: COLORS.bg0, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden' },
   lockedText: { color: COLORS.textMuted },
   leoCenter: { position: 'absolute', width: 166, height: 166, left: '50%', marginLeft: -83, top: 107, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
