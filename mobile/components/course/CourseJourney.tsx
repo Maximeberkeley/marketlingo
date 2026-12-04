@@ -394,20 +394,36 @@ function SectionCluster({
       </View>
 
       <View style={[styles.cluster, !section.unlocked && styles.clusterLocked]}>
-        <Svg width={268} height={268} style={styles.orbitSvg} pointerEvents="none">
-          <Circle cx={134} cy={134} r={orbitRadius} fill="none" stroke={COLORS.accentMedium} strokeWidth={3} />
+        {/* A 284 pt canvas (centre 142), a little wider than the ring so the glow is never clipped; the ring's centre stays where it was. */}
+        <Svg width={284} height={284} style={styles.orbitSvg} pointerEvents="none">
+          <Circle cx={142} cy={142} r={orbitRadius} fill="none" stroke={COLORS.accentMedium} strokeWidth={5} />
+          {/* A soft glow under the progress arc. */}
           <Circle
-            cx={134}
-            cy={134}
+            cx={142}
+            cy={142}
             r={orbitRadius}
             fill="none"
             stroke={COLORS.accent}
-            strokeWidth={4}
+            strokeOpacity={0.25}
+            strokeWidth={14}
             strokeLinecap="round"
             strokeDasharray={`${orbitCircumference} ${orbitCircumference}`}
             strokeDashoffset={orbitOffset}
             rotation={-90}
-            origin="134, 134"
+            origin="142, 142"
+          />
+          <Circle
+            cx={142}
+            cy={142}
+            r={orbitRadius}
+            fill="none"
+            stroke={COLORS.accent}
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeDasharray={`${orbitCircumference} ${orbitCircumference}`}
+            strokeDashoffset={orbitOffset}
+            rotation={-90}
+            origin="142, 142"
           />
         </Svg>
         {MODULES.map((module, index) => (
@@ -1053,7 +1069,7 @@ const styles = StyleSheet.create({
   cluster: { height: 374, position: 'relative', marginTop: 6, width: '100%', maxWidth: ACTIVITY_CLUSTER_MAX, alignSelf: 'center' },
   column: { width: '100%', maxWidth: HOME_COLUMN_MAX, alignSelf: 'center' },
   clusterLocked: { opacity: 0.66 },
-  orbitSvg: { position: 'absolute', width: 268, height: 268, left: '50%', marginLeft: -134, top: 42 },
+  orbitSvg: { position: 'absolute', width: 284, height: 284, left: '50%', marginLeft: -142, top: 34 },
   orbitMarker: { position: 'absolute', width: 9, height: 9, borderRadius: 5, backgroundColor: COLORS.bg2, borderWidth: 2, borderColor: COLORS.accent, zIndex: 1 },
   orbitMarkerComplete: { backgroundColor: COLORS.accentFill },
   orbitMarker0: { top: 38, left: '50%', marginLeft: -4 },
