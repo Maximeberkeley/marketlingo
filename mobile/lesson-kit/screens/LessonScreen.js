@@ -64,7 +64,8 @@ function LessonScreen({
   confirmExit = true,
   marketId,
   onSaveLeoAnswer,
-  stackId
+  stackId,
+  skipSummary = false
 }) {
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState(lesson.exercises);
@@ -322,6 +323,15 @@ function LessonScreen({
   const feedback = exercise ? feedbackCopy(exercise, state.isCorrect, state.selectedIndex) : null;
   const lessonSlides = useMemo(() => readingSlides(lesson.exercises), [lesson.exercises]);
   const review = exercise ? exercise.review ?? reviewCardFor(lessonSlides, exercise) : void 0;
+  if ((finished || !exercise) && skipSummary) {
+    return /* @__PURE__ */ React.createElement(SkipSummary, { onReady: () => onFinish({
+      correct: correctCount,
+      total: gradedCount,
+      xp: answerXp,
+      timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1e3),
+      missed: missed.filter((e) => !/-retry\d+$/.test(e.id))
+    }) });
+  }
   if (finished || !exercise) {
     const timeSpentSeconds = Math.round((Date.now() - startedAt.current) / 1e3);
     return /* @__PURE__ */ React.createElement(
@@ -564,6 +574,15 @@ const styles = StyleSheet.create({
   ghost: { alignItems: "center", paddingVertical: tokens.space.md },
   ghostText: { fontSize: tokens.font.body, fontWeight: "700", color: tokens.color.textMuted }
 });
+function SkipSummary({ onReady }) {
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    onReady();
+  }, [onReady]);
+  return /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } });
+}
 export {
   LessonScreen
 };

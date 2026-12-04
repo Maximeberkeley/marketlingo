@@ -85,7 +85,8 @@ function isAuthoredLesson(value: unknown): value is Lesson {
   return !!v && typeof v === 'object' && Array.isArray(v.exercises) && v.exercises.length > 0;
 }
 
-function buildLesson(
+/** Builds the lesson beats from a stack's slides (exported for onboarding's first lesson). */
+export function buildLesson(
   stackTitle: string,
   slides: SlideData[],
   marketId: string | undefined,

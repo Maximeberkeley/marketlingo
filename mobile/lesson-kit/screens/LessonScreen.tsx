@@ -83,6 +83,8 @@ export interface LessonScreenProps {
   onSaveLeoAnswer?: (text: string, exerciseIndex: number, exercise?: Exercise) => void;
   /** Analytics: the lesson stack being played. */
   stackId?: string;
+  /** Onboarding shows its own reward screen: hand the result back as soon as the lesson ends. */
+  skipSummary?: boolean;
 }
 
 export function LessonScreen({
@@ -97,6 +99,7 @@ export function LessonScreen({
   marketId,
   onSaveLeoAnswer,
   stackId,
+  skipSummary = false,
 }: LessonScreenProps) {
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState<Exercise[]>(lesson.exercises);
@@ -366,6 +369,16 @@ export function LessonScreen({
   const feedback = exercise ? feedbackCopy(exercise, state.isCorrect, state.selectedIndex) : null;
   const lessonSlides = useMemo(() => readingSlides(lesson.exercises), [lesson.exercises]);
   const review = exercise ? exercise.review ?? reviewCardFor(lessonSlides, exercise) : undefined;
+
+  if ((finished || !exercise) && skipSummary) {
+    return <SkipSummary onReady={() => onFinish({
+      correct: correctCount,
+      total: gradedCount,
+      xp: answerXp,
+      timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1000),
+      missed: missed.filter(e => !/-retry\d+$/.test(e.id)),
+    })} />;
+  }
 
   if (finished || !exercise) {
     const timeSpentSeconds = Math.round((Date.now() - startedAt.current) / 1000);
@@ -660,3 +673,14 @@ const styles = StyleSheet.create({
   ghost: { alignItems: 'center', paddingVertical: tokens.space.md },
   ghostText: { fontSize: tokens.font.body, fontWeight: '700', color: tokens.color.textMuted },
 });
+
+/** Hands the result back once, after the lesson's last answer, instead of the summary screen. */
+function SkipSummary({ onReady }: { onReady: () => void }) {
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    onReady();
+  }, [onReady]);
+  return <View style={{ flex: 1 }} />;
+}

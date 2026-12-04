@@ -22,6 +22,9 @@ import { storage } from "../../lib/storage";
 import { getDemoXP } from "../../lib/demoXPBridge";
 import { useAuth } from "../../hooks/useAuth";
 import { DemoLesson } from "../../components/demo/DemoLesson";
+import { LessonScreen } from "../../lesson-kit/screens/LessonScreen";
+import { fetchFirstLesson, savePendingLessonCredit } from "../../lib/onboardingLesson";
+import { XP_REWARDS } from "../../hooks/useUserXP";
 import { LeoAnimated } from "../../components/mascot/LeoAnimated";
 import { Campfire } from "../../components/onboarding/Campfire";
 import { ConfettiBurst } from "../../components/ui/ConfettiBurst";
@@ -215,10 +218,10 @@ function WidgetPitch() {
     transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }, { scale: drop.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }]
   }] }, /* @__PURE__ */ React.createElement(Image, { source: ART.widget, style: { width: "100%", height: "100%" } })), /* @__PURE__ */ React.createElement(View, { style: styles.appDots }, Array.from({ length: 8 }, (_, i) => /* @__PURE__ */ React.createElement(View, { key: i, style: styles.appDot })))), /* @__PURE__ */ React.createElement(View, { style: styles.widgetLeo }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-phone-peek", loop: "leo-phone-peek", size: 150, fallback: "idle" }))), /* @__PURE__ */ React.createElement(Text, { style: styles.heroTitle }, "I'll cheer you on from your home screen"), /* @__PURE__ */ React.createElement(Text, { style: styles.heroBody }, "Add the Leo widget to see your streak and today's lesson at a glance."));
 }
-function Ready() {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Bubble, { tail: "down", big: true, text: "Your first lesson is ready." }), /* @__PURE__ */ React.createElement(View, { style: styles.readyRow }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-point", loop: "leo-point", size: 170, fallback: "idle" })), /* @__PURE__ */ React.createElement(Pop, { delay: 1300, style: styles.lessonCard }, /* @__PURE__ */ React.createElement(View, { style: styles.lessonBadge }, /* @__PURE__ */ React.createElement(Feather, { name: "play", size: 20, color: "#FFFFFF" })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.lessonEyebrow }, "FIRST LESSON"), /* @__PURE__ */ React.createElement(Text, { style: styles.lessonTitle }, "What is an LLM doing right now?")), /* @__PURE__ */ React.createElement(View, { style: styles.xpChip }, /* @__PURE__ */ React.createElement(Text, { style: styles.xpChipText }, "+20 XP"))));
+function Ready({ title, xp }) {
+  return /* @__PURE__ */ React.createElement(View, { style: styles.center }, /* @__PURE__ */ React.createElement(Bubble, { tail: "down", big: true, text: "Your first lesson is ready." }), /* @__PURE__ */ React.createElement(View, { style: styles.readyRow }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-point", loop: "leo-point", size: 170, fallback: "idle" })), /* @__PURE__ */ React.createElement(Pop, { delay: 1300, style: styles.lessonCard }, /* @__PURE__ */ React.createElement(View, { style: styles.lessonBadge }, /* @__PURE__ */ React.createElement(Feather, { name: "play", size: 20, color: "#FFFFFF" })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.lessonEyebrow }, "DAY 1"), /* @__PURE__ */ React.createElement(Text, { style: styles.lessonTitle, numberOfLines: 2 }, title)), /* @__PURE__ */ React.createElement(View, { style: styles.xpChip }, /* @__PURE__ */ React.createElement(Text, { style: styles.xpChipText }, "+", xp, " XP"))));
 }
-function Complete({ earned }) {
+function Complete({ earned, eyebrow }) {
   useEffect(() => {
     void triggerCelebration();
     void playSound("celebration");
@@ -231,7 +234,7 @@ function Complete({ earned }) {
   useEffect(() => {
     Animated.timing(bar, { toValue: pct, duration: 800, delay: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [bar, pct]);
-  return /* @__PURE__ */ React.createElement(View, { style: [styles.center, { alignItems: "stretch" }] }, /* @__PURE__ */ React.createElement(ConfettiBurst, { show: true, count: 26 }), /* @__PURE__ */ React.createElement(Text, { style: [styles.eyebrow, { alignSelf: "center" }] }, "FIRST LESSON"), /* @__PURE__ */ React.createElement(Text, { style: [styles.heroTitle, { alignSelf: "center", marginTop: 4 }] }, "Lesson complete"), /* @__PURE__ */ React.createElement(View, { style: { alignItems: "center", marginVertical: 6 } }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-cheer", loop: "leo-cheer", size: 180, fallback: "celebrating" })), /* @__PURE__ */ React.createElement(View, { style: styles.badges }, /* @__PURE__ */ React.createElement(Pop, { delay: 450, style: { ...styles.badge, backgroundColor: COLORS.xpBadgeSurface, borderColor: COLORS.xpBadgeBorder } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "flask", size: 18, color: COLORS.xpBadgeIcon }), /* @__PURE__ */ React.createElement(Text, { style: [styles.badgeValue, { color: COLORS.xpBadgeText }] }, "+", xp), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "XP earned")), /* @__PURE__ */ React.createElement(Pop, { delay: 650, style: { ...styles.badge, backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "fire", size: 18, color: COLORS.streak }), /* @__PURE__ */ React.createElement(Text, { style: [styles.badgeValue, { color: COLORS.streak }] }, "1"), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "day streak")), /* @__PURE__ */ React.createElement(Pop, { delay: 850, style: { ...styles.badge, backgroundColor: COLORS.bg1, borderColor: COLORS.border } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "star-four-points-outline", size: 18, color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeValue }, xp), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "total XP"))), /* @__PURE__ */ React.createElement(Pop, { delay: 1e3, style: styles.stage }, /* @__PURE__ */ React.createElement(View, { style: styles.stageHead }, /* @__PURE__ */ React.createElement(Text, { style: styles.stageName }, cur.name), /* @__PURE__ */ React.createElement(Text, { style: styles.stageNote }, `${Math.max(0, next.xpRequired - earned)} XP to ${next.name}`)), /* @__PURE__ */ React.createElement(View, { style: styles.track, onLayout: (e) => setBarW(e.nativeEvent.layout.width) }, barW > 0 && /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.fill, { transform: [{ translateX: bar.interpolate({ inputRange: [0, 1], outputRange: [-barW, 0] }) }] }] }))));
+  return /* @__PURE__ */ React.createElement(View, { style: [styles.center, { alignItems: "stretch" }] }, /* @__PURE__ */ React.createElement(ConfettiBurst, { show: true, count: 26 }), /* @__PURE__ */ React.createElement(Text, { style: [styles.eyebrow, { alignSelf: "center" }] }, eyebrow), /* @__PURE__ */ React.createElement(Text, { style: [styles.heroTitle, { alignSelf: "center", marginTop: 4 }] }, "Lesson complete"), /* @__PURE__ */ React.createElement(View, { style: { alignItems: "center", marginVertical: 6 } }, /* @__PURE__ */ React.createElement(Leo, { intro: "leo-cheer", loop: "leo-cheer", size: 180, fallback: "celebrating" })), /* @__PURE__ */ React.createElement(View, { style: styles.badges }, /* @__PURE__ */ React.createElement(Pop, { delay: 450, style: { ...styles.badge, backgroundColor: COLORS.xpBadgeSurface, borderColor: COLORS.xpBadgeBorder } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "flask", size: 18, color: COLORS.xpBadgeIcon }), /* @__PURE__ */ React.createElement(Text, { style: [styles.badgeValue, { color: COLORS.xpBadgeText }] }, "+", xp), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "XP earned")), /* @__PURE__ */ React.createElement(Pop, { delay: 650, style: { ...styles.badge, backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "fire", size: 18, color: COLORS.streak }), /* @__PURE__ */ React.createElement(Text, { style: [styles.badgeValue, { color: COLORS.streak }] }, "1"), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "day streak")), /* @__PURE__ */ React.createElement(Pop, { delay: 850, style: { ...styles.badge, backgroundColor: COLORS.bg1, borderColor: COLORS.border } }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "star-four-points-outline", size: 18, color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeValue }, xp), /* @__PURE__ */ React.createElement(Text, { style: styles.badgeLabel }, "total XP"))), /* @__PURE__ */ React.createElement(Pop, { delay: 1e3, style: styles.stage }, /* @__PURE__ */ React.createElement(View, { style: styles.stageHead }, /* @__PURE__ */ React.createElement(Text, { style: styles.stageName }, cur.name), /* @__PURE__ */ React.createElement(Text, { style: styles.stageNote }, `${Math.max(0, next.xpRequired - earned)} XP to ${next.name}`)), /* @__PURE__ */ React.createElement(View, { style: styles.track, onLayout: (e) => setBarW(e.nativeEvent.layout.width) }, barW > 0 && /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.fill, { transform: [{ translateX: bar.interpolate({ inputRange: [0, 1], outputRange: [-barW, 0] }) }] }] }))));
 }
 function Streak() {
   const [lit, setLit] = useState(false);
@@ -275,6 +278,8 @@ function OnboardingScreen() {
   const { user } = useAuth();
   const [earned, setEarned] = useState(LESSON_XP);
   const [skipped, setSkipped] = useState(false);
+  const [first, setFirst] = useState(null);
+  const firstLoad = useRef(null);
   const [step, setStep] = useState("welcome");
   const [industry, setIndustry] = useState(null);
   const [goal, setGoal] = useState(null);
@@ -285,6 +290,18 @@ function OnboardingScreen() {
   const wipeFade = useRef(new Animated.Value(1)).current;
   const [wiping, setWiping] = useState(false);
   const enter = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!industry || !goal) return;
+    let alive = true;
+    const load = fetchFirstLesson(industry, goal);
+    firstLoad.current = load;
+    void load.then((found) => {
+      if (alive) setFirst(found);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [industry, goal]);
   const i = ORDER.indexOf(step);
   const q = QUESTIONS.indexOf(step);
   const marketName = useMemo(() => markets.find((m) => m.id === industry)?.name ?? "Your industry", [industry]);
@@ -327,15 +344,24 @@ function OnboardingScreen() {
   };
   const startLesson = () => {
     setWiping(true);
-    wipe.setValue(0);
-    wipeFade.setValue(1);
-    Animated.timing(wipe, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
+    wipeFade.setValue(0);
+    Animated.timing(wipeFade, { toValue: 1, duration: 260, useNativeDriver: true }).start(async () => {
+      const wait = new Promise((resolve) => setTimeout(() => resolve(null), 4e3));
+      const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]) : null);
+      if (found && found !== first) setFirst(found);
       go("lesson");
       setTimeout(() => {
-        Animated.timing(wipeFade, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setWiping(false));
-      }, 1100);
+        Animated.timing(wipeFade, { toValue: 0, duration: 320, useNativeDriver: true }).start(() => setWiping(false));
+      }, 700);
     });
   };
+  const realLessonDone = (xp) => {
+    const banked = Math.max(XP_REWARDS.LESSON_COMPLETE, Math.round(xp));
+    if (first && industry) void savePendingLessonCredit({ stackId: first.stackId, marketId: industry, xp: banked });
+    setEarned(banked);
+    go("complete");
+  };
+  const curtain = wiping ? /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.curtain, { opacity: wipeFade }] }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-reading-loop", size: 150, fallback: "reading" }), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainEyebrow }, "DAY 1"), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainTitle, numberOfLines: 2 }, first?.title ?? "Your first lesson")) : null;
   const canContinue = step === "industry" ? !!industry : step === "goal" ? !!goal : step === "level" ? !!level : step === "commit" ? !!streakGoal : true;
   const cta = {
     welcome: "Get started",
@@ -353,13 +379,26 @@ function OnboardingScreen() {
   };
   const leoLine = step === "industry" ? industry ? `${marketName}. Great pick!` : "Which industry do you want to learn?" : step === "goal" ? goal ? REACTIONS[goal] : "What brings you here?" : `How much do you know about ${marketName}?`;
   if (step === "lesson") {
-    return /* @__PURE__ */ React.createElement(View, { style: { flex: 1, backgroundColor: COLORS.bg0 } }, /* @__PURE__ */ React.createElement(DemoLesson, { handBack: true, onComplete: () => void lessonDone(), onSkip: () => {
+    return /* @__PURE__ */ React.createElement(View, { style: { flex: 1, backgroundColor: COLORS.bg0 } }, first ? /* @__PURE__ */ React.createElement(
+      LessonScreen,
+      {
+        lesson: first.lesson,
+        marketId: industry ?? void 0,
+        stackId: first.stackId,
+        confirmExit: false,
+        skipSummary: true,
+        onExit: () => {
+          setSkipped(true);
+          go("signup");
+        },
+        onFinish: ({ xp }) => {
+          realLessonDone(xp);
+        }
+      }
+    ) : /* @__PURE__ */ React.createElement(DemoLesson, { handBack: true, onComplete: () => void lessonDone(), onSkip: () => {
       setSkipped(true);
       go("signup");
-    } }), wiping && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.wipe, {
-      opacity: wipeFade,
-      transform: [{ translateY: wipe.interpolate({ inputRange: [0, 1], outputRange: [SCREEN_H + 120, -60] }) }]
-    }] }, /* @__PURE__ */ React.createElement(Image, { source: ART.clouds, style: styles.wipeBand, resizeMode: "cover" }), /* @__PURE__ */ React.createElement(View, { style: styles.wipeFill }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-reading-loop", size: 150, fallback: "reading" }))));
+    } }), curtain);
   }
   return /* @__PURE__ */ React.createElement(View, { style: [styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }] }, /* @__PURE__ */ React.createElement(View, { style: styles.topBar }, i > 0 && step !== "complete" ? /* @__PURE__ */ React.createElement(Pressable, { onPress: back, hitSlop: 12, accessibilityLabel: "Back" }, /* @__PURE__ */ React.createElement(Feather, { name: "arrow-left", size: 24, color: COLORS.textMuted })) : /* @__PURE__ */ React.createElement(View, { style: { width: 24 } }), q >= 0 ? /* @__PURE__ */ React.createElement(StepBar, { value: (q + 1) / (QUESTIONS.length + 1) }) : /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } })), q >= 0 && /* @__PURE__ */ React.createElement(View, { style: styles.leoRow }, /* @__PURE__ */ React.createElement(
     Leo,
@@ -381,10 +420,7 @@ function OnboardingScreen() {
   } }), step === "level" && /* @__PURE__ */ React.createElement(LevelPick, { value: level, onPick: (id) => {
     setLevel(id);
     setReaction("leo-nod");
-  } }), step === "payoff" && /* @__PURE__ */ React.createElement(Payoff, { goal: goal ?? "curiosity", market: marketName }), step === "widget" && /* @__PURE__ */ React.createElement(WidgetPitch, null), step === "ready" && /* @__PURE__ */ React.createElement(Ready, null), step === "complete" && /* @__PURE__ */ React.createElement(Complete, { earned }), step === "streak" && /* @__PURE__ */ React.createElement(Streak, null), step === "commit" && /* @__PURE__ */ React.createElement(Commit, { value: streakGoal, onPick: setStreakGoal }), step === "signup" && /* @__PURE__ */ React.createElement(Signup, { skipped })), /* @__PURE__ */ React.createElement(View, { style: styles.footer }, /* @__PURE__ */ React.createElement(Chunky, { label: cta[step], onPress: next, disabled: !canContinue }), step === "welcome" && !user && /* @__PURE__ */ React.createElement(Chunky, { label: "I already have an account", tone: "plain", onPress: () => router.push("/auth") })), wiping && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.wipe, {
-    opacity: wipeFade,
-    transform: [{ translateY: wipe.interpolate({ inputRange: [0, 1], outputRange: [SCREEN_H + 120, -60] }) }]
-  }] }, /* @__PURE__ */ React.createElement(Image, { source: ART.clouds, style: styles.wipeBand, resizeMode: "cover" }), /* @__PURE__ */ React.createElement(View, { style: styles.wipeFill }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-reading-loop", size: 150, fallback: "reading" }))));
+  } }), step === "payoff" && /* @__PURE__ */ React.createElement(Payoff, { goal: goal ?? "curiosity", market: marketName }), step === "widget" && /* @__PURE__ */ React.createElement(WidgetPitch, null), step === "ready" && /* @__PURE__ */ React.createElement(Ready, { title: first?.title ?? "What is an LLM doing right now?", xp: first ? XP_REWARDS.LESSON_COMPLETE : LESSON_XP }), step === "complete" && /* @__PURE__ */ React.createElement(Complete, { earned, eyebrow: first ? `DAY 1 \xB7 ${marketName.toUpperCase()}` : "FIRST LESSON" }), step === "streak" && /* @__PURE__ */ React.createElement(Streak, null), step === "commit" && /* @__PURE__ */ React.createElement(Commit, { value: streakGoal, onPick: setStreakGoal }), step === "signup" && /* @__PURE__ */ React.createElement(Signup, { skipped })), /* @__PURE__ */ React.createElement(View, { style: styles.footer }, /* @__PURE__ */ React.createElement(Chunky, { label: cta[step], onPress: next, disabled: !canContinue }), step === "welcome" && !user && /* @__PURE__ */ React.createElement(Chunky, { label: "I already have an account", tone: "plain", onPress: () => router.push("/auth") })), curtain);
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg0, paddingHorizontal: 20 },
@@ -418,7 +454,7 @@ const styles = StyleSheet.create({
   levelBars: { width: 44, height: 44, flexDirection: "row", alignItems: "flex-end", justifyContent: "center", gap: 4, paddingBottom: 10 },
   levelBar: { width: 7, borderRadius: 3 },
   spark: { position: "absolute" },
-  planCard: { marginTop: 16, width: "100%", borderRadius: 20, borderWidth: 2, borderBottomWidth: 5, borderColor: BUBBLE_EDGE, backgroundColor: isDark ? COLORS.bg2 : "#FBF9FF", padding: 18 },
+  planCard: { marginTop: 16, alignSelf: "stretch", borderRadius: 20, borderWidth: 2, borderBottomWidth: 5, borderColor: BUBBLE_EDGE, backgroundColor: isDark ? COLORS.bg2 : "#FBF9FF", padding: 18 },
   planEyebrow: { fontSize: 13, fontWeight: "900", color: COLORS.accent },
   planText: { fontSize: 18, lineHeight: 25, fontWeight: "800", color: COLORS.textPrimary, marginTop: 6 },
   planRow: { flexDirection: "row", gap: 8, marginTop: 14, flexWrap: "wrap" },
@@ -432,14 +468,14 @@ const styles = StyleSheet.create({
   appDot: { width: 22, height: 22, borderRadius: 6, backgroundColor: isDark ? COLORS.bg2 : "#ECEEF3" },
   widgetLeo: { position: "absolute", right: -6, bottom: -10 },
   readyRow: { marginTop: 4 },
-  lessonCard: { marginTop: 14, width: "100%", flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2 },
+  lessonCard: { marginTop: 14, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2 },
   lessonBadge: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.accentFill, alignItems: "center", justifyContent: "center", borderBottomWidth: 4, borderColor: LIP },
   lessonEyebrow: { fontSize: 12, fontWeight: "900", color: COLORS.accent, letterSpacing: 0.6 },
   lessonTitle: { fontSize: 17, fontWeight: "800", color: COLORS.textPrimary, marginTop: 2 },
   xpChip: { backgroundColor: isDark ? "rgba(251, 191, 36, 0.16)" : "#FEF3C7", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   xpChipText: { fontSize: 13, fontWeight: "900", color: isDark ? "#FBBF24" : "#B45309" },
   commitLeo: { marginTop: 10, zIndex: 0 },
-  commitCard: { width: "100%", marginTop: -4, zIndex: 1, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2, overflow: "hidden" },
+  commitCard: { alignSelf: "stretch", marginTop: -4, zIndex: 1, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2, overflow: "hidden" },
   commitRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 16, paddingHorizontal: 16 },
   commitDivider: { borderTopWidth: 2, borderColor: COLORS.border },
   commitRowOn: { backgroundColor: PICKED },
@@ -467,6 +503,9 @@ const styles = StyleSheet.create({
   chunkyFace: { minHeight: 54, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
   chunkyText: { fontSize: 16, fontWeight: "900", letterSpacing: 0.3 },
   later: { textAlign: "center", fontSize: 15, fontWeight: "800", color: COLORS.textMuted, paddingVertical: 6 },
+  curtain: { ...StyleSheet.absoluteFillObject, zIndex: 50, backgroundColor: COLORS.accentFill, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
+  curtainEyebrow: { marginTop: 14, fontSize: 12, fontWeight: "900", letterSpacing: 1.4, color: "rgba(255,255,255,0.75)" },
+  curtainTitle: { marginTop: 6, fontSize: 24, lineHeight: 30, fontWeight: "900", color: "#FFFFFF", textAlign: "center" },
   wipe: { position: "absolute", left: 0, right: 0, top: 0, height: SCREEN_H + 200, zIndex: 50 },
   wipeBand: { width: "100%", height: 90 },
   wipeFill: { flex: 1, backgroundColor: isDark ? "#1E1A33" : "#EEEAFE", alignItems: "center", paddingTop: SCREEN_H * 0.28 },

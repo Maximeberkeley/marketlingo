@@ -82,6 +82,8 @@ import { contextualLeoLine } from '../../lib/leoLines';
 import { useLessonTabsHidden } from '../../lib/lessonNavigation';
 import { casesDoneToday } from '../../lib/homeSteps';
 import { useWidgetSync } from '../../hooks/useWidgetSync';
+import { takePendingLessonCredit } from '../../lib/onboardingLesson';
+import { TourOffer } from '../../components/home/TourOffer';
 
 
 const MARKET_ILLUSTRATIONS: Record<string, any> = {
@@ -216,6 +218,26 @@ function HomeScreenContent() {
     xpData?.user_id === user.id && xpData?.market_id === selectedMarket &&
     completionReady && lessonStack?.id && currentDay > 0
   );
+
+  // The Day 1 lesson played in onboarding (before the account existed) counts as today's lesson,
+  // through the same writes as finishing it here: stack, today's credit and XP, then the streak.
+  const onboardingCreditTried = useRef(false);
+  useEffect(() => {
+    if (!bootReady || !selectedMarket || onboardingCreditTried.current) return;
+    onboardingCreditTried.current = true;
+    void (async () => {
+      const credit = await takePendingLessonCredit(selectedMarket);
+      if (!credit || isLessonCompletedToday()) return;
+      try {
+        await completeStack(credit.stackId);
+        await completeLessonForToday(credit.stackId, credit.xp);
+        await updateStreak();
+        await Promise.all([refetchProgress(), refetchXP()]);
+      } catch (error) {
+        log.warn('[Home] Could not credit the onboarding lesson:', error);
+      }
+    })();
+  }, [bootReady, selectedMarket]);
 
   const { dueCount } = useSpacedRepetition(selectedMarketLocal || undefined);
   const deliverable = useDeliverable(selectedMarketLocal || undefined, learningGoal);
@@ -631,6 +653,11 @@ function HomeScreenContent() {
       {/* Pro interstitial ad */}
       {/* Leo popup overlay */}
       <LeoPopup message={leoPopups.currentMessage} onDismiss={leoPopups.dismiss} />
+      <TourOffer
+        blocked={activeLessonScreen || !!achievementPopup || !!leoPopups.currentMessage || returnVisit.isReturningVisit || showLeoChat}
+        marketId={selectedMarket}
+        goal={learningGoal}
+      />
       <XPSheet visible={xpSheetOpen} onClose={() => setXpSheetOpen(false)} />
 
       <WelcomeBackModal
