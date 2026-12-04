@@ -29,6 +29,8 @@ import { latestAccessibleSection, resolveCourseSections, todaysCredit } from "..
 import { triggerHaptic } from "../../lib/haptics";
 import { playSound } from "../../lib/sounds";
 import { StreakBadge } from "../ui/StreakBadge";
+import { StreakGoalSheet } from "../home/StreakGoalSheet";
+import { useStreakGoal } from "../../lib/streakGoal";
 import { DoubleXPTag } from "../shop/DoubleXPTag";
 import { XPBadge } from "../ui/XPBadge";
 import { SwitchIndustryModal } from "../ui/SwitchIndustryModal";
@@ -359,6 +361,14 @@ function CourseJourney({
   onXPPress
 }) {
   const { user } = useAuth();
+  const streakGoal = useStreakGoal(user?.id);
+  const [goalSheet, setGoalSheet] = useState(null);
+  const goalReached = !!streakGoal.goal && streak >= streakGoal.goal.days;
+  useEffect(() => {
+    if (!goalReached || streakGoal.goal?.celebratedAt) return;
+    const t = setTimeout(() => setGoalSheet((current) => current ?? "reached"), 1200);
+    return () => clearTimeout(t);
+  }, [goalReached, streakGoal.goal?.celebratedAt]);
   const [lessons, setLessons] = useState([]);
   const { done: lessonCompletedToday } = todaysCredit(lessons, lessonCreditedToday, completedTodayStackId, currentDay);
   const [loading, setLoading] = useState(true);
@@ -577,7 +587,14 @@ function CourseJourney({
           accessibilityLabel: `Current industry: ${marketName}. Open industry details`
         },
         /* @__PURE__ */ React.createElement(Image, { source: marketIllustration, style: styles.industryImage, resizeMode: "contain" })
-      ), /* @__PURE__ */ React.createElement(View, { style: styles.badges }, /* @__PURE__ */ React.createElement(TouchableOpacity, { disabled: !rescueAvailable, onPress: () => router.push("/streak-rescue"), accessibilityLabel: rescueAvailable ? `Streak rescue, ${streakCountdown || "available now"}` : `${streak}-day streak` }, /* @__PURE__ */ React.createElement(StreakBadge, { count: streak })), streakCountdown ? /* @__PURE__ */ React.createElement(Text, { style: styles.streakCountdown, accessibilityLabel: `${streakCountdown} left to study today` }, streakCountdown) : null, /* @__PURE__ */ React.createElement(DoubleXPTag, null), /* @__PURE__ */ React.createElement(TouchableOpacity, { disabled: !onXPPress, onPress: onXPPress, accessibilityRole: "button", accessibilityLabel: `${totalXp.toLocaleString()} XP to spend. Open your XP` }, /* @__PURE__ */ React.createElement(XPBadge, { xp: totalXp, level })))),
+      ), /* @__PURE__ */ React.createElement(View, { style: styles.badges }, /* @__PURE__ */ React.createElement(
+        TouchableOpacity,
+        {
+          onPress: () => rescueAvailable ? router.push("/streak-rescue") : setGoalSheet("edit"),
+          accessibilityLabel: rescueAvailable ? `Streak rescue, ${streakCountdown || "available now"}` : streakGoal.goal ? `${streak} of ${streakGoal.goal.days}-day streak goal. Open your streak goal` : `${streak}-day streak. Set a streak goal`
+        },
+        /* @__PURE__ */ React.createElement(StreakBadge, { count: streak, goal: goalReached ? null : streakGoal.goal?.days })
+      ), streakCountdown ? /* @__PURE__ */ React.createElement(Text, { style: styles.streakCountdown, accessibilityLabel: `${streakCountdown} left to study today` }, streakCountdown) : null, /* @__PURE__ */ React.createElement(DoubleXPTag, null), /* @__PURE__ */ React.createElement(TouchableOpacity, { disabled: !onXPPress, onPress: onXPPress, accessibilityRole: "button", accessibilityLabel: `${totalXp.toLocaleString()} XP to spend. Open your XP` }, /* @__PURE__ */ React.createElement(XPBadge, { xp: totalXp, level })))),
       renderItem: ({ item: section }) => {
         const activeSection = section.index === focusedSectionIndex;
         const creditedLesson = activeSection && lessonCompletedToday ? lessons.find((entry) => entry.stackId === completedTodayStackId) : void 0;
@@ -700,6 +717,22 @@ function CourseJourney({
       /* @__PURE__ */ React.createElement(Text, { style: styles.industrySecondaryText }, "Switch industry"),
       /* @__PURE__ */ React.createElement(Feather, { name: "chevron-right", size: 16, color: COLORS.textMuted })
     )))
+  ), /* @__PURE__ */ React.createElement(
+    StreakGoalSheet,
+    {
+      visible: goalSheet !== null,
+      reached: goalSheet === "reached",
+      streak,
+      goal: streakGoal.goal,
+      onSave: (days) => {
+        void streakGoal.save(days);
+        setGoalSheet(null);
+      },
+      onClose: () => {
+        if (goalSheet === "reached") void streakGoal.celebrate();
+        setGoalSheet(null);
+      }
+    }
   ), /* @__PURE__ */ React.createElement(
     SwitchIndustryModal,
     {
