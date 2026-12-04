@@ -73,3 +73,14 @@ describe('first lesson on a small phone', () => {
     expect(read('mobile/components/demo/FirstLessonPlayer.js')).toContain('heroLeoShort');
   });
 });
+
+describe('app tour names the tabs the app has', () => {
+  it('calls the first tab Course and matches the 30-second offer', () => {
+    const src = read('mobile/components/onboarding/FeatureTour.tsx');
+    expect(src).not.toContain('Home is today’s mission');
+    expect(src).toContain('Course is today’s mission');
+    expect(src).toContain("'MARKETLINGO IN 30 SECONDS'");
+    expect(read('mobile/components/home/TourOffer.tsx')).toContain('About 30 seconds.');
+    expect(read('mobile/components/onboarding/FeatureTour.js')).toContain('Course is today\\u2019s mission');
+  });
+});
