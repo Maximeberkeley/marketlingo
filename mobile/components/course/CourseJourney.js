@@ -42,7 +42,6 @@ import { HomeSkeleton } from "../home/HomeSkeleton";
 import { lessonDayLabel, realLessonTitle } from "../../lib/lessonIdentity";
 import { lessonPriority } from "../../lib/handwritten";
 import { caseRingSegments, DAILY_CASES, nextHomeStep } from "../../lib/homeSteps";
-import { OrbitLane } from "./OrbitLane";
 function MovingLessonTitle({ title, long, active }) {
   const sweep = useRef(new Animated.Value(0)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -177,7 +176,7 @@ function Coin({ label, icon, position, locked, completed, onPress, emphasis = fa
   return /* @__PURE__ */ React.createElement(View, { style: [styles.coinPosition, position] }, /* @__PURE__ */ React.createElement(View, { style: styles.coinSlot }, (recommended || segmented) && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.recommendRing, segmented && styles.segmentRing, {
     opacity: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 0.45] }),
     transform: [{ scale: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }]
-  }] }, segmented ? /* @__PURE__ */ React.createElement(CaseSegments, { done: segmentsDone ?? 0 }) : null), /* @__PURE__ */ React.createElement(Pressable, { onPress, accessibilityRole: "button", accessibilityLabel: `${label}${locked ? ", locked" : completed ? ", complete" : progressLabel ? `, ${progressLabel}` : ""}`, style: styles.coinTouch }, ({ pressed }) => /* @__PURE__ */ React.createElement(View, { style: [styles.coinBody, emphasis && styles.coinBodyEmphasis] }, /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.coinLip, { backgroundColor: lip }] }), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.coinFace, { backgroundColor: fill }, completed && !locked && styles.coinFaceEarned, pressed && styles.coinFacePressed] }, /* @__PURE__ */ React.createElement(View, { pointerEvents: "none", style: styles.coinGloss }), /* @__PURE__ */ React.createElement(Feather, { name: iconName, size: 29, color: iconColor }), reveal && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.coinIconOverlay, { opacity: reveal }] }, /* @__PURE__ */ React.createElement(Feather, { name: iconName, size: 29, color: COLORS.textOnAccent })))))), /* @__PURE__ */ React.createElement(Animated.Text, { style: [styles.coinLabel, { color: labelColor }], numberOfLines: 1 }, label));
+  }] }, segmented ? /* @__PURE__ */ React.createElement(CaseSegments, { done: segmentsDone ?? 0 }) : null), /* @__PURE__ */ React.createElement(Pressable, { onPress, accessibilityRole: "button", accessibilityLabel: `${label}${locked ? ", locked" : completed ? ", complete" : progressLabel ? `, ${progressLabel}` : ""}`, style: styles.coinTouch }, ({ pressed }) => /* @__PURE__ */ React.createElement(View, { style: [styles.coinBody, emphasis && styles.coinBodyEmphasis] }, /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.coinLip, { backgroundColor: lip }] }), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.coinFace, { backgroundColor: fill }, pressed && styles.coinFacePressed] }, /* @__PURE__ */ React.createElement(Feather, { name: iconName, size: 29, color: iconColor }), reveal && /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.coinIconOverlay, { opacity: reveal }] }, /* @__PURE__ */ React.createElement(Feather, { name: iconName, size: 29, color: COLORS.textOnAccent })))))), /* @__PURE__ */ React.createElement(Animated.Text, { style: [styles.coinLabel, { color: labelColor }], numberOfLines: 1 }, label));
 }
 function SectionCluster({
   section,
@@ -232,8 +231,26 @@ function SectionCluster({
   const coreCompleted = MODULES.filter((module) => module.kind !== "case" && moduleComplete(module.kind)).length + (activeSection ? Math.min(casesCompletedToday, DAILY_CASES) / DAILY_CASES : 0);
   const nextStep = activeSection ? nextHomeStep({ lessonDone, arenaDone: arenaCompletedToday, casesDone: casesCompletedToday }) : null;
   const caseRingShown = activeSection && casesCompletedToday < DAILY_CASES && (nextStep === "case" || casesCompletedToday > 0);
+  const orbitRadius = 132.5;
+  const orbitCircumference = 2 * Math.PI * orbitRadius;
+  const orbitOffset = orbitCircumference * (1 - coreCompleted / MODULES.length);
   const longTitle = weekTitle.length > 35;
-  return /* @__PURE__ */ React.createElement(View, { style: styles.sectionBlock }, /* @__PURE__ */ React.createElement(SectionHeader, { section, title, onPress: onHeader }), /* @__PURE__ */ React.createElement(View, { style: styles.weekHeading }, /* @__PURE__ */ React.createElement(View, { style: styles.weekHeadingCopy }, /* @__PURE__ */ React.createElement(Text, { style: styles.weekEyebrow }, lessonDayLabel(section.displayDay, calendarDay, lessonDone)), !section.unlocked ? /* @__PURE__ */ React.createElement(Text, { style: [styles.weekTitle, styles.lockedText] }, weekTitle) : /* @__PURE__ */ React.createElement(MovingLessonTitle, { title: weekTitle, long: longTitle, active: isFocused && activeSection && section.unlocked && !lessonCompletedToday && !lesson?.completed }), /* @__PURE__ */ React.createElement(Text, { style: styles.lessonMeta }, marketName, " \xB7 6 min")), !section.unlocked ? /* @__PURE__ */ React.createElement(View, { style: styles.lockPill }, /* @__PURE__ */ React.createElement(Feather, { name: "lock", size: 12, color: COLORS.textMuted }), /* @__PURE__ */ React.createElement(Text, { style: styles.lockPillText }, "Unlocks after Section ", section.index)) : null), /* @__PURE__ */ React.createElement(View, { style: [styles.cluster, !section.unlocked && styles.clusterLocked] }, /* @__PURE__ */ React.createElement(OrbitLane, { fraction: coreCompleted / MODULES.length, moving: isFocused && !reduceMotion }), MODULES.map((module, index) => /* @__PURE__ */ React.createElement(View, { key: `marker-${module.kind}`, style: [styles.orbitMarker, styles[`orbitMarker${index}`], moduleComplete(module.kind) && styles.orbitMarkerComplete] })), MODULES.map((module) => {
+  return /* @__PURE__ */ React.createElement(View, { style: styles.sectionBlock }, /* @__PURE__ */ React.createElement(SectionHeader, { section, title, onPress: onHeader }), /* @__PURE__ */ React.createElement(View, { style: styles.weekHeading }, /* @__PURE__ */ React.createElement(View, { style: styles.weekHeadingCopy }, /* @__PURE__ */ React.createElement(Text, { style: styles.weekEyebrow }, lessonDayLabel(section.displayDay, calendarDay, lessonDone)), !section.unlocked ? /* @__PURE__ */ React.createElement(Text, { style: [styles.weekTitle, styles.lockedText] }, weekTitle) : /* @__PURE__ */ React.createElement(MovingLessonTitle, { title: weekTitle, long: longTitle, active: isFocused && activeSection && section.unlocked && !lessonCompletedToday && !lesson?.completed }), /* @__PURE__ */ React.createElement(Text, { style: styles.lessonMeta }, marketName, " \xB7 6 min")), !section.unlocked ? /* @__PURE__ */ React.createElement(View, { style: styles.lockPill }, /* @__PURE__ */ React.createElement(Feather, { name: "lock", size: 12, color: COLORS.textMuted }), /* @__PURE__ */ React.createElement(Text, { style: styles.lockPillText }, "Unlocks after Section ", section.index)) : null), /* @__PURE__ */ React.createElement(View, { style: [styles.cluster, !section.unlocked && styles.clusterLocked] }, /* @__PURE__ */ React.createElement(Svg, { width: 268, height: 268, style: styles.orbitSvg, pointerEvents: "none" }, /* @__PURE__ */ React.createElement(Circle, { cx: 134, cy: 134, r: orbitRadius, fill: "none", stroke: COLORS.accentMedium, strokeWidth: 3 }), /* @__PURE__ */ React.createElement(
+    Circle,
+    {
+      cx: 134,
+      cy: 134,
+      r: orbitRadius,
+      fill: "none",
+      stroke: COLORS.accent,
+      strokeWidth: 4,
+      strokeLinecap: "round",
+      strokeDasharray: `${orbitCircumference} ${orbitCircumference}`,
+      strokeDashoffset: orbitOffset,
+      rotation: -90,
+      origin: "134, 134"
+    }
+  )), MODULES.map((module, index) => /* @__PURE__ */ React.createElement(View, { key: `marker-${module.kind}`, style: [styles.orbitMarker, styles[`orbitMarker${index}`], moduleComplete(module.kind) && styles.orbitMarkerComplete] })), MODULES.map((module) => {
     const locked = !section.unlocked && module.kind !== "notes";
     return /* @__PURE__ */ React.createElement(
       Coin,
@@ -795,28 +812,14 @@ const styles = StyleSheet.create({
   cluster: { height: 374, position: "relative", marginTop: 6, width: "100%", maxWidth: ACTIVITY_CLUSTER_MAX, alignSelf: "center" },
   column: { width: "100%", maxWidth: HOME_COLUMN_MAX, alignSelf: "center" },
   clusterLocked: { opacity: 0.66 },
-  // Checkpoints on the lane: hollow until that activity is done, then gold like an earned coin's rim.
-  orbitMarker: {
-    position: "absolute",
-    width: 13,
-    height: 13,
-    borderRadius: 7,
-    backgroundColor: COLORS.bg2,
-    borderWidth: 2.5,
-    borderColor: COLORS.accent,
-    zIndex: 1,
-    shadowColor: COLORS.accent,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 5,
-    elevation: 3
-  },
-  orbitMarkerComplete: { backgroundColor: COLORS.gold, borderColor: COLORS.gold, shadowColor: COLORS.gold },
-  orbitMarker0: { top: 36, left: "50%", marginLeft: -6 },
-  orbitMarker1: { top: 114, right: 28 },
-  orbitMarker2: { top: 285, right: 76 },
-  orbitMarker3: { top: 285, left: 76 },
-  orbitMarker4: { top: 114, left: 28 },
+  orbitSvg: { position: "absolute", width: 268, height: 268, left: "50%", marginLeft: -134, top: 42 },
+  orbitMarker: { position: "absolute", width: 9, height: 9, borderRadius: 5, backgroundColor: COLORS.bg2, borderWidth: 2, borderColor: COLORS.accent, zIndex: 1 },
+  orbitMarkerComplete: { backgroundColor: COLORS.accentFill },
+  orbitMarker0: { top: 38, left: "50%", marginLeft: -4 },
+  orbitMarker1: { top: 116, right: 30 },
+  orbitMarker2: { top: 287, right: 78 },
+  orbitMarker3: { top: 287, left: 78 },
+  orbitMarker4: { top: 116, left: 30 },
   coinPosition: { position: "absolute", width: 94, alignItems: "center", zIndex: 3 },
   coinGlowWide: {
     position: "absolute",
@@ -869,18 +872,13 @@ const styles = StyleSheet.create({
   // A thin lighter rim along the top edge reads as light catching the coin.
   coinFace: { width: 84, height: 84, borderRadius: 42, alignItems: "center", justifyContent: "center", borderTopWidth: 2, borderTopColor: "rgba(255, 255, 255, 0.22)" },
   coinFacePressed: { transform: [{ translateY: COIN_LIP - 1 }] },
-  // Light across the top half of the face, so the coin reads as rounded rather than flat.
-  coinGloss: { position: "absolute", top: 4, width: 62, height: 26, borderRadius: 31, backgroundColor: "rgba(255, 255, 255, 0.08)" },
-  // A done activity keeps its colour and gains a gold rim: earned, not greyed out.
-  coinFaceEarned: { borderWidth: 3, borderColor: COLORS.gold, borderTopColor: COLORS.gold },
   // A soft ring around the coin to tap next: the lesson, then the Daily Arena, then the Deep Cases.
   recommendRing: { position: "absolute", top: -8, width: 112, height: 112, borderRadius: 56, borderWidth: 4, borderColor: COLORS.courseCoinRing },
   // The Deep Case ring draws its own arcs, so the plain border steps aside.
   segmentRing: { borderWidth: 0, alignItems: "center", justifyContent: "center" },
   coinLocked: { backgroundColor: COLORS.lockedSurface, borderColor: COLORS.border, shadowColor: COLORS.cardShadow, shadowOpacity: 0.1, elevation: 3 },
   coinFaceLocked: { backgroundColor: COLORS.lockedSurface, borderColor: COLORS.border },
-  // The label sits on the page colour so the lane passes behind it instead of striking through it.
-  coinLabel: { ...TYPE.caption, color: COLORS.textPrimary, marginTop: 5, textAlign: "center", backgroundColor: COLORS.bg0, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1, overflow: "hidden" },
+  coinLabel: { ...TYPE.caption, color: COLORS.textPrimary, marginTop: 7, textAlign: "center" },
   lockedText: { color: COLORS.textMuted },
   leoCenter: { position: "absolute", width: 166, height: 166, left: "50%", marginLeft: -83, top: 107, alignItems: "center", justifyContent: "center", zIndex: 2 },
   leoVisual: { width: 144, height: 144, backfaceVisibility: "hidden", overflow: "visible" },
