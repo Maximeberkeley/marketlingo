@@ -136,7 +136,7 @@ export default function DailyLeoScreen() {
         <Text style={styles.title}>
           {data.streak > 0
             ? `Welcome back — ${data.streak} ${data.streak === 1 ? 'day' : 'days'} in a row`
-            : 'Welcome back to your market'}
+            : `Welcome back to ${getMarketName(data.market)}`}
         </Text>
         {(() => {
           // The streak goal picked in onboarding, so every day starts with it in view.

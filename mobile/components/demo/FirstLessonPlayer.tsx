@@ -6,6 +6,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Animated, Easing, Image, ImageSourcePropType, Linking, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View,
+  useWindowDimensions,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +31,8 @@ const HERO: Record<string, ImageSourcePropType> = {
 const DEFAULT_HERO = require('../../assets/mascot/leo-study.png');
 
 type Stage = 0 | 1 | 2;
+/** Window height (pt) below which the guess shows a smaller Leo: iPhone SE / 8 class phones are 667. */
+export const SHORT_SCREEN = 740;
 
 export function FirstLessonPlayer({ lesson, onComplete, onSkip }: {
   lesson: IndustryFirstLesson;
@@ -37,6 +40,7 @@ export function FirstLessonPlayer({ lesson, onComplete, onSkip }: {
   onSkip: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [stage, setStage] = useState<Stage>(0);
   const [stepDone, setStepDone] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
@@ -85,7 +89,8 @@ export function FirstLessonPlayer({ lesson, onComplete, onSkip }: {
             <>
               <Text style={styles.eyebrow}>{lesson.guess.tag} · CONCEPT 1/3</Text>
               <Text style={styles.title}>{lesson.guess.title}</Text>
-              <Image source={HERO[lesson.marketId] ?? DEFAULT_HERO} style={styles.heroLeo} resizeMode="contain" />
+              {/* A smaller Leo on short phones, so the guess options are on screen without scrolling. */}
+              <Image source={HERO[lesson.marketId] ?? DEFAULT_HERO} style={[styles.heroLeo, height < SHORT_SCREEN && styles.heroLeoShort]} resizeMode="contain" />
               <Pick stage={lesson.guess} onDone={done} />
               {stepDone && <Takeaway icon="zap" text={lesson.guess.takeaway} source={lesson.guess.source} />}
               <Primary label="Continue" disabled={!stepDone} onPress={() => moveTo(1)} />
@@ -427,6 +432,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, fontWeight: '800', color: COLORS.textMuted, marginBottom: 6 },
   title: { fontSize: 27, lineHeight: 33, fontWeight: '900', color: COLORS.textPrimary },
   heroLeo: { width: 170, height: 170, alignSelf: 'center', marginVertical: 8 },
+  heroLeoShort: { width: 110, height: 110, marginVertical: 4 },
 
   promptCard: { backgroundColor: COLORS.bg2, borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, padding: 16, ...SHADOWS.sm },
   promptLead: { fontSize: 11, fontWeight: '800', color: COLORS.accent, marginBottom: 12, textTransform: 'uppercase' },
