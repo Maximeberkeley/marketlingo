@@ -474,29 +474,57 @@
     {
       "idx": 67,
       "version": "7",
-      "when": 1794500000070,
-      "tag": "0070_ai_handwritten_days_31_60",
-      "breakpoints": true
-    },
-    {
-      "idx": 68,
-      "version": "7",
       "when": 1794500000071,
       "tag": "0071_shop_catalog_new_arrivals",
       "breakpoints": true
     },
     {
-      "idx": 69,
+      "idx": 68,
       "version": "7",
       "when": 1794500000072,
       "tag": "0072_shop_goal",
       "breakpoints": true
     },
     {
-      "idx": 70,
+      "idx": 69,
       "version": "7",
       "when": 1794500000073,
-      "tag": "0073_opening_gift",
+      "tag": "0073a_opening_gift_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1794500000074,
+      "tag": "0073b_opening_gift_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1794500000075,
+      "tag": "0074_opening_gift_dec7",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1794500000076,
+      "tag": "0075a_shop_launch_safety_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1794500000077,
+      "tag": "0075b_shop_launch_safety_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796340675973,
+      "tag": "0074_run_pending_shop_migrations",
       "breakpoints": true
     }
   ]

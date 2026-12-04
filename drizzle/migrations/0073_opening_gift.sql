@@ -1,5 +1,6 @@
+-- Not in the journal: Lovable's tool runs the journaled 0073a/0073b halves instead. Kept as one readable file.
 -- Shop opening gift (founder Nov 14): every learner can claim 750 XP to spend in the shop, once, from
--- December 17, 2026 (the shop launch) to January 31, 2027. The phone claims it when the learner opens the app in
+-- December 7, 2026 (the shop launch) to January 31, 2027. The phone claims it when the learner opens the app in
 -- that window. Gifts raise the spendable balance only; XP earned, races, the crown and levels never move.
 -- shop_balance() gains a fourth column, `gifted`; older app versions read the first three and still work.
 -- Lovable: run 0073a_*_schema.sql then 0073b_*_data.sql instead of this file (same statements, split by kind).
@@ -68,8 +69,8 @@ GRANT EXECUTE ON FUNCTION public.shop_claim_gift(text) TO authenticated;
 -- Let the API see the new shop_balance column and shop_claim_gift right away.
 NOTIFY pgrst, 'reload schema';
 
--- ── The opening gift: 750 XP to spend, from Dec 17, 2026 to Jan 31, 2027 ────
+-- ── The opening gift: 750 XP to spend, from Dec 7, 2026 to Jan 31, 2027 ────
 INSERT INTO public.shop_items (id, kind, slot, rarity, name, price, acquisition, requirements, meta, status, art_ready, hidden) VALUES
   ('opening-gift-2026', 'gift', NULL, NULL, 'Shop opening gift', NULL, 'reward', '{}'::jsonb,
-   '{"amount":750,"starts":"2026-12-17","ends":"2027-01-31"}'::jsonb, 'live', true, true)
+   '{"amount":750,"starts":"2026-12-07","ends":"2027-01-31"}'::jsonb, 'live', true, true)
 ON CONFLICT (id) DO UPDATE SET kind = EXCLUDED.kind, name = EXCLUDED.name, meta = EXCLUDED.meta, status = EXCLUDED.status, hidden = EXCLUDED.hidden;

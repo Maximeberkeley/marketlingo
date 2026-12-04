@@ -275,7 +275,10 @@ export default function ShopScreen() {
                 waitlist={shop.perks[p.id]?.waitlist ?? 0}
                 joined={!!shop.perks[p.id]?.joined}
                 locked={!!p.requires && !requirementProgress(p.requires, shop.stats).met}
-                onJoin={() => { triggerHaptic('success'); void shop.joinWaitlist(p.id); }}
+                onJoin={() => {
+                  // A failed join opens the perk page, which says so and lets the learner retry (and opt in to email).
+                  void shop.joinWaitlist(p.id).then(ok => { if (ok) triggerHaptic('success'); else open(`/shop-perk?id=${p.id}`); });
+                }}
               />
             )}
           />
@@ -352,8 +355,10 @@ function PromoCard({ feature, owned, look }: { feature: Feature; owned: boolean;
           <Twinkles w={W} h={H} color={t.spark} points={[[0.52, 0.14, 16], [0.94, 0.1, 12], [0.6, 0.86, 10], [0.06, 0.08, 9], [0.42, 0.62, 8]]} />
           <FloorShadow width={leo * 0.8} cx={leoX + leo * 0.49} y={H - 16} dark={0.7} />
           {rarity === 'legendary' || rarity === 'epic' || isSet ? <Sheen width={W} every={3800} /> : null}
+          {/* Props live inside the card's clip, so nothing ever pokes out of the box. */}
+          <FloatIcon id={t.icons[1]} size={54} x={W - 70} y={H - 82} depth={2} phase={800} />
+          <FloatIcon id={t.icons[0]} size={36} x={W - 50} y={14} depth={1} phase={1300} />
         </View>
-        <FloatIcon id={t.icons[2]} size={40} x={leoX + leo * 0.06} y={-16} depth={0} phase={300} />
         <Float distance={6} style={{ position: 'absolute', left: leoX, top: leoTop }}>
           <LeoAvatar look={{ ...look, ...wear }} size={leo} crop={false} />
         </Float>
@@ -372,8 +377,6 @@ function PromoCard({ feature, owned, look }: { feature: Feature; owned: boolean;
             <PriceButton price={price} was={was} onPress={() => open(path)} height={44} />
           )}
         </View>
-        <FloatIcon id={t.icons[1]} size={54} x={W - 60} y={H - 74} depth={2} phase={800} />
-        <FloatIcon id={t.icons[0]} size={36} x={W - 44} y={10} depth={1} phase={1300} />
       </View>
     </PressScale>
   );
@@ -440,13 +443,13 @@ function CollectionCard({ collection, width, owned }: { collection: Collection; 
         <Twinkles w={width} h={H} color={t.spark} />
         <FloorShadow width={230} cx={width / 2} y={H - 4} dark={0.45} />
         <Sheen width={width} every={5600} delay={300} />
+        <FloatIcon id={t.icons[1]} size={40} x={width - 66} y={28} depth={0} phase={700} />
+        <FloatIcon id={t.icons[0]} size={50} x={12} y={H - 74} depth={2} phase={200} />
+        <FloatIcon id={t.icons[2]} size={44} x={width - 60} y={H - 62} depth={1} phase={1200} />
       </View>
-      <FloatIcon id={t.icons[1]} size={40} x={width - 66} y={28} depth={0} phase={700} />
       <Float distance={5} style={{ position: 'absolute', left: width / 2 - leo / 2, top: leoTop }}>
         <LeoAvatar look={drawn.length ? { hat: '', ...look } : {}} size={leo} crop={false} />
       </Float>
-      <FloatIcon id={t.icons[0]} size={50} x={12} y={H - 74} depth={2} phase={200} />
-      <FloatIcon id={t.icons[2]} size={44} x={width - 60} y={H - 62} depth={1} phase={1200} />
       <View style={styles.collBody}>
         <View style={{ flex: 1 }}>
           <Text maxFontSizeMultiplier={1.3} style={styles.collName}>{collection.name}</Text>
