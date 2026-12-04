@@ -144,9 +144,10 @@ export default function ShopItemScreen() {
           <Twinkles w={stageW} h={STAGE_H} color={SCENES[theme].spark} />
           <FloorShadow width={260} cx={stageW / 2} y={STAGE_H - 4} dark={0.45} />
           {(lead.rarity === 'epic' || lead.rarity === 'legendary') && <Sheen width={stageW} every={3600} />}
+          {/* Props live inside the stage's clip, so nothing pokes out of the box. */}
+          <FloatIcon id={SCENES[theme].icons[0]} size={50} x={14} y={STAGE_H - 82} depth={2} phase={200} />
+          <FloatIcon id={SCENES[theme].icons[1]} size={40} x={stageW - 58} y={22} depth={0} phase={900} />
         </View>
-        <FloatIcon id={SCENES[theme].icons[0]} size={50} x={10} y={STAGE_H - 78} depth={2} phase={200} />
-        <FloatIcon id={SCENES[theme].icons[1]} size={40} x={stageW - 58} y={22} depth={0} phase={900} />
         <Float distance={6} style={{ position: 'absolute', left: stageW / 2 - LEO_TRY / 2, top: STAGE_H - LEO_TRY * 0.955 + 4 }}>
           {/* Not drawn yet: plain Leo, so the page never passes off the current outfit as this item. */}
           <LeoAvatar look={art ? { ...shop.look, ...wearing } : {}} size={LEO_TRY} crop={false} />
