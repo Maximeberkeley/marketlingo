@@ -33,6 +33,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { DemoLesson } from '../../components/demo/DemoLesson';
 import { FirstLessonPlayer } from '../../components/demo/FirstLessonPlayer';
 import { AI_FIRST_LESSON_TITLE, firstLessonFor } from '../../lib/firstLessons';
+import { GOAL_ART } from '../../lib/goalArt';
 import { LessonScreen } from '../../lesson-kit/screens/LessonScreen';
 import { FirstLesson, fetchFirstLesson, savePendingLessonCredit } from '../../lib/onboardingLesson';
 import { XP_REWARDS } from '../../hooks/useUserXP';
@@ -80,11 +81,11 @@ const ART = {
 
 // Same copy as onboarding/goal.
 type Goal = 'join_industry' | 'invest' | 'build_startup' | 'curiosity';
-const GOALS: { id: Goal; art: number; title: string; subtitle: string; color: string }[] = [
-  { id: 'join_industry', art: require('../../assets/onboarding/goal-join_industry.png'), title: 'Join the industry', subtitle: 'Career Move', color: '#22C55E' },
-  { id: 'invest', art: require('../../assets/onboarding/goal-invest.png'), title: 'Invest & evaluate', subtitle: 'Investor Lens', color: '#8B5CF6' },
-  { id: 'build_startup', art: require('../../assets/onboarding/goal-build_startup.png'), title: 'Build a startup', subtitle: 'Founder Path', color: '#F97316' },
-  { id: 'curiosity', art: require('../../assets/onboarding/goal-curiosity.png'), title: 'Pure curiosity', subtitle: 'Explorer Mode', color: '#8B5CF6' },
+const GOALS: { id: Goal; title: string; subtitle: string }[] = [
+  { id: 'join_industry', title: 'Join the industry', subtitle: 'Career Move' },
+  { id: 'invest', title: 'Invest & evaluate', subtitle: 'Investor Lens' },
+  { id: 'build_startup', title: 'Build a startup', subtitle: 'Founder Path' },
+  { id: 'curiosity', title: 'Pure curiosity', subtitle: 'Explorer Mode' },
 ];
 const REACTIONS: Record<Goal, string> = {
   join_industry: "I'll prep you for the interview.",
@@ -275,7 +276,7 @@ function GoalPick({ value, onPick }: { value: Goal | null; onPick: (g: Goal) => 
         <RiseIn key={g.id} index={i}>
           <OptionRow selected={value === g.id} onPress={() => onPick(g.id)}>
             <View style={styles.rowInner}>
-              <View style={[styles.goalIcon, { backgroundColor: g.color + '1F' }]}><Image source={g.art} style={styles.goalArt} resizeMode="contain" /></View>
+              <View style={[styles.goalIcon, { backgroundColor: GOAL_ART[g.id].color + '1F' }]}><Image source={GOAL_ART[g.id].art} style={styles.goalArt} resizeMode="contain" /></View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>{g.title}</Text>
                 <Text style={styles.rowSub}>{g.subtitle}</Text>

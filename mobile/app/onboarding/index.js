@@ -24,6 +24,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { DemoLesson } from "../../components/demo/DemoLesson";
 import { FirstLessonPlayer } from "../../components/demo/FirstLessonPlayer";
 import { AI_FIRST_LESSON_TITLE, firstLessonFor } from "../../lib/firstLessons";
+import { GOAL_ART } from "../../lib/goalArt";
 import { LessonScreen } from "../../lesson-kit/screens/LessonScreen";
 import { fetchFirstLesson, savePendingLessonCredit } from "../../lib/onboardingLesson";
 import { XP_REWARDS } from "../../hooks/useUserXP";
@@ -62,10 +63,10 @@ const ART = {
   sparkle: require("../../assets/onboarding/sparkle-gold.png")
 };
 const GOALS = [
-  { id: "join_industry", art: require("../../assets/onboarding/goal-join_industry.png"), title: "Join the industry", subtitle: "Career Move", color: "#22C55E" },
-  { id: "invest", art: require("../../assets/onboarding/goal-invest.png"), title: "Invest & evaluate", subtitle: "Investor Lens", color: "#8B5CF6" },
-  { id: "build_startup", art: require("../../assets/onboarding/goal-build_startup.png"), title: "Build a startup", subtitle: "Founder Path", color: "#F97316" },
-  { id: "curiosity", art: require("../../assets/onboarding/goal-curiosity.png"), title: "Pure curiosity", subtitle: "Explorer Mode", color: "#8B5CF6" }
+  { id: "join_industry", title: "Join the industry", subtitle: "Career Move" },
+  { id: "invest", title: "Invest & evaluate", subtitle: "Investor Lens" },
+  { id: "build_startup", title: "Build a startup", subtitle: "Founder Path" },
+  { id: "curiosity", title: "Pure curiosity", subtitle: "Explorer Mode" }
 ];
 const REACTIONS = {
   join_industry: "I'll prep you for the interview.",
@@ -198,7 +199,7 @@ function Industry({ value, onPick }) {
   );
 }
 function GoalPick({ value, onPick }) {
-  return /* @__PURE__ */ React.createElement(View, { style: styles.list }, GOALS.map((g, i) => /* @__PURE__ */ React.createElement(RiseIn, { key: g.id, index: i }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === g.id, onPress: () => onPick(g.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.rowInner }, /* @__PURE__ */ React.createElement(View, { style: [styles.goalIcon, { backgroundColor: g.color + "1F" }] }, /* @__PURE__ */ React.createElement(Image, { source: g.art, style: styles.goalArt, resizeMode: "contain" })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.rowTitle }, g.title), /* @__PURE__ */ React.createElement(Text, { style: styles.rowSub }, g.subtitle)))))));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.list }, GOALS.map((g, i) => /* @__PURE__ */ React.createElement(RiseIn, { key: g.id, index: i }, /* @__PURE__ */ React.createElement(OptionRow, { selected: value === g.id, onPress: () => onPick(g.id) }, /* @__PURE__ */ React.createElement(View, { style: styles.rowInner }, /* @__PURE__ */ React.createElement(View, { style: [styles.goalIcon, { backgroundColor: GOAL_ART[g.id].color + "1F" }] }, /* @__PURE__ */ React.createElement(Image, { source: GOAL_ART[g.id].art, style: styles.goalArt, resizeMode: "contain" })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.rowTitle }, g.title), /* @__PURE__ */ React.createElement(Text, { style: styles.rowSub }, g.subtitle)))))));
 }
 function LevelPick({ value, onPick }) {
   const bars = [1, 2, 3];
