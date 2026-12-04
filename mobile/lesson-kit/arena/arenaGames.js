@@ -9,6 +9,7 @@ function shuffle(arr) {
   }
   return a;
 }
+const DANGLING_PRONOUN = /\b(it|its|they|them|their)\b/i;
 function playableTerm(term) {
   const definition = clean(term.definition || "");
   return isRealTerm(term.term) && definition.length >= 15 && definition.length <= 110;
@@ -41,7 +42,7 @@ function quickFireFrom(input, id) {
   for (const fake of input.spotFakes ?? []) {
     fake.statements.forEach((statement, index) => {
       const text = clean(statement);
-      if (text.length > 150) return;
+      if (text.length > 150 || DANGLING_PRONOUN.test(text)) return;
       cards.push(index === fake.fakeIndex ? { text, isTrue: false, ...fake.explanation ? { why: clean(fake.explanation) } : {} } : { text, isTrue: true });
     });
   }
@@ -58,7 +59,7 @@ function quickFireFrom(input, id) {
   });
   for (const line of input.truths ?? []) {
     const text = clean(line || "");
-    if (cards.length >= 4 || !text || text.length > 150 || cards.some((card) => norm(card.text) === norm(text))) continue;
+    if (cards.length >= 4 || !text || text.length > 150 || DANGLING_PRONOUN.test(text) || cards.some((card) => norm(card.text) === norm(text))) continue;
     cards.push({ text, isTrue: true });
   }
   const chosen = cards.slice(0, 5);
@@ -117,6 +118,7 @@ function oddOneOutFrom(sort, id) {
   return null;
 }
 export {
+  DANGLING_PRONOUN,
   distinctTerms,
   fillBlankFrom,
   matchPairsFrom,

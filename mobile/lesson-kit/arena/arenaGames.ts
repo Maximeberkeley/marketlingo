@@ -19,6 +19,9 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/** "it", "its", "they", "them", "their": words that need the sentence before them. */
+export const DANGLING_PRONOUN = /\b(it|its|they|them|their)\b/i;
+
 /** A term short enough to tap and a definition short enough to read in a card. */
 export function playableTerm(term: KeyTerm): boolean {
   const definition = clean(term.definition || '');
@@ -62,7 +65,9 @@ export function quickFireFrom(input: { spotFakes?: SpotFakeExercise[]; terms?: K
   for (const fake of input.spotFakes ?? []) {
     fake.statements.forEach((statement, index) => {
       const text = clean(statement);
-      if (text.length > 150) return;
+      // A line that leans on a pronoun ("The FAA calls it…") made sense beside the
+      // lesson card it came from; on its own it has no subject, so it stays out.
+      if (text.length > 150 || DANGLING_PRONOUN.test(text)) return;
       cards.push(index === fake.fakeIndex
         ? { text, isTrue: false, ...(fake.explanation ? { why: clean(fake.explanation) } : {}) }
         : { text, isTrue: true });
@@ -83,7 +88,7 @@ export function quickFireFrom(input: { spotFakes?: SpotFakeExercise[]; terms?: K
   // The lesson's own rule or takeaway can top up a short deck as a true card.
   for (const line of input.truths ?? []) {
     const text = clean(line || '');
-    if (cards.length >= 4 || !text || text.length > 150 || cards.some(card => norm(card.text) === norm(text))) continue;
+    if (cards.length >= 4 || !text || text.length > 150 || DANGLING_PRONOUN.test(text) || cards.some(card => norm(card.text) === norm(text))) continue;
     cards.push({ text, isTrue: true });
   }
   const chosen = cards.slice(0, 5);

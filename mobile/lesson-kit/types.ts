@@ -232,6 +232,8 @@ export interface QuickFireExercise {
   id: string;
   prompt: string;
   cards: { text: string; isTrue: boolean; why?: string }[];
+  /** Up to three of the lesson's key terms, shown on every card so a line read weeks later still has its subject. Names only, never an answer. */
+  terms?: string[];
   explanation?: string;
 }
 
