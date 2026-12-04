@@ -90,7 +90,8 @@
       "expo-font",
       "@bacons/apple-targets",
       "./plugins/withIosReleaseVersion",
-      "./plugins/withFmtXcodeFix"
+      "./plugins/withFmtXcodeFix",
+      "./plugins/withHermesIncludesFix"
     ],
     "owner": "maxime020707"
   }
