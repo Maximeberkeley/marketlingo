@@ -29,6 +29,8 @@ import { latestAccessibleSection, resolveCourseSections, SectionAccess, todaysCr
 import { triggerHaptic } from '../../lib/haptics';
 import { playSound } from '../../lib/sounds';
 import { StreakBadge } from '../ui/StreakBadge';
+import { StreakGoalSheet } from '../home/StreakGoalSheet';
+import { useStreakGoal } from '../../lib/streakGoal';
 import { DoubleXPTag } from '../shop/DoubleXPTag';
 import { XPBadge } from '../ui/XPBadge';
 import { SwitchIndustryModal } from '../ui/SwitchIndustryModal';
@@ -392,20 +394,36 @@ function SectionCluster({
       </View>
 
       <View style={[styles.cluster, !section.unlocked && styles.clusterLocked]}>
-        <Svg width={268} height={268} style={styles.orbitSvg} pointerEvents="none">
-          <Circle cx={134} cy={134} r={orbitRadius} fill="none" stroke={COLORS.accentMedium} strokeWidth={3} />
+        {/* A 284 pt canvas (centre 142), a little wider than the ring so the glow is never clipped; the ring's centre stays where it was. */}
+        <Svg width={284} height={284} style={styles.orbitSvg} pointerEvents="none">
+          <Circle cx={142} cy={142} r={orbitRadius} fill="none" stroke={COLORS.accentMedium} strokeWidth={5} />
+          {/* A soft glow under the progress arc. */}
           <Circle
-            cx={134}
-            cy={134}
+            cx={142}
+            cy={142}
             r={orbitRadius}
             fill="none"
             stroke={COLORS.accent}
-            strokeWidth={4}
+            strokeOpacity={0.25}
+            strokeWidth={14}
             strokeLinecap="round"
             strokeDasharray={`${orbitCircumference} ${orbitCircumference}`}
             strokeDashoffset={orbitOffset}
             rotation={-90}
-            origin="134, 134"
+            origin="142, 142"
+          />
+          <Circle
+            cx={142}
+            cy={142}
+            r={orbitRadius}
+            fill="none"
+            stroke={COLORS.accent}
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeDasharray={`${orbitCircumference} ${orbitCircumference}`}
+            strokeDashoffset={orbitOffset}
+            rotation={-90}
+            origin="142, 142"
           />
         </Svg>
         {MODULES.map((module, index) => (
@@ -557,6 +575,16 @@ export function CourseJourney({
   onXPPress,
 }: CourseJourneyProps) {
   const { user } = useAuth();
+  // The streak goal from onboarding: on the badge (3/14), in the sheet the badge opens,
+  // and celebrated once when the streak reaches it.
+  const streakGoal = useStreakGoal(user?.id);
+  const [goalSheet, setGoalSheet] = useState<null | 'edit' | 'reached'>(null);
+  const goalReached = !!streakGoal.goal && streak >= streakGoal.goal.days;
+  useEffect(() => {
+    if (!goalReached || streakGoal.goal?.celebratedAt) return;
+    const t = setTimeout(() => setGoalSheet(current => current ?? 'reached'), 1200);
+    return () => clearTimeout(t);
+  }, [goalReached, streakGoal.goal?.celebratedAt]);
   const [lessons, setLessons] = useState<CourseLesson[]>([]);
   // Today's lesson only counts on the course while it sits on the current clock:
   // switching industry restarts the clock, and a lesson finished earlier that day
@@ -799,8 +827,13 @@ export function CourseJourney({
               <Image source={marketIllustration} style={styles.industryImage} resizeMode="contain" />
             </TouchableOpacity>
             <View style={styles.badges}>
-              <TouchableOpacity disabled={!rescueAvailable} onPress={() => router.push('/streak-rescue')} accessibilityLabel={rescueAvailable ? `Streak rescue, ${streakCountdown || 'available now'}` : `${streak}-day streak`}>
-                <StreakBadge count={streak} />
+              <TouchableOpacity
+                onPress={() => (rescueAvailable ? router.push('/streak-rescue') : setGoalSheet('edit'))}
+                accessibilityLabel={rescueAvailable
+                  ? `Streak rescue, ${streakCountdown || 'available now'}`
+                  : streakGoal.goal ? `${streak} of ${streakGoal.goal.days}-day streak goal. Open your streak goal` : `${streak}-day streak. Set a streak goal`}
+              >
+                <StreakBadge count={streak} goal={goalReached ? null : streakGoal.goal?.days} />
               </TouchableOpacity>
               {streakCountdown ? <Text style={styles.streakCountdown} accessibilityLabel={`${streakCountdown} left to study today`}>{streakCountdown}</Text> : null}
               <DoubleXPTag />
@@ -953,6 +986,17 @@ export function CourseJourney({
           </View>
         </View>
       </Modal>
+      <StreakGoalSheet
+        visible={goalSheet !== null}
+        reached={goalSheet === 'reached'}
+        streak={streak}
+        goal={streakGoal.goal}
+        onSave={days => { void streakGoal.save(days); setGoalSheet(null); }}
+        onClose={() => {
+          if (goalSheet === 'reached') void streakGoal.celebrate();
+          setGoalSheet(null);
+        }}
+      />
       <SwitchIndustryModal
         visible={showSwitchIndustry}
         userId={user?.id}
@@ -1025,7 +1069,7 @@ const styles = StyleSheet.create({
   cluster: { height: 374, position: 'relative', marginTop: 6, width: '100%', maxWidth: ACTIVITY_CLUSTER_MAX, alignSelf: 'center' },
   column: { width: '100%', maxWidth: HOME_COLUMN_MAX, alignSelf: 'center' },
   clusterLocked: { opacity: 0.66 },
-  orbitSvg: { position: 'absolute', width: 268, height: 268, left: '50%', marginLeft: -134, top: 42 },
+  orbitSvg: { position: 'absolute', width: 284, height: 284, left: '50%', marginLeft: -142, top: 34 },
   orbitMarker: { position: 'absolute', width: 9, height: 9, borderRadius: 5, backgroundColor: COLORS.bg2, borderWidth: 2, borderColor: COLORS.accent, zIndex: 1 },
   orbitMarkerComplete: { backgroundColor: COLORS.accentFill },
   orbitMarker0: { top: 38, left: '50%', marginLeft: -4 },

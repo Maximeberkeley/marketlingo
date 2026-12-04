@@ -23,6 +23,8 @@ type DemoStage = 0 | 1 | 2 | 3;
 interface DemoLessonProps {
   onComplete: () => void;
   onSkip: () => void;
+  /** Onboarding has its own reward screen: hand back right after the quiz instead of showing the victory screen. */
+  handBack?: boolean;
 }
 
 const TOKENS = [
@@ -38,7 +40,7 @@ const QUIZ_OPTIONS = [
   'It selects a complete pre-written answer from memory.',
 ];
 
-export function DemoLesson({ onComplete, onSkip }: DemoLessonProps) {
+export function DemoLesson({ onComplete, onSkip, handBack = false }: DemoLessonProps) {
   const insets = useSafeAreaInsets();
   const [stage, setStage] = useState<DemoStage>(0);
   const [token, setToken] = useState<string | null>(null);
@@ -98,6 +100,7 @@ export function DemoLesson({ onComplete, onSkip }: DemoLessonProps) {
       await Promise.all([saveDemoXP(20), storage.setDemoStatus('completed')]);
       setRewardSaved(true);
     }
+    if (handBack) { onComplete(); return; }
     moveTo(3);
   };
 

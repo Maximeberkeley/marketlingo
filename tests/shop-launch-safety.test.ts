@@ -34,9 +34,28 @@ describe('shop launch safety (0075)', () => {
   it('agrees with the phone on which sets can be sold', () => {
     const drawn = new Set(ART_READY_IDS);
     const sellable = BUNDLES.filter(b => b.items.every(id => drawn.has(id))).map(b => b.id).sort();
-    expect(sellable).toEqual(['bundle-angel', 'bundle-christmas']);
+    // The Lab set still waits on its goggles: the server refuses it and the phone hides it.
+    expect(sellable).toEqual(['bundle-aero', 'bundle-angel', 'bundle-christmas', 'bundle-startup', 'bundle-wallstreet']);
     // Every piece of a sellable set is a cosmetic the catalog knows.
     for (const id of BUNDLES.flatMap(b => b.items)) expect(COSMETICS.some(c => c.id === id)).toBe(true);
+  });
+
+  it('moves the sets to drawn pieces on the server exactly as on the phone (0078b)', () => {
+    const sets = read('drizzle/migrations/0078b_shop_sets_drawn_pieces_data.sql');
+    const seed = read('scripts/shop/catalog_seed.sql');
+    for (const id of ['bundle-aero', 'bundle-wallstreet', 'bundle-startup']) {
+      const bundle = BUNDLES.find(x => x.id === id)!;
+      const items = JSON.stringify(bundle.items);
+      expect(sets).toContain(`SET price = ${bundle.price}, meta = jsonb_set(meta, '{items}', '${items}'::jsonb)\nWHERE id = '${id}' AND kind = 'bundle';`);
+      expect(seed).toContain(`'${bundle.name}', ${bundle.price}, 'purchase', '{}'::jsonb, '{"items":${items}`);
+      // A set never puts two pieces in the same slot.
+      const slots = bundle.items.map(i => COSMETICS.find(c => c.id === i)!.slot);
+      expect(new Set(slots).size).toBe(slots.length);
+    }
+    // Data only, for Lovable: no schema statements.
+    expect(sets).not.toMatch(/\b(CREATE|ALTER|DROP|GRANT|REVOKE|DO \$\$)\b/);
+    const entries = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[];
+    expect(entries[entries.length - 1]).toMatchObject({ tag: '0078b_shop_sets_drawn_pieces_data', when: 1796400000078 });
   });
 
   it('keeps waitlist requests readable by the team only, with email only when the learner agreed', () => {
@@ -67,7 +86,7 @@ describe('shop launch safety (0075)', () => {
 
   it('journals exactly the files Lovable should run after 0066, strictly in order', () => {
     const entries = (JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[])
-      .filter(e => e.when > 1794500000066);
+      .filter(e => e.when > 1794500000066 && e.when <= 1794500000077);
     expect(entries.map(e => e.tag)).toEqual([
       '0067_eternal_flame_150', '0068_shop_catalog_stethoscope', '0069_shop_catalog_ember_blazer_scarf',
       '0071_shop_catalog_new_arrivals', '0072_shop_goal', '0073a_opening_gift_schema', '0073b_opening_gift_data',
@@ -76,5 +95,11 @@ describe('shop launch safety (0075)', () => {
     for (let i = 1; i < entries.length; i += 1) expect(entries[i].when).toBeGreaterThan(entries[i - 1].when);
     // 0070 (AI lessons) reaches the database through the load-handwritten-lessons edge functions, never the tool.
     expect(entries.some(e => e.tag.startsWith('0070_'))).toBe(false);
+    // Lovable journaled its own no-op after the run; later migrations must sit above it (see AGENTS.md).
+    const all = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[];
+    for (const e of all.filter(x => x.when > 1794500000077)) {
+      expect(e.when).toBeGreaterThanOrEqual(1796340675973);
+    }
+    expect(all.some(e => e.tag.startsWith('0070_'))).toBe(false);
   });
 });

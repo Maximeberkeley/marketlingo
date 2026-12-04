@@ -28,3 +28,14 @@ for the new build could reach phones on the old one and crash them.
 
 Expo's free plan covers 1,000 monthly users who download an update. Starter costs $19 a month for 3,000, then
 $0.005 per extra user (expo.dev/pricing, checked Nov 11 2026).
+
+## Exception: widgets in 1.2.4 (build 175)
+
+The home-screen widgets (a native extension) shipped in 1.2.4 build 175 without a version bump, because Apple never
+approved an earlier 1.2.4 and `lib/widgetBridge` quietly does nothing in binaries without the extension. Any later
+native change still bumps `version`.
+
+## Builds made in Xcode
+
+EAS builds get their channel from eas.json, but a build archived in Xcode only knows the channel written in app.json
+(`updates.requestHeaders.expo-channel-name`, set to `production`). Without it, an Xcode build never receives updates.

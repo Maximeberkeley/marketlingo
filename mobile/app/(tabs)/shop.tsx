@@ -228,7 +228,8 @@ export default function ShopScreen() {
         <Rise index={7} style={styles.section}>
           <SectionHead title="Bundles" sub="The full look for less" />
           <Row>
-            {[...BUNDLES].sort((a, b) => Number(b.items.every(hasArt)) - Number(a.items.every(hasArt))).map(b => {
+            {/* A set shows only once every piece in it is drawn (the server will not sell it before then either). */}
+            {BUNDLES.filter(b => b.items.every(hasArt)).map(b => {
               const ready = b.items.every(hasArt);
               const wear = Object.fromEntries(b.items.filter(hasArt).map(id => [cosmetic(id)!.slot, id]));
               const owned = b.items.every(shop.owns);

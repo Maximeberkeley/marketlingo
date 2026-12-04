@@ -61,6 +61,22 @@ const SCRIPTS: Record<LeoNudgeWindow, Array<{ title: string; body: string }>> = 
   ],
 };
 
+/**
+ * The learner's streak goal and latest streak, for the goal lines in the evening reminders.
+ * Loaded lazily and never allowed to fail: without it the usual reminders go out unchanged.
+ */
+async function goalContext(): Promise<{ goal: import('./streakGoal').StreakGoal | null; streak: number; line: typeof import('./streakGoal').streakGoalReminder } | null> {
+  try {
+    const mod = await import('./streakGoal');
+    if (!mod?.getStreakGoal) return null;
+    const userId = typeof storage.getUserId === 'function' ? await storage.getUserId() : null;
+    const [goal, streak] = await Promise.all([mod.getStreakGoal(userId), mod.lastKnownStreak()]);
+    return { goal, streak, line: mod.streakGoalReminder };
+  } catch {
+    return null;
+  }
+}
+
 interface NudgeState {
   date: string;
   scheduledIds: string[];
@@ -165,12 +181,15 @@ async function scheduleRolling(lessonCompletedToday: boolean): Promise<void> {
       { key: 'urgent', hour: 22, minute: 10 },
     ];
     const ids: string[] = [];
+    // The evening and last-call reminders speak to the learner's streak goal when there is one.
+    const goalCtx = await goalContext();
 
     for (const window of windows) {
       const fireAt = new Date(now);
       fireAt.setHours(window.hour, window.minute, 0, 0);
       if (fireAt <= now) continue;
-      const script = getLeoNudge(window.key, displayName);
+      const goalLine = goalCtx && (window.key === 'evening' || window.key === 'urgent') ? goalCtx.line(window.key, goalCtx.streak, goalCtx.goal) : null;
+      const script = goalLine ? { title: goalLine.title, body: personalized(goalLine.body, displayName) } : getLeoNudge(window.key, displayName);
       const id = await Notifications.scheduleNotificationAsync({
         content: {
           title: script.title,
@@ -245,6 +264,10 @@ async function scheduleDailyFallbacks(): Promise<void> {
       log.warn('[LeoNudges] Could not verify today’s lesson:', error);
     }
 
+    const goalCtx = await goalContext();
+    const goal = goalCtx?.goal ?? null;
+    const goalOpen = !!goal && (goalCtx?.streak ?? 0) < goal.days;
+
     for (let day = 0; day < 7; day += 1) {
       if (day === 0 && !todayUnfinished) continue;
       for (const slot of DAILY_FALLBACKS) {
@@ -255,7 +278,9 @@ async function scheduleDailyFallbacks(): Promise<void> {
       await Notifications.scheduleNotificationAsync({
         content: {
           title: slot.title,
-          body: personalized(slot.body, displayName),
+          body: personalized(slot.key === 'evening' && goalOpen && goal
+            ? `{name}, one lesson keeps your ${goal.days}-day streak goal on track.`
+            : slot.body, displayName),
           sound: true,
           data: { type: 'daily_fallback', route: '/(tabs)/home', slot: slot.key, localDate: localDateString(fireAt) },
         },

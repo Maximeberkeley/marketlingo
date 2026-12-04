@@ -526,6 +526,13 @@
       "when": 1796340675973,
       "tag": "0074_run_pending_shop_migrations",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796400000078,
+      "tag": "0078b_shop_sets_drawn_pieces_data",
+      "breakpoints": true
     }
   ]
 }

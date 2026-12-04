@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { appVersionLabel } from '../lib/appVersion';
 import { COLORS } from '../lib/constants';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
@@ -533,7 +534,7 @@ export default function SettingsScreen() {
 
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Version</Text>
-            <Text style={styles.infoValue}>{Constants.expoConfig?.version || '1.1.1'}</Text>
+            <Text style={styles.infoValue}>{appVersionLabel()}</Text>
           </View>
 
           <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/legal?type=terms' as any)}>

@@ -25,6 +25,7 @@ import { SpeechBubble } from "../../components/ui/SpeechBubble";
 import { triggerHaptic } from "../../lib/haptics";
 import { log } from "../../lib/logger";
 import { FeatureTour } from "../../components/onboarding/FeatureTour";
+import { setTourOfferPending } from "../../lib/tourOffer";
 const STEP_LABELS = ["Industry", "Goal", "Level"];
 const LEO_LEVEL_REACTIONS = {
   beginner: "From scratch. No jargon, I promise.",
@@ -38,6 +39,7 @@ function FamiliarityScreen() {
   const [selectedLevel, setSelectedLevel] = useState(null);
   const [showNotifOnboarding, setShowNotifOnboarding] = useState(false);
   const [showFeatureTour, setShowFeatureTour] = useState(false);
+  const [resumeAskLevel, setResumeAskLevel] = useState(false);
   const [selectedMarket, setSelectedMarket] = useState(null);
   const [learningGoal, setLearningGoal] = useState("curiosity");
   const [focused, setFocused] = useState(false);
@@ -96,7 +98,10 @@ function FamiliarityScreen() {
         router.replace("/onboarding/goal");
         return;
       }
-      if (!level) return;
+      if (!level) {
+        setResumeAskLevel(true);
+        return;
+      }
       setSelectedLevel(level);
       setShowNotifOnboarding(true);
     })();
@@ -170,7 +175,10 @@ function FamiliarityScreen() {
       }
     }
     if (seenTour) router.replace("/daily-leo");
-    else setShowFeatureTour(true);
+    else {
+      await setTourOfferPending();
+      router.replace("/(tabs)/home");
+    }
   };
   const handleTourComplete = async () => {
     setShowFeatureTour(false);
@@ -181,6 +189,9 @@ function FamiliarityScreen() {
   const handleBack = () => {
     router.back();
   };
+  if (params.resume === "1" && !resumeAskLevel) {
+    return /* @__PURE__ */ React.createElement(View, { style: [styles.container, { alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }] }, /* @__PURE__ */ React.createElement(LeoAnimated, { clip: "leo-wave-loop", size: 170, fallback: "waving", paused: showNotifOnboarding }), /* @__PURE__ */ React.createElement(Text, { style: styles.resumeTitle }, "Setting up your plan\u2026"), /* @__PURE__ */ React.createElement(NotificationOnboarding, { visible: showNotifOnboarding, onComplete: handleNotifComplete }));
+  }
   return /* @__PURE__ */ React.createElement(View, { style: [styles.container, { paddingTop: insets.top }] }, /* @__PURE__ */ React.createElement(OnboardingProgress, { currentStep: 2, totalSteps: 3, labels: STEP_LABELS }), /* @__PURE__ */ React.createElement(
     Animated.ScrollView,
     {
@@ -244,6 +255,7 @@ function FamiliarityScreen() {
   ));
 }
 const styles = StyleSheet.create({
+  resumeTitle: { marginTop: 16, fontSize: 18, fontWeight: "800", color: COLORS.textSecondary, textAlign: "center" },
   container: {
     flex: 1,
     backgroundColor: COLORS.bg0

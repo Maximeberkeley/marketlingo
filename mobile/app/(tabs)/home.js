@@ -62,6 +62,9 @@ import { claimLeoNudge, currentLeoNudgeWindow, getLeoNudge } from "../../lib/leo
 import { contextualLeoLine } from "../../lib/leoLines";
 import { useLessonTabsHidden } from "../../lib/lessonNavigation";
 import { casesDoneToday } from "../../lib/homeSteps";
+import { useWidgetSync } from "../../hooks/useWidgetSync";
+import { takePendingLessonCredit } from "../../lib/onboardingLesson";
+import { TourOffer } from "../../components/home/TourOffer";
 const MARKET_ILLUSTRATIONS = {
   aerospace: require("../../assets/illustrations/aerospace.png"),
   ai: require("../../assets/illustrations/ai.png"),
@@ -166,6 +169,16 @@ function HomeScreenContent() {
     fetchData,
     onRefresh
   } = homeData;
+  useWidgetSync({
+    ready: !loading && !authLoading && !progressLoading && !xpLoading,
+    userId: user?.id,
+    marketId: selectedMarketLocal,
+    streak,
+    lessonDone: Boolean(lessonCompletedToday),
+    completionDay: dailyCompletion?.completion_date,
+    drillsCompleted: dailyCompletion?.drills_completed,
+    gamesCompleted: dailyCompletion?.games_completed
+  });
   const { evaluateRewards } = useCollectibles(selectedMarket || void 0);
   const { canFreeze, freezesUsedThisWeek, maxFreezes, useFreeze } = useStreakFreeze(
     selectedMarketLocal || void 0,
@@ -180,6 +193,23 @@ function HomeScreenContent() {
   const bootReady = Boolean(
     user && selectedMarket && selectedMarketLocal === selectedMarket && progress?.user_id === user.id && progress?.market_id === selectedMarket && xpData?.user_id === user.id && xpData?.market_id === selectedMarket && completionReady && lessonStack?.id && currentDay > 0
   );
+  const onboardingCreditTried = useRef(false);
+  useEffect(() => {
+    if (!bootReady || !selectedMarket || onboardingCreditTried.current) return;
+    onboardingCreditTried.current = true;
+    void (async () => {
+      const credit = await takePendingLessonCredit(selectedMarket);
+      if (!credit || isLessonCompletedToday()) return;
+      try {
+        await completeStack(credit.stackId);
+        await completeLessonForToday(credit.stackId, credit.xp);
+        await updateStreak();
+        await Promise.all([refetchProgress(), refetchXP()]);
+      } catch (error) {
+        log.warn("[Home] Could not credit the onboarding lesson:", error);
+      }
+    })();
+  }, [bootReady, selectedMarket]);
   const { dueCount } = useSpacedRepetition(selectedMarketLocal || void 0);
   const deliverable = useDeliverable(selectedMarketLocal || void 0, learningGoal);
   const focusTopic = useFocusTopic(selectedMarketLocal || void 0, currentDay || 1);
@@ -277,6 +307,7 @@ function HomeScreenContent() {
   }, [session.handleOpenStack]);
   const [showSocialNudge, setShowSocialNudge] = useState(true);
   const [showLeoChat, setShowLeoChat] = useState(false);
+  const [tourOfferActive, setTourOfferActive] = useState(false);
   const [courseFocused, setCourseFocused] = useState(true);
   const [clockNow, setClockNow] = useState(() => /* @__PURE__ */ new Date());
   const refreshStreakData = useRef({ refetchXP, refetchProgress });
@@ -535,7 +566,15 @@ function HomeScreenContent() {
   const marketGradient = MARKET_GRADIENTS[selectedMarket || "aerospace"] || MARKET_GRADIENTS.aerospace;
   const marketAccent = marketGradient[0];
   const journeyProgress = (currentDay || 1) / 180 * 100;
-  return /* @__PURE__ */ React.createElement(View, { style: styles.container }, /* @__PURE__ */ React.createElement(LeoPopup, { message: leoPopups.currentMessage, onDismiss: leoPopups.dismiss }), /* @__PURE__ */ React.createElement(XPSheet, { visible: xpSheetOpen, onClose: () => setXpSheetOpen(false) }), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(View, { style: styles.container }, /* @__PURE__ */ React.createElement(LeoPopup, { message: tourOfferActive ? null : leoPopups.currentMessage, onDismiss: leoPopups.dismiss }), /* @__PURE__ */ React.createElement(
+    TourOffer,
+    {
+      blocked: activeLessonScreen || !!achievementPopup || returnVisit.isReturningVisit || showLeoChat,
+      marketId: selectedMarket,
+      goal: learningGoal,
+      onActiveChange: setTourOfferActive
+    }
+  ), /* @__PURE__ */ React.createElement(XPSheet, { visible: xpSheetOpen, onClose: () => setXpSheetOpen(false) }), /* @__PURE__ */ React.createElement(
     WelcomeBackModal,
     {
       visible: returnVisit.isReturningVisit && !session.showReader,

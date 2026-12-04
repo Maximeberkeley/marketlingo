@@ -160,5 +160,6 @@ const styles = StyleSheet.create({
   actionText: { fontSize: tokens.font.caption + 1, fontWeight: "700", color: tokens.color.textSecondary }
 });
 export {
-  LessonKitReader
+  LessonKitReader,
+  buildLesson
 };

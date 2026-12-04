@@ -4,7 +4,8 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Animated
+  Animated,
+  Image
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
@@ -20,40 +21,37 @@ import { StickyBottomCTA } from "../../components/StickyBottomCTA";
 import { OnboardingProgress } from "../../components/onboarding/OnboardingProgress";
 import { triggerHaptic } from "../../lib/haptics";
 import { log } from "../../lib/logger";
+import { GOAL_ART } from "../../lib/goalArt";
 const goalOptions = [
   {
     id: "join_industry",
-    icon: "briefcase",
     title: "Join the industry",
     subtitle: "Career Move",
-    color: "#3B82F6",
+    color: GOAL_ART.join_industry.color,
     description: "Prepare for interviews, understand org structures, and learn what hiring managers look for",
     emphasis: ["Job roles & skills", "Interview prep", "Org structures"]
   },
   {
     id: "invest",
-    icon: "trending-up",
     title: "Invest & evaluate",
     subtitle: "Investor Lens",
-    color: "#8B5CF6",
+    color: GOAL_ART.invest.color,
     description: "Master unit economics, valuations, market sizing, and due diligence frameworks",
     emphasis: ["Valuations", "Market sizing", "Due diligence"]
   },
   {
     id: "build_startup",
-    icon: "layers",
     title: "Build a startup",
     subtitle: "Founder Path",
-    color: "#22C55E",
+    color: GOAL_ART.build_startup.color,
     description: "Find a real industry gap, test who feels it, and build evidence before choosing a solution",
     emphasis: ["Opportunity discovery", "Customer evidence", "First tests"]
   },
   {
     id: "curiosity",
-    icon: "compass",
     title: "Pure curiosity",
     subtitle: "Explorer Mode",
-    color: "#F59E0B",
+    color: GOAL_ART.curiosity.color,
     description: "Discover big-picture trends and the history behind them",
     emphasis: ["Trend analysis", "Industry history", "Key innovations"]
   }
@@ -171,7 +169,7 @@ function GoalScreen() {
             onPress: () => handleSelect(goal.id),
             activeOpacity: 0.7
           },
-          /* @__PURE__ */ React.createElement(View, { style: styles.cardRow }, /* @__PURE__ */ React.createElement(View, { style: [styles.iconBox, { backgroundColor: goal.color + "14" }, isSelected && { backgroundColor: goal.color }] }, /* @__PURE__ */ React.createElement(Feather, { name: goal.icon, size: 22, color: isSelected ? "#fff" : goal.color })), /* @__PURE__ */ React.createElement(View, { style: styles.cardContent }, /* @__PURE__ */ React.createElement(View, { style: styles.cardTitleRow }, /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.cardTitle }, goal.title), /* @__PURE__ */ React.createElement(Text, { style: [styles.cardSubtitle, { color: goal.color }] }, goal.subtitle)), isSelected && /* @__PURE__ */ React.createElement(View, { style: styles.checkmark }, /* @__PURE__ */ React.createElement(Feather, { name: "check", size: 14, color: "#fff" }))), /* @__PURE__ */ React.createElement(Text, { style: styles.cardDescription }, goal.description), /* @__PURE__ */ React.createElement(View, { style: styles.chipRow }, goal.emphasis.map((item) => /* @__PURE__ */ React.createElement(View, { key: item, style: styles.chip }, /* @__PURE__ */ React.createElement(Text, { style: styles.chipText }, item))))))
+          /* @__PURE__ */ React.createElement(View, { style: styles.cardRow }, /* @__PURE__ */ React.createElement(View, { style: [styles.iconBox, { backgroundColor: goal.color + "1F" }, isSelected && { backgroundColor: goal.color + "3D" }] }, /* @__PURE__ */ React.createElement(Image, { source: GOAL_ART[goal.id].art, style: { width: 32, height: 32 }, resizeMode: "contain" })), /* @__PURE__ */ React.createElement(View, { style: styles.cardContent }, /* @__PURE__ */ React.createElement(View, { style: styles.cardTitleRow }, /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.cardTitle }, goal.title), /* @__PURE__ */ React.createElement(Text, { style: [styles.cardSubtitle, { color: goal.color }] }, goal.subtitle)), isSelected && /* @__PURE__ */ React.createElement(View, { style: styles.checkmark }, /* @__PURE__ */ React.createElement(Feather, { name: "check", size: 14, color: "#fff" }))), /* @__PURE__ */ React.createElement(Text, { style: styles.cardDescription }, goal.description), /* @__PURE__ */ React.createElement(View, { style: styles.chipRow }, goal.emphasis.map((item) => /* @__PURE__ */ React.createElement(View, { key: item, style: styles.chip }, /* @__PURE__ */ React.createElement(Text, { style: styles.chipText }, item))))))
         )
       );
     })),
