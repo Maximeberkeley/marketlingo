@@ -7,7 +7,7 @@ import { triggerHaptic } from "../../lib/haptics";
 import { LeoAnimated } from "../mascot/LeoAnimated";
 import { FeatureTour } from "../onboarding/FeatureTour";
 const DELAY_MS = 2500;
-function TourOffer({ blocked, marketId, goal }) {
+function TourOffer({ blocked, marketId, goal, onActiveChange }) {
   const [eligible, setEligible] = useState(false);
   const [offer, setOffer] = useState(false);
   const [touring, setTouring] = useState(false);
@@ -22,6 +22,9 @@ function TourOffer({ blocked, marketId, goal }) {
       alive = false;
     };
   }, []);
+  useEffect(() => {
+    onActiveChange?.(eligible);
+  }, [eligible]);
   useEffect(() => {
     if (!eligible || blocked || offer || touring) return;
     const t = setTimeout(() => setOffer(true), DELAY_MS);

@@ -369,6 +369,7 @@ function HomeScreenContent() {
 
   const [showSocialNudge, setShowSocialNudge] = useState(true);
   const [showLeoChat, setShowLeoChat] = useState(false);
+  const [tourOfferActive, setTourOfferActive] = useState(false);
   const [courseFocused, setCourseFocused] = useState(true);
   const [clockNow, setClockNow] = useState(() => new Date());
   const refreshStreakData = useRef({ refetchXP, refetchProgress });
@@ -652,11 +653,13 @@ function HomeScreenContent() {
     <View style={styles.container}>
       {/* Pro interstitial ad */}
       {/* Leo popup overlay */}
-      <LeoPopup message={leoPopups.currentMessage} onDismiss={leoPopups.dismiss} />
+      {/* A learner who just signed up hears the tour offer first; Leo's popups wait until it is answered. */}
+      <LeoPopup message={tourOfferActive ? null : leoPopups.currentMessage} onDismiss={leoPopups.dismiss} />
       <TourOffer
-        blocked={activeLessonScreen || !!achievementPopup || !!leoPopups.currentMessage || returnVisit.isReturningVisit || showLeoChat}
+        blocked={activeLessonScreen || !!achievementPopup || returnVisit.isReturningVisit || showLeoChat}
         marketId={selectedMarket}
         goal={learningGoal}
+        onActiveChange={setTourOfferActive}
       />
       <XPSheet visible={xpSheetOpen} onClose={() => setXpSheetOpen(false)} />
 

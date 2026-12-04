@@ -307,6 +307,7 @@ function HomeScreenContent() {
   }, [session.handleOpenStack]);
   const [showSocialNudge, setShowSocialNudge] = useState(true);
   const [showLeoChat, setShowLeoChat] = useState(false);
+  const [tourOfferActive, setTourOfferActive] = useState(false);
   const [courseFocused, setCourseFocused] = useState(true);
   const [clockNow, setClockNow] = useState(() => /* @__PURE__ */ new Date());
   const refreshStreakData = useRef({ refetchXP, refetchProgress });
@@ -565,12 +566,13 @@ function HomeScreenContent() {
   const marketGradient = MARKET_GRADIENTS[selectedMarket || "aerospace"] || MARKET_GRADIENTS.aerospace;
   const marketAccent = marketGradient[0];
   const journeyProgress = (currentDay || 1) / 180 * 100;
-  return /* @__PURE__ */ React.createElement(View, { style: styles.container }, /* @__PURE__ */ React.createElement(LeoPopup, { message: leoPopups.currentMessage, onDismiss: leoPopups.dismiss }), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(View, { style: styles.container }, /* @__PURE__ */ React.createElement(LeoPopup, { message: tourOfferActive ? null : leoPopups.currentMessage, onDismiss: leoPopups.dismiss }), /* @__PURE__ */ React.createElement(
     TourOffer,
     {
-      blocked: activeLessonScreen || !!achievementPopup || !!leoPopups.currentMessage || returnVisit.isReturningVisit || showLeoChat,
+      blocked: activeLessonScreen || !!achievementPopup || returnVisit.isReturningVisit || showLeoChat,
       marketId: selectedMarket,
-      goal: learningGoal
+      goal: learningGoal,
+      onActiveChange: setTourOfferActive
     }
   ), /* @__PURE__ */ React.createElement(XPSheet, { visible: xpSheetOpen, onClose: () => setXpSheetOpen(false) }), /* @__PURE__ */ React.createElement(
     WelcomeBackModal,

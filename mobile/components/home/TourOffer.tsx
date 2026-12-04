@@ -1,7 +1,7 @@
 /**
  * After sign-up the learner lands on Home, and a couple of seconds later Leo offers the app tour,
  * with a Skip. Only for learners who just finished onboarding (lib/tourOffer) and have not seen the
- * tour; it waits while anything else is on screen (a lesson, an achievement, a Leo popup).
+ * tour; it waits while a lesson or an achievement is on screen, and Home holds its Leo popups until it is answered.
  */
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,7 +14,11 @@ import { FeatureTour } from '../onboarding/FeatureTour';
 
 const DELAY_MS = 2500;
 
-export function TourOffer({ blocked, marketId, goal }: { blocked: boolean; marketId?: string | null; goal?: string | null }) {
+export function TourOffer({ blocked, marketId, goal, onActiveChange }: {
+  blocked: boolean; marketId?: string | null; goal?: string | null;
+  /** True while the offer (or the tour) is still to come, so Home can hold its Leo popups. */
+  onActiveChange?: (active: boolean) => void;
+}) {
   const [eligible, setEligible] = useState(false);
   const [offer, setOffer] = useState(false);
   const [touring, setTouring] = useState(false);
@@ -28,6 +32,8 @@ export function TourOffer({ blocked, marketId, goal }: { blocked: boolean; marke
     });
     return () => { alive = false; };
   }, []);
+
+  useEffect(() => { onActiveChange?.(eligible); }, [eligible]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!eligible || blocked || offer || touring) return;
