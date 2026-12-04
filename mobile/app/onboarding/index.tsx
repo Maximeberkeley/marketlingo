@@ -80,11 +80,11 @@ const ART = {
 
 // Same copy as onboarding/goal.
 type Goal = 'join_industry' | 'invest' | 'build_startup' | 'curiosity';
-const GOALS: { id: Goal; icon: keyof typeof Feather.glyphMap; title: string; subtitle: string; color: string }[] = [
-  { id: 'join_industry', icon: 'briefcase', title: 'Join the industry', subtitle: 'Career Move', color: '#3B82F6' },
-  { id: 'invest', icon: 'trending-up', title: 'Invest & evaluate', subtitle: 'Investor Lens', color: '#8B5CF6' },
-  { id: 'build_startup', icon: 'layers', title: 'Build a startup', subtitle: 'Founder Path', color: '#22C55E' },
-  { id: 'curiosity', icon: 'compass', title: 'Pure curiosity', subtitle: 'Explorer Mode', color: '#F59E0B' },
+const GOALS: { id: Goal; art: number; title: string; subtitle: string; color: string }[] = [
+  { id: 'join_industry', art: require('../../assets/onboarding/goal-join_industry.png'), title: 'Join the industry', subtitle: 'Career Move', color: '#22C55E' },
+  { id: 'invest', art: require('../../assets/onboarding/goal-invest.png'), title: 'Invest & evaluate', subtitle: 'Investor Lens', color: '#8B5CF6' },
+  { id: 'build_startup', art: require('../../assets/onboarding/goal-build_startup.png'), title: 'Build a startup', subtitle: 'Founder Path', color: '#F97316' },
+  { id: 'curiosity', art: require('../../assets/onboarding/goal-curiosity.png'), title: 'Pure curiosity', subtitle: 'Explorer Mode', color: '#8B5CF6' },
 ];
 const REACTIONS: Record<Goal, string> = {
   join_industry: "I'll prep you for the interview.",
@@ -275,7 +275,7 @@ function GoalPick({ value, onPick }: { value: Goal | null; onPick: (g: Goal) => 
         <RiseIn key={g.id} index={i}>
           <OptionRow selected={value === g.id} onPress={() => onPick(g.id)}>
             <View style={styles.rowInner}>
-              <View style={[styles.rowIcon, { backgroundColor: g.color + '1A' }]}><Feather name={g.icon} size={22} color={g.color} /></View>
+              <View style={[styles.goalIcon, { backgroundColor: g.color + '1F' }]}><Image source={g.art} style={styles.goalArt} resizeMode="contain" /></View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>{g.title}</Text>
                 <Text style={styles.rowSub}>{g.subtitle}</Text>
@@ -748,6 +748,8 @@ const styles = StyleSheet.create({
   marketName: { flex: 1, fontSize: 13.5, lineHeight: 17, fontWeight: '800', color: COLORS.textPrimary },
   list: { gap: 10, paddingTop: 6 },
   rowInner: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14 },
+  goalIcon: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  goalArt: { width: 40, height: 40 },
   rowIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '800', color: COLORS.textPrimary },
   rowSub: { fontSize: 13.5, color: COLORS.textSecondary, marginTop: 2, fontWeight: '500' },
