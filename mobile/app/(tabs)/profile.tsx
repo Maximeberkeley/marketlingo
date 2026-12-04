@@ -1,6 +1,7 @@
 import { InterviewTargetForm } from '../../components/interview/InterviewTargetForm';
 import { useInterviewReadiness } from '../../hooks/useInterviewReadiness';
 import React, { useState, useEffect, useRef } from 'react';
+import { appVersionLabel } from '../../lib/appVersion';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, Share,
   ActivityIndicator, Modal, Animated, Image, Platform,
@@ -357,7 +358,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.versionText}>MarketLingo v1.1.1</Text>
+        <Text style={styles.versionText}>MarketLingo v{appVersionLabel()}</Text>
         </Animated.View>
       </ScrollView>
 
