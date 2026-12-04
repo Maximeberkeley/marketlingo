@@ -129,10 +129,10 @@ const COLLECTIONS = [
   { id: "seasonal", name: "Seasonal", hook: "Here for a limited time", tint: ["#FBCFE8", "#EC4899"] }
 ];
 const BUNDLES = [
-  { id: "bundle-aero", name: "Flight deck set", line: "Helmet, aviators, flight jacket", items: ["aero-helmet", "aviators", "flight-jacket"], price: 1350, collection: "aerospace" },
-  { id: "bundle-wallstreet", name: "Wall Street set", line: "Power tie, monocle, top hat", items: ["trader-tie", "monocle", "top-hat"], price: 1575, collection: "wallstreet" },
+  { id: "bundle-aero", name: "Flight deck set", line: "Captain hat, aviators, flight jacket", items: ["captain-hat", "aviators", "flight-jacket"], price: 1575, collection: "aerospace" },
+  { id: "bundle-wallstreet", name: "Wall Street set", line: "Blazer, monocle, top hat", items: ["blazer", "monocle", "top-hat"], price: 1800, collection: "wallstreet" },
   { id: "bundle-lab", name: "Lab set", line: "Goggles, lab coat, test tubes", items: ["safety-goggles", "lab-coat", "test-tube"], price: 1200, collection: "lab" },
-  { id: "bundle-startup", name: "Founder set", line: "Founder cap, hoodie, coffee", items: ["founder-cap", "startup-hoodie", "coffee-cup"], price: 850, collection: "startup" },
+  { id: "bundle-startup", name: "Founder set", line: "Startup beanie, hoodie, coffee", items: ["beanie-startup", "startup-hoodie", "coffee-cup"], price: 850, collection: "startup" },
   { id: "bundle-christmas", name: "Christmas set", line: "Antlers, collar and a reindeer nose", items: ["holiday-antlers", "holiday-collar", "reindeer-nose"], price: 680, collection: "seasonal" },
   { id: "bundle-angel", name: "Angel of my Dreams", line: "Angel wings, halo and sun diamond necklace", items: ["angel-wings", "halo", "sun-diamond-necklace"], price: 1500, collection: "seasonal" }
 ];

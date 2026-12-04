@@ -34,9 +34,28 @@ describe('shop launch safety (0075)', () => {
   it('agrees with the phone on which sets can be sold', () => {
     const drawn = new Set(ART_READY_IDS);
     const sellable = BUNDLES.filter(b => b.items.every(id => drawn.has(id))).map(b => b.id).sort();
-    expect(sellable).toEqual(['bundle-angel', 'bundle-christmas']);
+    // The Lab set still waits on its goggles: the server refuses it and the phone hides it.
+    expect(sellable).toEqual(['bundle-aero', 'bundle-angel', 'bundle-christmas', 'bundle-startup', 'bundle-wallstreet']);
     // Every piece of a sellable set is a cosmetic the catalog knows.
     for (const id of BUNDLES.flatMap(b => b.items)) expect(COSMETICS.some(c => c.id === id)).toBe(true);
+  });
+
+  it('moves the sets to drawn pieces on the server exactly as on the phone (0078b)', () => {
+    const sets = read('drizzle/migrations/0078b_shop_sets_drawn_pieces_data.sql');
+    const seed = read('scripts/shop/catalog_seed.sql');
+    for (const id of ['bundle-aero', 'bundle-wallstreet', 'bundle-startup']) {
+      const bundle = BUNDLES.find(x => x.id === id)!;
+      const items = JSON.stringify(bundle.items);
+      expect(sets).toContain(`SET price = ${bundle.price}, meta = jsonb_set(meta, '{items}', '${items}'::jsonb)\nWHERE id = '${id}' AND kind = 'bundle';`);
+      expect(seed).toContain(`'${bundle.name}', ${bundle.price}, 'purchase', '{}'::jsonb, '{"items":${items}`);
+      // A set never puts two pieces in the same slot.
+      const slots = bundle.items.map(i => COSMETICS.find(c => c.id === i)!.slot);
+      expect(new Set(slots).size).toBe(slots.length);
+    }
+    // Data only, for Lovable: no schema statements.
+    expect(sets).not.toMatch(/\b(CREATE|ALTER|DROP|GRANT|REVOKE|DO \$\$)\b/);
+    const entries = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[];
+    expect(entries[entries.length - 1]).toMatchObject({ tag: '0078b_shop_sets_drawn_pieces_data', when: 1796400000078 });
   });
 
   it('keeps waitlist requests readable by the team only, with email only when the learner agreed', () => {
