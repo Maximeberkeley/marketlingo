@@ -3,7 +3,6 @@ import { localDateString } from './dayMath';
 import { normalizeDisplayName } from './displayName';
 import { log } from './logger';
 import { storage } from './storage';
-import { getStreakGoal, lastKnownStreak, streakGoalReminder } from './streakGoal';
 import type { DateTriggerInput, SchedulableTriggerInputTypes } from 'expo-notifications';
 
 // The native notifications bridge is loaded lazily: this module is imported
@@ -61,6 +60,22 @@ const SCRIPTS: Record<LeoNudgeWindow, Array<{ title: string; body: string }>> = 
     { title: 'Ready when you are', body: '{name}, today’s lesson is the clearest next step on your course map.' },
   ],
 };
+
+/**
+ * The learner's streak goal and latest streak, for the goal lines in the evening reminders.
+ * Loaded lazily and never allowed to fail: without it the usual reminders go out unchanged.
+ */
+async function goalContext(): Promise<{ goal: import('./streakGoal').StreakGoal | null; streak: number; line: typeof import('./streakGoal').streakGoalReminder } | null> {
+  try {
+    const mod = await import('./streakGoal');
+    if (!mod?.getStreakGoal) return null;
+    const userId = typeof storage.getUserId === 'function' ? await storage.getUserId() : null;
+    const [goal, streak] = await Promise.all([mod.getStreakGoal(userId), mod.lastKnownStreak()]);
+    return { goal, streak, line: mod.streakGoalReminder };
+  } catch {
+    return null;
+  }
+}
 
 interface NudgeState {
   date: string;
@@ -167,14 +182,13 @@ async function scheduleRolling(lessonCompletedToday: boolean): Promise<void> {
     ];
     const ids: string[] = [];
     // The evening and last-call reminders speak to the learner's streak goal when there is one.
-    const goal = await getStreakGoal(await storage.getUserId());
-    const streak = await lastKnownStreak();
+    const goalCtx = await goalContext();
 
     for (const window of windows) {
       const fireAt = new Date(now);
       fireAt.setHours(window.hour, window.minute, 0, 0);
       if (fireAt <= now) continue;
-      const goalLine = window.key === 'evening' || window.key === 'urgent' ? streakGoalReminder(window.key, streak, goal) : null;
+      const goalLine = goalCtx && (window.key === 'evening' || window.key === 'urgent') ? goalCtx.line(window.key, goalCtx.streak, goalCtx.goal) : null;
       const script = goalLine ? { title: goalLine.title, body: personalized(goalLine.body, displayName) } : getLeoNudge(window.key, displayName);
       const id = await Notifications.scheduleNotificationAsync({
         content: {
@@ -250,8 +264,9 @@ async function scheduleDailyFallbacks(): Promise<void> {
       log.warn('[LeoNudges] Could not verify today’s lesson:', error);
     }
 
-    const goal = await getStreakGoal(await storage.getUserId());
-    const goalOpen = !!goal && (await lastKnownStreak()) < goal.days;
+    const goalCtx = await goalContext();
+    const goal = goalCtx?.goal ?? null;
+    const goalOpen = !!goal && (goalCtx?.streak ?? 0) < goal.days;
 
     for (let day = 0; day < 7; day += 1) {
       if (day === 0 && !todayUnfinished) continue;

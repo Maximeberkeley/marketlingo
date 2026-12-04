@@ -28,7 +28,7 @@ const QUIZ_OPTIONS = [
   "It has zero idea how the sentence ends until it generates the final word.",
   "It selects a complete pre-written answer from memory."
 ];
-function DemoLesson({ onComplete, onSkip }) {
+function DemoLesson({ onComplete, onSkip, handBack = false }) {
   const insets = useSafeAreaInsets();
   const [stage, setStage] = useState(0);
   const [token, setToken] = useState(null);
@@ -83,6 +83,10 @@ function DemoLesson({ onComplete, onSkip }) {
     if (!rewardSaved) {
       await Promise.all([saveDemoXP(20), storage.setDemoStatus("completed")]);
       setRewardSaved(true);
+    }
+    if (handBack) {
+      onComplete();
+      return;
     }
     moveTo(3);
   };

@@ -1,37 +1,49 @@
-import React, { useState, useEffect, useRef } from 'react';
+/**
+ * First open: welcome, three questions (industry, goal, level), the plan, the widget pitch,
+ * the first lesson (the demo lesson), the reward, Leo's campfire streak, a streak goal, then
+ * sign-up. Choices are kept on the device as they are made; after sign-up,
+ * onboarding/familiarity?resume=1 attaches them to the account and shows the walkthrough.
+ * A signed-in learner without an industry goes through the same screens and lands there too.
+ */
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  ActivityIndicator,
   Animated,
   Dimensions,
+  Easing,
   Image,
+  LayoutChangeEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { storage } from '../../lib/storage';
-import { COLORS } from '../../lib/constants';
+import { COLORS, FAMILIARITY_LEVELS } from '../../lib/constants';
 import { markets } from '../../lib/markets';
-import { useAuth } from '../../hooks/useAuth';
-import { localDateString } from '../../lib/dayMath';
-import { supabase } from '../../lib/supabase';
-import { LeoAnimated } from '../../components/mascot/LeoAnimated';
-import { useOnboardingLeo } from '../../components/mascot/useLeoAnimations';
+import { STARTUP_STAGES } from '../../hooks/useUserXP';
+import { setStreakGoal as saveStreakGoal } from '../../lib/streakGoal';
+import { storage } from '../../lib/storage';
 import { getDemoXP } from '../../lib/demoXPBridge';
-import { OnboardingProgress } from '../../components/onboarding/OnboardingProgress';
-import { triggerHaptic } from '../../lib/haptics';
-import { Feather } from '@expo/vector-icons';
-import { log } from '../../lib/logger';
+import { useAuth } from '../../hooks/useAuth';
+import { DemoLesson } from '../../components/demo/DemoLesson';
+import type { FamiliarityLevel } from '../../lib/storage';
+import { LeoAnimated } from '../../components/mascot/LeoAnimated';
+import { LeoClip } from '../../components/mascot/leoClips';
+import { LeoAnim } from '../../components/mascot/LeoCharacter';
+import { Campfire } from '../../components/onboarding/Campfire';
+import { ConfettiBurst } from '../../components/ui/ConfettiBurst';
+import { Pop, Twinkle, useReduceMotion } from '../../components/shop/Motion';
+import { triggerCelebration, triggerHaptic } from '../../lib/haptics';
+import { playSound } from '../../lib/sounds';
 
-const STEP_LABELS = ['Industry', 'Goal', 'Level'];
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { height: SCREEN_H } = Dimensions.get('window');
+const LIP = '#6D28D9';
+const BUBBLE = '#F3EEFE';
 
-// Market illustrations for the grid
-const MARKET_ILLUSTRATIONS: Record<string, any> = {
+const MARKET_ART: Record<string, any> = {
   aerospace: require('../../assets/illustrations/aerospace.png'),
   ai: require('../../assets/illustrations/ai.png'),
   biotech: require('../../assets/illustrations/biotech.png'),
@@ -49,404 +61,692 @@ const MARKET_ILLUSTRATIONS: Record<string, any> = {
   neuroscience: require('../../assets/illustrations/neuroscience.png'),
 };
 
-export default function OnboardingScreen() {
-  const insets = useSafeAreaInsets();
-  const { user } = useAuth();
-  const [selectedIndustry, setSelectedIndustry] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [demoMarket, setDemoMarket] = useState<string | null>(null);
-  const [demoXP, setDemoXP] = useState(0);
-  const [focused, setFocused] = useState(true);
-  useFocusEffect(React.useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
-  const leo = useOnboardingLeo(!focused, 'leo-greet');
+const ART = {
+  phone: require('../../assets/onboarding/phone-frame.png'),
+  widget: require('../../assets/onboarding/widget-leo-tile.png'),
+  clouds: require('../../assets/onboarding/transition-cloud-band.png'),
+  sparkle: require('../../assets/onboarding/sparkle-gold.png'),
+};
 
-  // Animations
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(30)).current;
+// Same copy as onboarding/goal.
+type Goal = 'join_industry' | 'invest' | 'build_startup' | 'curiosity';
+const GOALS: { id: Goal; icon: keyof typeof Feather.glyphMap; title: string; subtitle: string; color: string }[] = [
+  { id: 'join_industry', icon: 'briefcase', title: 'Join the industry', subtitle: 'Career Move', color: '#3B82F6' },
+  { id: 'invest', icon: 'trending-up', title: 'Invest & evaluate', subtitle: 'Investor Lens', color: '#8B5CF6' },
+  { id: 'build_startup', icon: 'layers', title: 'Build a startup', subtitle: 'Founder Path', color: '#22C55E' },
+  { id: 'curiosity', icon: 'compass', title: 'Pure curiosity', subtitle: 'Explorer Mode', color: '#F59E0B' },
+];
+const REACTIONS: Record<Goal, string> = {
+  join_industry: "I'll prep you for the interview.",
+  invest: "Let's sharpen your investment thesis.",
+  build_startup: "We'll find a gap worth solving.",
+  curiosity: "Good choice. Let's explore.",
+};
+const DESTINATIONS: Record<Goal, string> = {
+  join_industry: 'In 30 days you’ll hold your own in an interview with someone who works in this industry.',
+  invest: 'In 30 days you’ll read a company in this industry and say what it’s actually worth watching for.',
+  build_startup: 'In 30 days you’ll be able to name a real gap in this industry and defend why it’s open.',
+  curiosity: 'In 30 days you’ll be the person at the table who explains how this industry really works.',
+};
+const LESSON_XP = 20; // the demo lesson's starting reward (lib/demoXPBridge)
+const STREAK_GOALS = [
+  { days: 7, label: 'Good start' },
+  { days: 14, label: 'Serious' },
+  { days: 30, label: 'Unstoppable' },
+];
 
+type Step = 'welcome' | 'industry' | 'goal' | 'level' | 'payoff' | 'widget' | 'ready' | 'lesson' | 'complete' | 'streak' | 'commit' | 'signup';
+const ORDER: Step[] = ['welcome', 'industry', 'goal', 'level', 'payoff', 'widget', 'ready', 'lesson', 'complete', 'streak', 'commit', 'signup'];
+const QUESTIONS: Step[] = ['industry', 'goal', 'level'];
+
+/* ---------- small pieces ---------- */
+
+/** Types `text` out at about 35 characters a second; `done` turns true at the end. */
+function useTyped(text: string) {
+  const reduce = useReduceMotion();
+  const [n, setN] = useState(reduce ? text.length : 0);
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
-      Animated.spring(slideAnim, { toValue: 0, tension: 50, friction: 8, useNativeDriver: true }),
-    ]).start();
-  }, []);
+    if (reduce) { setN(text.length); return; }
+    setN(0);
+    let i = 0;
+    const t = setInterval(() => {
+      i += 1;
+      setN(i);
+      if (i >= text.length) clearInterval(t);
+    }, 28);
+    return () => clearInterval(t);
+  }, [text, reduce]);
+  return { shown: text.slice(0, n), done: n >= text.length };
+}
 
-  useEffect(() => {
-    (async () => {
-      const { xp, market } = await getDemoXP();
-      if (market && xp > 0) {
-        setDemoMarket(market);
-        setDemoXP(xp);
-        setSelectedIndustry(market);
-      }
-    })();
-  }, []);
-
-  const filteredMarkets = markets.filter(
-    (market) =>
-      market.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      market.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const selectedMarketData = markets.find((m) => m.id === selectedIndustry);
-
-  const handleSelect = (id: string) => {
-    triggerHaptic('light');
-    setSelectedIndustry(id);
-  };
-
-  const handleContinue = async () => {
-    if (!selectedIndustry || isSubmitting) return;
-    triggerHaptic('medium');
-
-    setIsSubmitting(true);
-    try {
-      await storage.setIndustry(selectedIndustry);
-      if (user) {
-        await supabase
-          .from('profiles')
-          .update({ selected_market: selectedIndustry })
-          .eq('id', user.id);
-
-        await supabase
-          .from('user_progress')
-          .upsert(
-            {
-              user_id: user.id,
-              market_id: selectedIndustry,
-              current_day: 1,
-              current_streak: 0,
-              longest_streak: 0,
-              completed_stacks: [],
-              start_date: localDateString(),
-            },
-            { onConflict: 'user_id,market_id' }
-          );
-      }
-      router.push('/onboarding/goal' as any);
-    } catch (error) {
-      log.error('Error saving market selection:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
+function Bubble({ text, tail = 'left', big }: { text: string; tail?: 'left' | 'down'; big?: boolean }) {
+  const { shown } = useTyped(text);
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      {/* Progress */}
-      <OnboardingProgress currentStep={0} totalSteps={3} labels={STEP_LABELS} />
+    <Pop style={tail === 'down' ? { alignSelf: 'center' } : { flex: 1 }}>
+      <View style={[styles.bubble, tail === 'left' ? styles.bubbleLeft : styles.bubbleDown]}>
+        {/* The full line sets the size, so the bubble does not grow while it types. */}
+        <Text style={[styles.bubbleText, big && styles.bubbleTextBig, { opacity: 0 }]}>{text}</Text>
+        <Text style={[styles.bubbleText, big && styles.bubbleTextBig, StyleSheet.absoluteFillObject, styles.bubbleOverlay]}>{shown}</Text>
+      </View>
+      {tail === 'down' && <View style={styles.tailDown} />}
+    </Pop>
+  );
+}
 
-      <Animated.ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
-      >
-        {/* Header — clean, no speech bubble */}
-        <View style={styles.header}>
-          <LeoAnimated clip={leo.clip} size={160} fallback="waving" paused={!focused} onEnd={leo.onEnd} />
-          <Text style={styles.title}>Choose your industry</Text>
-          <Text style={styles.subtitle}>
-            Choose one to start. You can switch anytime.
-          </Text>
-          {!user && (
-            <TouchableOpacity onPress={() => router.push('/auth' as any)} activeOpacity={0.7} style={{ marginTop: 10 }}>
-              <Text style={{ color: COLORS.accent, fontWeight: '700', fontSize: 15 }}>I already have an account</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* Demo bridge banner */}
-        {demoMarket && demoXP > 0 && (
-          <View style={styles.demoBanner}>
-            <Feather name="activity" size={24} color={COLORS.accent} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.demoBannerTitle}>Continue where you left off</Text>
-              <Text style={styles.demoBannerSub}>
-                Your {demoXP} XP from the demo lesson is waiting!
-              </Text>
-            </View>
+/** Chunky button: a face on a darker lip that sinks on press. */
+function Chunky({ label, onPress, disabled, tone = 'accent' }: { label: string; onPress: () => void; disabled?: boolean; tone?: 'accent' | 'plain' }) {
+  const face = disabled ? '#E5E7EB' : tone === 'accent' ? COLORS.accentFill : COLORS.bg2;
+  const lip = disabled ? '#D1D5DB' : tone === 'accent' ? LIP : COLORS.border;
+  return (
+    <Pressable onPress={disabled ? undefined : () => { void triggerHaptic('medium'); onPress(); }} accessibilityRole="button" accessibilityState={{ disabled }}>
+      {({ pressed }) => (
+        <View style={[styles.chunkyLip, { backgroundColor: lip, paddingBottom: pressed && !disabled ? 0 : 4, marginTop: pressed && !disabled ? 4 : 0 }]}>
+          <View style={[styles.chunkyFace, { backgroundColor: face }, tone === 'plain' && { borderWidth: 2, borderColor: COLORS.border }]}>
+            <Text style={[styles.chunkyText, { color: disabled ? '#9CA3AF' : tone === 'accent' ? '#FFFFFF' : COLORS.accent }]}>{label}</Text>
           </View>
-        )}
-
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <Feather name="search" size={18} color={COLORS.textMuted} style={{ marginRight: 10 }} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search industries..."
-            placeholderTextColor={COLORS.textMuted}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
         </View>
+      )}
+    </Pressable>
+  );
+}
 
-        <Text style={styles.countText}>
-          {filteredMarkets.length} industries available
-        </Text>
+function OptionRow({ selected, onPress, children }: { selected: boolean; onPress: () => void; children: React.ReactNode }) {
+  const s = useRef(new Animated.Value(1)).current;
+  const press = () => {
+    void triggerHaptic('light');
+    Animated.sequence([
+      Animated.timing(s, { toValue: 1.04, duration: 110, useNativeDriver: true }),
+      Animated.spring(s, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
+    ]).start();
+    onPress();
+  };
+  return (
+    <Pressable onPress={press} accessibilityRole="radio" accessibilityState={{ selected }}>
+      <Animated.View style={[styles.option, selected && styles.optionOn, { transform: [{ scale: s }] }]}>{children}</Animated.View>
+    </Pressable>
+  );
+}
 
-        {/* 2-Column Market Grid — with illustrations instead of emojis */}
-        <View style={styles.gridContainer}>
-          {filteredMarkets.map((market, index) => {
-            const illustration = MARKET_ILLUSTRATIONS[market.id];
-            return (
-              <Animated.View
-                key={market.id}
-                style={{
-                  width: (SCREEN_WIDTH - 42) / 2,
-                  opacity: fadeAnim,
-                  transform: [{
-                    translateY: fadeAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [20 + index * 5, 0],
-                    }),
-                  }],
-                }}
-              >
-                <TouchableOpacity
-                  style={[
-                    styles.gridCard,
-                    selectedIndustry === market.id && styles.gridCardSelected,
-                    selectedIndustry === market.id && { borderColor: market.color },
-                  ]}
-                  onPress={() => handleSelect(market.id)}
-                  activeOpacity={0.7}
-                >
-                  {illustration ? (
-                    <Image source={illustration} style={styles.gridIllustration} resizeMode="contain" />
-                  ) : (
-                    <View style={[styles.gridIconFallback, { backgroundColor: market.color + '20' }]}>
-                      <Text style={{ fontSize: 20, fontWeight: '800', color: market.color }}>
-                        {market.name.charAt(0).toUpperCase()}
-                      </Text>
-                    </View>
+/** Rows rise in one after another. */
+function RiseIn({ index, children }: { index: number; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 320, delay: 80 + index * 60, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [index, v]);
+  return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>{children}</Animated.View>;
+}
 
-                  )}
-                  <Text style={styles.gridName}>{market.name}</Text>
-                  {selectedIndustry === market.id && (
-                    <View style={[styles.gridCheck, { backgroundColor: market.color }]}>
-                      <Text style={styles.gridCheckText}>✓</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              </Animated.View>
-            );
-          })}
+/** The app's progress bar (the lesson reward's stage bar): a soft purple track that fills. */
+function StepBar({ value }: { value: number }) {
+  const [w, setW] = useState(0);
+  const v = useRef(new Animated.Value(value)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: value, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [value, v]);
+  return (
+    <View style={styles.stepTrack} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && <Animated.View style={[styles.stepFill, { transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] }) }] }]} />}
+    </View>
+  );
+}
+
+/** One Leo that plays `intro` once, then `loop` (the same one-shot clip in both holds its last frame); a new `react` clip plays once on top and hands back. */
+function Leo({ intro, loop, size, fallback, react, onReactEnd }: {
+  intro?: LeoClip; loop: LeoClip; size: number; fallback: LeoAnim; react?: LeoClip | null; onReactEnd?: () => void;
+}) {
+  const [introDone, setIntroDone] = useState(!intro);
+  const clip = react ?? (introDone ? loop : intro!);
+  return <LeoAnimated clip={clip} size={size} fallback={fallback}
+    onEnd={() => { if (react) onReactEnd?.(); else if (!introDone) setIntroDone(true); }} />;
+}
+
+function useCountUp(to: number, delay: number) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const start = Date.now() + delay;
+    const tick = () => {
+      const t = Math.min(1, Math.max(0, (Date.now() - start) / 800));
+      setN(Math.round(to * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, delay]);
+  return n;
+}
+
+/* ---------- screens ---------- */
+
+function Welcome() {
+  return (
+    <View style={styles.center}>
+      <Bubble tail="down" big text="Hi! I'm Leo." />
+      <View style={{ height: 8 }} />
+      <Leo intro="leo-greet" loop="leo-wave-loop" size={210} fallback="waving" />
+      <Text style={styles.heroTitle}>Learn how an industry really works</Text>
+      <Text style={styles.heroBody}>Three quick questions, then your first lesson.</Text>
+    </View>
+  );
+}
+
+function Industry({ value, onPick }: { value: string | null; onPick: (id: string) => void }) {
+  return (
+    <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
+      <Text style={styles.gridNote}>Choose one to start. You can switch anytime.</Text>
+      {markets.map((m, i) => (
+        <View key={m.id} style={styles.gridCell}>
+          <RiseIn index={Math.min(i, 8)}>
+            <OptionRow selected={value === m.id} onPress={() => onPick(m.id)}>
+              <View style={styles.marketInner}>
+                <Image source={MARKET_ART[m.id]} style={styles.marketArt} resizeMode="contain" />
+                <Text style={[styles.marketName, value === m.id && { color: COLORS.accent }]} numberOfLines={2}>{m.name}</Text>
+              </View>
+            </OptionRow>
+          </RiseIn>
         </View>
-      </Animated.ScrollView>
+      ))}
+    </ScrollView>
+  );
+}
 
-      {/* Footer CTA */}
-      <Animated.View
-        style={[
-          styles.footer,
-          { paddingBottom: insets.bottom + 20, opacity: fadeAnim },
-        ]}
-      >
-        {selectedMarketData && (
-          <View style={styles.selectedPreview}>
-            <View style={styles.selectedPreviewRow}>
-              {MARKET_ILLUSTRATIONS[selectedMarketData.id] && (
-                <Image source={MARKET_ILLUSTRATIONS[selectedMarketData.id]} style={{ width: 24, height: 24, resizeMode: 'contain' }} />
-              )}
-              <Text style={styles.selectedPreviewName}>{selectedMarketData.name}</Text>
+function GoalPick({ value, onPick }: { value: Goal | null; onPick: (g: Goal) => void }) {
+  return (
+    <View style={styles.list}>
+      {GOALS.map((g, i) => (
+        <RiseIn key={g.id} index={i}>
+          <OptionRow selected={value === g.id} onPress={() => onPick(g.id)}>
+            <View style={styles.rowInner}>
+              <View style={[styles.rowIcon, { backgroundColor: g.color + '1A' }]}><Feather name={g.icon} size={22} color={g.color} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{g.title}</Text>
+                <Text style={styles.rowSub}>{g.subtitle}</Text>
+              </View>
             </View>
-            <Text style={styles.selectedPreviewDesc}>{selectedMarketData.description}</Text>
-          </View>
-        )}
+          </OptionRow>
+        </RiseIn>
+      ))}
+    </View>
+  );
+}
 
-        <TouchableOpacity
-          style={[
-            styles.ctaButton,
-            (!selectedIndustry || isSubmitting) && styles.ctaButtonDisabled,
-          ]}
-          onPress={handleContinue}
-          disabled={!selectedIndustry || isSubmitting}
-          activeOpacity={0.85}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.ctaButtonText}>
-              {selectedIndustry ? 'Continue' : 'Select an industry'}
-            </Text>
-          )}
-        </TouchableOpacity>
+function LevelPick({ value, onPick }: { value: string | null; onPick: (id: string) => void }) {
+  const bars = [1, 2, 3];
+  return (
+    <View style={styles.list}>
+      {FAMILIARITY_LEVELS.map((l: { id: string; name: string; description: string }, i: number) => (
+        <RiseIn key={l.id} index={i}>
+          <OptionRow selected={value === l.id} onPress={() => onPick(l.id)}>
+            <View style={styles.rowInner}>
+              <View style={styles.levelBars}>
+                {bars.map(b => <View key={b} style={[styles.levelBar, { height: 8 + b * 6, backgroundColor: b <= i + 1 ? COLORS.accentFill : COLORS.border }]} />)}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{l.name}</Text>
+                <Text style={styles.rowSub}>{l.description}</Text>
+              </View>
+            </View>
+          </OptionRow>
+        </RiseIn>
+      ))}
+    </View>
+  );
+}
+
+function Payoff({ goal, market }: { goal: Goal; market: string }) {
+  return (
+    <View style={styles.center}>
+      <View>
+        <Leo intro="leo-excited" loop="leo-idle-loop" size={190} fallback="success" />
+        <Twinkle style={{ ...styles.spark, top: 6, left: -14 }} phase={0}><Image source={ART.sparkle} style={{ width: 26, height: 26 }} /></Twinkle>
+        <Twinkle style={{ ...styles.spark, top: 34, right: -18 }} phase={500}><Image source={ART.sparkle} style={{ width: 18, height: 18 }} /></Twinkle>
+      </View>
+      <Text style={styles.heroTitle}>Here's your plan</Text>
+      <Pop delay={250} style={styles.planCard}>
+        <Text style={styles.planEyebrow}>{market}</Text>
+        <Text style={styles.planText}>{DESTINATIONS[goal]}</Text>
+        <View style={styles.planRow}>
+          <View style={styles.planPill}><Feather name="calendar" size={14} color={COLORS.accent} /><Text style={styles.planPillText}>30 days</Text></View>
+          <View style={styles.planPill}><Feather name="sun" size={14} color={COLORS.accent} /><Text style={styles.planPillText}>One lesson a day</Text></View>
+        </View>
+      </Pop>
+    </View>
+  );
+}
+
+function WidgetPitch() {
+  const drop = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.sequence([
+      Animated.delay(900),
+      Animated.spring(drop, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true }),
+    ]).start();
+  }, [drop]);
+  return (
+    <View style={styles.center}>
+      <View style={styles.widgetStage}>
+        <View style={styles.phoneWrap}>
+          <Image source={ART.phone} style={styles.phone} resizeMode="contain" />
+          <Animated.View style={[styles.widgetTile, {
+            opacity: drop,
+            transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }, { scale: drop.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
+          }]}>
+            <Image source={ART.widget} style={{ width: '100%', height: '100%' }} />
+          </Animated.View>
+          <View style={styles.appDots}>{Array.from({ length: 8 }, (_, i) => <View key={i} style={styles.appDot} />)}</View>
+        </View>
+        <View style={styles.widgetLeo}><Leo intro="leo-phone-peek" loop="leo-phone-peek" size={150} fallback="idle" /></View>
+      </View>
+      <Text style={styles.heroTitle}>I'll cheer you on from your home screen</Text>
+      <Text style={styles.heroBody}>Add the Leo widget to see your streak and today's lesson at a glance.</Text>
+    </View>
+  );
+}
+
+function Ready() {
+  return (
+    <View style={styles.center}>
+      <Bubble tail="down" big text="Your first lesson is ready." />
+      <View style={styles.readyRow}>
+        <Leo intro="leo-point" loop="leo-point" size={170} fallback="idle" />
+      </View>
+      <Pop delay={1300} style={styles.lessonCard}>
+        <View style={styles.lessonBadge}><Feather name="play" size={20} color="#FFFFFF" /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.lessonEyebrow}>FIRST LESSON</Text>
+          <Text style={styles.lessonTitle}>What is an LLM doing right now?</Text>
+        </View>
+        <View style={styles.xpChip}><Text style={styles.xpChipText}>+20 XP</Text></View>
+      </Pop>
+    </View>
+  );
+}
+
+/** Same layout as the lesson reward (SessionCompleteCard): eyebrow, headline, badges, startup stage bar. */
+function Complete({ earned }: { earned: number }) {
+  useEffect(() => { void triggerCelebration(); void playSound('celebration'); }, []);
+  const xp = useCountUp(earned, 500);
+  const cur = STARTUP_STAGES[0], next = STARTUP_STAGES[1];
+  const pct = Math.min(1, earned / (next.xpRequired - cur.xpRequired));
+  const [barW, setBarW] = useState(0);
+  const bar = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(bar, { toValue: pct, duration: 800, delay: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [bar, pct]);
+  return (
+    <View style={[styles.center, { alignItems: 'stretch' }]}>
+      <ConfettiBurst show count={26} />
+      <Text style={[styles.eyebrow, { alignSelf: 'center' }]}>FIRST LESSON</Text>
+      <Text style={[styles.heroTitle, { alignSelf: 'center', marginTop: 4 }]}>Lesson complete</Text>
+      <View style={{ alignItems: 'center', marginVertical: 6 }}>
+        <Leo intro="leo-cheer" loop="leo-cheer" size={180} fallback="celebrating" />
+      </View>
+      <View style={styles.badges}>
+        <Pop delay={450} style={{ ...styles.badge, backgroundColor: COLORS.xpBadgeSurface, borderColor: COLORS.xpBadgeBorder }}>
+          <MaterialCommunityIcons name="flask" size={18} color={COLORS.xpBadgeIcon} />
+          <Text style={[styles.badgeValue, { color: COLORS.xpBadgeText }]}>+{xp}</Text>
+          <Text style={styles.badgeLabel}>XP earned</Text>
+        </Pop>
+        <Pop delay={650} style={{ ...styles.badge, backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder }}>
+          <MaterialCommunityIcons name="fire" size={18} color={COLORS.streak} />
+          <Text style={[styles.badgeValue, { color: COLORS.streak }]}>1</Text>
+          <Text style={styles.badgeLabel}>day streak</Text>
+        </Pop>
+        <Pop delay={850} style={{ ...styles.badge, backgroundColor: COLORS.bg1, borderColor: COLORS.border }}>
+          <MaterialCommunityIcons name="star-four-points-outline" size={18} color={COLORS.accent} />
+          <Text style={styles.badgeValue}>{xp}</Text>
+          <Text style={styles.badgeLabel}>total XP</Text>
+        </Pop>
+      </View>
+      <Pop delay={1000} style={styles.stage}>
+        <View style={styles.stageHead}>
+          <Text style={styles.stageName}>{cur.name}</Text>
+          <Text style={styles.stageNote}>{`${Math.max(0, next.xpRequired - earned)} XP to ${next.name}`}</Text>
+        </View>
+        <View style={styles.track} onLayout={(e: LayoutChangeEvent) => setBarW(e.nativeEvent.layout.width)}>
+          {barW > 0 && <Animated.View style={[styles.fill, { transform: [{ translateX: bar.interpolate({ inputRange: [0, 1], outputRange: [-barW, 0] }) }] }]} />}
+        </View>
+      </Pop>
+    </View>
+  );
+}
+
+/** Leo's campfire: logs and an ember, the fire catches, Leo sits down to warm his paws. */
+function Streak() {
+  const [lit, setLit] = useState(false);
+  const leoIn = useRef(new Animated.Value(0)).current;
+  const num = useRef(new Animated.Value(0)).current;
+  const size = 230;
+  useEffect(() => {
+    const t = setTimeout(() => setLit(true), 900);
+    return () => clearTimeout(t);
+  }, []);
+  const onLit = () => {
+    void triggerHaptic('success');
+    Animated.spring(num, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }).start();
+  };
+  useEffect(() => {
+    if (lit) Animated.timing(leoIn, { toValue: 1, duration: 450, delay: 150, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [lit, leoIn]);
+  const fireW = size * 0.5;
+  return (
+    <View style={styles.center}>
+      <Animated.View style={{ alignItems: 'center', opacity: num, transform: [{ scale: num.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>
+        <View style={[styles.badgePill, styles.streakPill]}>
+          <MaterialCommunityIcons name="fire" size={22} color={COLORS.streak} />
+          <Text style={styles.streakPillText}>1 day streak</Text>
+        </View>
+      </Animated.View>
+      <View style={{ width: size, height: size + 40, marginTop: 6 }}>
+        {/* Leo sits behind the fire; his own little flame is hidden by the big one. */}
+        <Animated.View style={{ position: 'absolute', top: 0, left: 0, opacity: leoIn, transform: [{ translateY: leoIn.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+          <Leo loop="leo-flame-loop" size={size} fallback="idle" />
+        </Animated.View>
+        <View style={{ position: 'absolute', left: (size - fireW) / 2, top: size * 0.66 }}>
+          <Campfire width={fireW} lit={lit} onLit={onLit} />
+        </View>
+      </View>
+      <Animated.View style={{ alignItems: 'center', opacity: num }}>
+        <Text style={styles.heroTitle}>Your fire is lit</Text>
+        <Text style={styles.heroBody}>Every lesson adds a log. Miss a day and it goes out, so come back tomorrow.</Text>
       </Animated.View>
     </View>
   );
 }
 
+function Commit({ value, onPick }: { value: number | null; onPick: (d: number) => void }) {
+  return (
+    <View style={styles.center}>
+      <Text style={styles.heroTitle}>Can you come back tomorrow?</Text>
+      <Text style={styles.heroBody}>Pick a streak goal. Learners with a goal are likelier to stick with it.</Text>
+      {/* Leo sits behind the card, so the calendar comes up from behind it. */}
+      <View style={styles.commitLeo}><Leo intro="leo-calendar" loop="leo-calendar" size={170} fallback="idle" /></View>
+      <View style={styles.commitCard}>
+        {STREAK_GOALS.map((g, i) => (
+          <Pressable key={g.days} onPress={() => { void triggerHaptic('light'); onPick(g.days); }}
+            style={[styles.commitRow, i > 0 && styles.commitDivider, value === g.days && styles.commitRowOn]}>
+            <Text style={[styles.commitDays, value === g.days && { color: COLORS.accent }]}>{g.days}-day streak</Text>
+            <Text style={[styles.commitLabel, value === g.days && { color: COLORS.accent }]}>{g.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Signup({ skipped }: { skipped: boolean }) {
+  return (
+    <View style={styles.center}>
+      <Bubble tail="down" big text={skipped ? "Let's save your plan." : "Don't lose that streak!"} />
+      <View style={{ height: 8 }} />
+      <Leo loop="leo-wave-loop" size={190} fallback="waving" />
+      <Text style={styles.heroTitle}>Save your progress</Text>
+      <Text style={styles.heroBody}>Create a profile so your streak, XP and plan follow you to any device.</Text>
+    </View>
+  );
+}
+
+/* ---------- the flow ---------- */
+
+export default function OnboardingScreen() {
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const [earned, setEarned] = useState(LESSON_XP);
+  const [skipped, setSkipped] = useState(false);
+  const [step, setStep] = useState<Step>('welcome');
+  const [industry, setIndustry] = useState<string | null>(null);
+  const [goal, setGoal] = useState<Goal | null>(null);
+  const [level, setLevel] = useState<string | null>(null);
+  const [streakGoal, setStreakGoal] = useState<number | null>(null);
+  // Leo reacts only to a tap: he writes your answer down, or nods at your level.
+  const [reaction, setReaction] = useState<LeoClip | null>(null);
+  const wipe = useRef(new Animated.Value(0)).current;
+  const wipeFade = useRef(new Animated.Value(1)).current;
+  const [wiping, setWiping] = useState(false);
+  const enter = useRef(new Animated.Value(1)).current;
+
+  const i = ORDER.indexOf(step);
+  const q = QUESTIONS.indexOf(step);
+  const marketName = useMemo(() => markets.find(m => m.id === industry)?.name ?? 'Your industry', [industry]);
+
+  const go = (next: Step) => {
+    enter.setValue(0);
+    setReaction(null);
+    setStep(next);
+    Animated.timing(enter, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  };
+  // Each answer is kept on the device as it is given; after sign-up the familiarity screen
+  // (resume=1) attaches industry, goal and level to the account, as before.
+  const next = () => {
+    if (step === 'industry' && industry) void storage.setIndustry(industry).catch(() => {});
+    if (step === 'goal' && goal) void storage.setLearningGoal(goal).catch(() => {});
+    if (step === 'level' && level) {
+      void storage.setFamiliarity(level as FamiliarityLevel).catch(() => {});
+      void storage.setOnboardingComplete(true).catch(() => {});
+    }
+    if (step === 'ready') return startLesson();
+    // The streak goal: Home shows it on the streak badge and the evening reminders use it.
+    if (step === 'commit' && streakGoal) void saveStreakGoal(streakGoal, user?.id ?? null);
+    if (step === 'signup') return finish();
+    go(ORDER[i + 1]);
+  };
+  const finish = () => {
+    if (user) router.replace({ pathname: '/onboarding/familiarity', params: { resume: '1' } } as any);
+    else router.push({ pathname: '/auth', params: { mode: 'signup' } } as any);
+  };
+  const lessonDone = async () => {
+    const { xp } = await getDemoXP().catch(() => ({ xp: LESSON_XP, market: null }));
+    setEarned(xp > 0 ? xp : LESSON_XP);
+    go('complete');
+  };
+  const back = () => {
+    if (step === 'complete') return;
+    const prev = ORDER[i - 1] === 'lesson' ? 'ready' : ORDER[i - 1];
+    if (i > 0) go(prev); else if (router.canGoBack()) router.back();
+  };
+
+  // Clouds sweep up over the screen, the lesson runs underneath, then they clear.
+  const startLesson = () => {
+    setWiping(true);
+    wipe.setValue(0);
+    wipeFade.setValue(1);
+    Animated.timing(wipe, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
+      go('lesson');
+      setTimeout(() => {
+        Animated.timing(wipeFade, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setWiping(false));
+      }, 1100);
+    });
+  };
+
+  const canContinue =
+    step === 'industry' ? !!industry :
+    step === 'goal' ? !!goal :
+    step === 'level' ? !!level :
+    step === 'commit' ? !!streakGoal : true;
+
+  const cta: Record<Step, string> = {
+    welcome: 'Get started', industry: 'Continue', goal: 'Continue', level: 'Continue', payoff: "Let's do it",
+    widget: 'Sounds good', ready: 'Start lesson', lesson: '', complete: 'Continue', streak: 'Continue',
+    commit: 'Commit to my goal', signup: user ? "Let's go" : 'Create a profile',
+  };
+
+  const leoLine =
+    step === 'industry' ? (industry ? `${marketName}. Great pick!` : 'Which industry do you want to learn?') :
+    step === 'goal' ? (goal ? REACTIONS[goal] : 'What brings you here?') :
+    `How much do you know about ${marketName}?`;
+
+  // The first lesson runs full screen; Skip goes straight to sign-up.
+  if (step === 'lesson') {
+    return (
+      <View style={{ flex: 1, backgroundColor: COLORS.bg0 }}>
+        <DemoLesson handBack onComplete={() => void lessonDone()} onSkip={() => { setSkipped(true); go('signup'); }} />
+        {wiping && (
+          <Animated.View pointerEvents="none" style={[styles.wipe, {
+            opacity: wipeFade,
+            transform: [{ translateY: wipe.interpolate({ inputRange: [0, 1], outputRange: [SCREEN_H + 120, -60] }) }],
+          }]}>
+            <Image source={ART.clouds} style={styles.wipeBand} resizeMode="cover" />
+            <View style={styles.wipeFill}><Leo loop="leo-reading-loop" size={150} fallback="reading" /></View>
+          </Animated.View>
+        )}
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}>
+      <View style={styles.topBar}>
+        {i > 0 && step !== 'complete' ? (
+          <Pressable onPress={back} hitSlop={12} accessibilityLabel="Back"><Feather name="arrow-left" size={24} color={COLORS.textMuted} /></Pressable>
+        ) : <View style={{ width: 24 }} />}
+        {q >= 0 ? <StepBar value={(q + 1) / (QUESTIONS.length + 1)} /> : <View style={{ flex: 1 }} />}
+      </View>
+
+      {q >= 0 && (
+        <View style={styles.leoRow}>
+          <Leo
+            intro={step === 'level' ? undefined : 'leo-clipboard-in'}
+            loop={step === 'level' ? 'leo-idle-loop' : 'leo-clipboard-hold'}
+            key={step === 'level' ? 'plain' : 'notes'}
+            size={104}
+            fallback="thinking"
+            react={reaction}
+            onReactEnd={() => setReaction(null)}
+          />
+          <Bubble key={leoLine} text={leoLine} />
+        </View>
+      )}
+
+      <Animated.View style={[styles.body, { opacity: enter, transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }]}>
+        {step === 'welcome' && <Welcome />}
+        {step === 'industry' && <Industry value={industry} onPick={id => { setIndustry(id); setReaction('leo-clipboard-write'); }} />}
+        {step === 'goal' && <GoalPick value={goal} onPick={g => { setGoal(g); setReaction('leo-clipboard-write'); }} />}
+        {step === 'level' && <LevelPick value={level} onPick={id => { setLevel(id); setReaction('leo-nod'); }} />}
+        {step === 'payoff' && <Payoff goal={goal ?? 'curiosity'} market={marketName} />}
+        {step === 'widget' && <WidgetPitch />}
+        {step === 'ready' && <Ready />}
+        {step === 'complete' && <Complete earned={earned} />}
+        {step === 'streak' && <Streak />}
+        {step === 'commit' && <Commit value={streakGoal} onPick={setStreakGoal} />}
+        {step === 'signup' && <Signup skipped={skipped} />}
+      </Animated.View>
+
+      <View style={styles.footer}>
+        <Chunky label={cta[step]} onPress={next} disabled={!canContinue} />
+        {step === 'welcome' && !user && <Chunky label="I already have an account" tone="plain" onPress={() => router.push('/auth' as any)} />}
+      </View>
+
+      {wiping && (
+        <Animated.View pointerEvents="none" style={[styles.wipe, {
+          opacity: wipeFade,
+          transform: [{ translateY: wipe.interpolate({ inputRange: [0, 1], outputRange: [SCREEN_H + 120, -60] }) }],
+        }]}>
+          <Image source={ART.clouds} style={styles.wipeBand} resizeMode="cover" />
+          <View style={styles.wipeFill}>
+            <Leo loop="leo-reading-loop" size={150} fallback="reading" />
+          </View>
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.bg0,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 220,
-  },
-  header: {
-    alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginTop: 16,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.bg1,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    height: 48,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: COLORS.textPrimary,
-  },
-  countText: {
-    fontSize: 12,
-    color: COLORS.textMuted,
-    marginBottom: 10,
-  },
-  gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  gridCard: {
-    backgroundColor: COLORS.bg2,
-    borderRadius: 16,
-    padding: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 110,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    position: 'relative',
-  },
-  gridCardSelected: {
-    backgroundColor: 'rgba(139, 92, 246, 0.1)',
-  },
-  gridIllustration: {
-    width: 48,
-    height: 48,
-    marginBottom: 8,
-  },
-  gridIconFallback: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  gridName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    textAlign: 'center',
-  },
-  gridCheck: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gridCheckText: {
-    color: '#fff',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  footer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    backgroundColor: COLORS.bg0,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-  },
-  selectedPreview: {
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: COLORS.bg2,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    marginBottom: 12,
-  },
-  selectedPreviewRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 4,
-  },
-  selectedPreviewName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-  },
-  selectedPreviewDesc: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    lineHeight: 18,
-  },
-  ctaButton: {
-    backgroundColor: COLORS.accentFill,
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ctaButtonDisabled: {
-    opacity: 0.4,
-  },
-  ctaButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  demoBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: 'rgba(251, 191, 36, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(251, 191, 36, 0.25)',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
-  },
-  demoBannerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FBBF24',
-    marginBottom: 2,
-  },
-  demoBannerSub: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-  },
+  screen: { flex: 1, backgroundColor: COLORS.bg0, paddingHorizontal: 20 },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 36, zIndex: 3 },
+
+  leoRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 8, zIndex: 2 },
+  bubble: { backgroundColor: BUBBLE, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 13, borderWidth: 2, borderColor: '#E4DAFD' },
+  bubbleLeft: { borderTopLeftRadius: 6 },
+  bubbleDown: { maxWidth: 300 },
+  bubbleOverlay: { paddingHorizontal: 16, paddingVertical: 13 },
+  bubbleText: { fontSize: 16, lineHeight: 22, fontWeight: '700', color: COLORS.textPrimary },
+  bubbleTextBig: { fontSize: 19, lineHeight: 25, textAlign: 'center' },
+  tailDown: { alignSelf: 'center', width: 16, height: 16, marginTop: -9, backgroundColor: BUBBLE, borderRightWidth: 2, borderBottomWidth: 2, borderColor: '#E4DAFD', transform: [{ rotate: '45deg' }] },
+
+  body: { flex: 1 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center', marginTop: 18, maxWidth: 330 },
+  heroBody: { fontSize: 16, lineHeight: 23, color: COLORS.textSecondary, textAlign: 'center', marginTop: 8, maxWidth: 310, fontWeight: '500' },
+
+  option: { borderWidth: 2, borderBottomWidth: 4, borderColor: COLORS.border, borderRadius: 16, backgroundColor: COLORS.bg2 },
+  optionOn: { borderColor: COLORS.accentFill, backgroundColor: '#F5F1FF' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5, paddingTop: 4, paddingBottom: 12 },
+  gridCell: { width: '50%', padding: 5 },
+  gridNote: { width: '100%', paddingHorizontal: 5, marginBottom: 4, fontSize: 13.5, fontWeight: '600', color: COLORS.textSecondary },
+  marketInner: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58, paddingVertical: 8, paddingHorizontal: 10 },
+  marketArt: { width: 36, height: 36 },
+  marketName: { flex: 1, fontSize: 13.5, lineHeight: 17, fontWeight: '800', color: COLORS.textPrimary },
+  list: { gap: 10, paddingTop: 6 },
+  rowInner: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14 },
+  rowIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontSize: 17, fontWeight: '800', color: COLORS.textPrimary },
+  rowSub: { fontSize: 13.5, color: COLORS.textSecondary, marginTop: 2, fontWeight: '500' },
+  levelBars: { width: 44, height: 44, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 4, paddingBottom: 10 },
+  levelBar: { width: 7, borderRadius: 3 },
+
+  spark: { position: 'absolute' },
+  planCard: { marginTop: 16, width: '100%', borderRadius: 20, borderWidth: 2, borderBottomWidth: 5, borderColor: '#E4DAFD', backgroundColor: '#FBF9FF', padding: 18 },
+  planEyebrow: { fontSize: 13, fontWeight: '900', color: COLORS.accent },
+  planText: { fontSize: 18, lineHeight: 25, fontWeight: '800', color: COLORS.textPrimary, marginTop: 6 },
+  planRow: { flexDirection: 'row', gap: 8, marginTop: 14, flexWrap: 'wrap' },
+  planPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: COLORS.accentSoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  planPillText: { fontSize: 13, fontWeight: '800', color: COLORS.accent },
+
+  widgetStage: { width: 300, height: 300, alignItems: 'center', justifyContent: 'flex-end' },
+  phoneWrap: { position: 'absolute', top: 0, left: 30, width: 150, height: 300 },
+  phone: { width: 150, height: 305 },
+  widgetTile: { position: 'absolute', top: 34, left: 14, width: 122, height: 122, borderRadius: 22, overflow: 'hidden' },
+  appDots: { position: 'absolute', top: 170, left: 18, right: 18, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  appDot: { width: 22, height: 22, borderRadius: 6, backgroundColor: '#ECEEF3' },
+  widgetLeo: { position: 'absolute', right: -6, bottom: -10 },
+
+  readyRow: { marginTop: 4 },
+  lessonCard: { marginTop: 14, width: '100%', flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2 },
+  lessonBadge: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.accentFill, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderColor: LIP },
+  lessonEyebrow: { fontSize: 12, fontWeight: '900', color: COLORS.accent, letterSpacing: 0.6 },
+  lessonTitle: { fontSize: 17, fontWeight: '800', color: COLORS.textPrimary, marginTop: 2 },
+  xpChip: { backgroundColor: '#FEF3C7', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  xpChipText: { fontSize: 13, fontWeight: '900', color: '#B45309' },
+
+
+
+  commitLeo: { marginTop: 10, zIndex: 0 },
+  commitCard: { width: '100%', marginTop: -4, zIndex: 1, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.border, backgroundColor: COLORS.bg2, overflow: 'hidden' },
+  commitRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 16, paddingHorizontal: 16 },
+  commitDivider: { borderTopWidth: 2, borderColor: COLORS.border },
+  commitRowOn: { backgroundColor: '#F5F1FF' },
+  commitDays: { fontSize: 17, fontWeight: '800', color: COLORS.textPrimary },
+  commitLabel: { fontSize: 14, fontWeight: '700', color: COLORS.textMuted },
+
+
+  eyebrow: { fontSize: 11, fontWeight: '900', color: COLORS.accent, letterSpacing: 1.2, marginTop: 14 },
+  badgePill: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5 },
+  badgePillText: { fontSize: 13, fontWeight: '900' },
+  badges: { flexDirection: 'row', gap: 10 },
+  badge: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 16, borderWidth: 1, gap: 2 },
+  badgeValue: { fontSize: 20, fontWeight: '900', color: COLORS.textPrimary, fontVariant: ['tabular-nums'], marginTop: 2 },
+  badgeLabel: { fontSize: 11.5, fontWeight: '700', color: COLORS.textSecondary },
+  stage: { marginTop: 12, padding: 14, borderRadius: 16, backgroundColor: COLORS.bg1, borderWidth: 1, borderColor: COLORS.border },
+  stageHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
+  stageName: { fontSize: 15, fontWeight: '900', color: COLORS.textPrimary },
+  stageNote: { fontSize: 12.5, fontWeight: '700', color: COLORS.textSecondary },
+  track: { height: 8, borderRadius: 4, backgroundColor: COLORS.accentMedium, overflow: 'hidden' },
+  fill: { ...StyleSheet.absoluteFillObject, borderRadius: 4, backgroundColor: COLORS.accentFill },
+  streakPill: { backgroundColor: COLORS.streakBadgeSurface, borderColor: COLORS.streakBadgeBorder, paddingHorizontal: 16, paddingVertical: 8, gap: 6 },
+  streakPillText: { fontSize: 20, fontWeight: '900', color: COLORS.streak },
+
+  stepTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: COLORS.accentMedium, overflow: 'hidden' },
+  stepFill: { ...StyleSheet.absoluteFillObject, borderRadius: 4, backgroundColor: COLORS.accentFill },
+
+  footer: { gap: 12, paddingTop: 10 },
+  chunkyLip: { borderRadius: 16 },
+  chunkyFace: { minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  chunkyText: { fontSize: 16, fontWeight: '900', letterSpacing: 0.3 },
+  later: { textAlign: 'center', fontSize: 15, fontWeight: '800', color: COLORS.textMuted, paddingVertical: 6 },
+
+  wipe: { position: 'absolute', left: 0, right: 0, top: 0, height: SCREEN_H + 200, zIndex: 50 },
+  wipeBand: { width: '100%', height: 90 },
+  wipeFill: { flex: 1, backgroundColor: '#EEEAFE', alignItems: 'center', paddingTop: SCREEN_H * 0.28 },
+  wipeText: { marginTop: 12, fontSize: 16, fontWeight: '800', color: COLORS.accent },
 });
