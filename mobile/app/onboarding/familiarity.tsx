@@ -201,13 +201,16 @@ export default function FamiliarityScreen() {
 
         if (profile?.selected_market) {
           setSelectedMarket(profile.selected_market);
-          const demoXP = profile.demo_onboarding_status === 'completed'
+          // The first-open lesson finished as a guest is recorded on this device (the account's
+          // status is only set by the claim itself), so either one lets the reward be claimed.
+          const localDemo = await storage.getDemoStatus().catch(() => null);
+          const demoXP = profile.demo_onboarding_status === 'completed' || localDemo === 'completed'
             ? await applyDemoXP(user.id, profile.selected_market)
             : 0;
           if (demoXP > 0) {
             Alert.alert(
               'Welcome bonus!',
-              `Your ${demoXP} XP from the demo lesson has been credited to your account. Keep that momentum going!`,
+              `Your ${demoXP} XP from your first lesson has been credited to your account. Keep that momentum going!`,
             );
           }
         }

@@ -163,11 +163,12 @@ function FamiliarityScreen() {
         const { data: profile } = await supabase.from("profiles").select("selected_market, demo_onboarding_status").eq("id", user.id).single();
         if (profile?.selected_market) {
           setSelectedMarket(profile.selected_market);
-          const demoXP = profile.demo_onboarding_status === "completed" ? await applyDemoXP(user.id, profile.selected_market) : 0;
+          const localDemo = await storage.getDemoStatus().catch(() => null);
+          const demoXP = profile.demo_onboarding_status === "completed" || localDemo === "completed" ? await applyDemoXP(user.id, profile.selected_market) : 0;
           if (demoXP > 0) {
             Alert.alert(
               "Welcome bonus!",
-              `Your ${demoXP} XP from the demo lesson has been credited to your account. Keep that momentum going!`
+              `Your ${demoXP} XP from your first lesson has been credited to your account. Keep that momentum going!`
             );
           }
         }

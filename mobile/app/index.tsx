@@ -8,6 +8,7 @@ import { trackEvent, identifyUser } from '../lib/analytics';
 import { COLORS } from '../lib/constants';
 import { log } from '../lib/logger';
 import { storage } from '../lib/storage';
+import { routeForAccountWithoutIndustry } from '../lib/onboardingFlow';
 
 const STARTUP_TIMEOUT_MS = 6000;
 
@@ -55,7 +56,12 @@ export default function Index() {
         }
 
         if (!profile?.selected_market) {
-          safeReplace('/onboarding');
+          // Answers given as a guest on this device are attached rather than asked again.
+          const [guestIndustry, guestLevel] = await Promise.all([
+            storage.getIndustry().catch(() => null),
+            storage.getFamiliarity().catch(() => null),
+          ]);
+          safeReplace(routeForAccountWithoutIndustry(guestIndustry, guestLevel));
           return;
         }
 

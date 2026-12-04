@@ -27,6 +27,7 @@ import { AI_FIRST_LESSON_TITLE, firstLessonFor } from "../../lib/firstLessons";
 import { GOAL_ART } from "../../lib/goalArt";
 import { LessonScreen } from "../../lesson-kit/screens/LessonScreen";
 import { fetchFirstLesson, savePendingLessonCredit } from "../../lib/onboardingLesson";
+import { onboardingBackStep } from "../../lib/onboardingFlow";
 import { XP_REWARDS } from "../../hooks/useUserXP";
 import { LeoAnimated } from "../../components/mascot/LeoAnimated";
 import { Campfire } from "../../components/onboarding/Campfire";
@@ -344,11 +345,12 @@ function OnboardingScreen() {
   };
   const back = () => {
     if (step === "complete") return;
-    const prev = ORDER[i - 1] === "lesson" ? "ready" : ORDER[i - 1];
-    if (i > 0) go(prev);
+    const prev = onboardingBackStep(ORDER, step, skipped);
+    if (prev) go(prev);
     else if (router.canGoBack()) router.back();
   };
   const startLesson = () => {
+    setSkipped(false);
     setWiping(true);
     wipeFade.setValue(0);
     Animated.timing(wipeFade, { toValue: 1, duration: 260, useNativeDriver: true }).start(async () => {
