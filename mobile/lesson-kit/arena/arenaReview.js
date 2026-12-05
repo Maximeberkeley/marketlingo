@@ -1,5 +1,6 @@
 import { correctAnswerOf } from "../components/feedbackCopy";
 import { shortText } from "../text";
+import { splitSentences } from "../../lib/textUtils";
 function formatAmount(n, unit) {
   const abs = Math.abs(n);
   let s;
@@ -9,11 +10,16 @@ function formatAmount(n, unit) {
   else s = `${Math.round(n * 10) / 10}`;
   return unit ? `${s}${unit.length <= 2 ? unit : " " + unit}` : s;
 }
+function quotedContext(context) {
+  const clean = context.replace(/\s+/g, " ").trim();
+  const gapped = clean.includes("_____") ? splitSentences(clean).map((part) => part.trim()).find((part) => part.includes("_____")) : void 0;
+  return `"${gapped ?? clean}"`;
+}
 function reviewQuestion(exercise) {
-  const pick = (text) => shortText(text || "", 2, 140);
+  const pick = (text) => shortText(text || "", 3, 220);
   switch (exercise.kind) {
     case "multipleChoice":
-      return pick(exercise.context ? `${exercise.prompt} "${exercise.context}"` : exercise.prompt);
+      return exercise.context ? `${shortText(exercise.prompt, 1, 90)} ${quotedContext(exercise.context)}` : pick(exercise.prompt);
     case "theCall":
       return pick(exercise.situation || exercise.prompt);
     case "quickFire":
@@ -35,7 +41,7 @@ function reviewAnswer(exercise) {
       return line(`False: ${exercise.statements[exercise.fakeIndex] ?? ""}`);
     case "quickFire": {
       const falseCards = exercise.cards.filter((card) => !card.isTrue);
-      return falseCards.length ? line(`False: ${falseCards.map((card) => card.text).join(" / ")}`) : void 0;
+      return falseCards.length ? `False: ${falseCards.map((card) => card.text).join(" / ")}` : void 0;
     }
     case "matchPairs":
       return line(exercise.pairs.map((pair) => pair.left).join(", "));
@@ -44,7 +50,7 @@ function reviewAnswer(exercise) {
         const items = exercise.items.filter((item) => item.bucket === index).map((item) => item.text);
         return items.length ? `${bucket}: ${items.join(", ")}` : "";
       }).filter(Boolean);
-      return groups.length ? line(groups.join(". ")) : void 0;
+      return groups.length ? groups.join(" \xB7 ") : void 0;
     }
     default: {
       const answer = correctAnswerOf(exercise);

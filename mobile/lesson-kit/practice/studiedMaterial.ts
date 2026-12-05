@@ -76,3 +76,51 @@ export function practiceSourceLabel(exercise: Exercise): string {
   if (exercise.source.type === 'industry') return 'From the wider industry';
   return `From ${exercise.source.day ? `Day ${exercise.source.day} · ` : ''}${exercise.source.title}`;
 }
+/** Figures in a line, digits only: "$1.9 billion" gives 1.9. */
+function figuresIn(text: string): number[] {
+  return (text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(n => Number(n.replace(/,/g, ''))).filter(Number.isFinite);
+}
+
+/** The right answer and the wrong ones, for the kinds whose answer can be a figure. */
+function answerParts(exercise: Exercise): { right: string; wrong: string[] } | null {
+  if (exercise.kind === 'numberSense') return { right: String(exercise.value), wrong: [] };
+  if (exercise.kind === 'multipleChoice' || exercise.kind === 'theCall') {
+    return { right: exercise.options[exercise.correctIndex] ?? '', wrong: exercise.options.filter((_, i) => i !== exercise.correctIndex) };
+  }
+  if (exercise.kind === 'faceOff') {
+    const names = [exercise.left.name, exercise.right.name];
+    return { right: names[exercise.correctIndex] ?? '', wrong: [names[1 - exercise.correctIndex] ?? ''] };
+  }
+  return null;
+}
+
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9%$€ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+/**
+ * Does this line hand over the answer? True when it states the right answer's
+ * figure (and no wrong option shares it), or quotes the right option whole.
+ */
+export function revealsAnswer(text: string, exercise: Exercise): boolean {
+  const parts = answerParts(exercise);
+  if (!parts || !text) return false;
+  const inText = new Set(figuresIn(text));
+  const right = figuresIn(parts.right).filter(n => inText.has(n));
+  if (right.length && !parts.wrong.some(option => figuresIn(option).some(n => right.includes(n)))) return true;
+  if (exercise.kind === 'numberSense') return false;
+  const line = ` ${plain(text)} `;
+  const quoted = (option: string) => plain(option).length >= 6 && line.includes(` ${plain(option)} `);
+  return quoted(parts.right) && !parts.wrong.some(quoted);
+}
+
+/**
+ * The source line above a question that is not answered yet. A lesson title
+ * that states the answer ("$15 billion from faster approvals" above "What
+ * savings did CMS estimate?") gives it away, so the title stays out until the
+ * question is answered; the day still shows.
+ */
+export function questionSourceLabel(exercise: Exercise): string {
+  const full = practiceSourceLabel(exercise);
+  const source = exercise.source;
+  if (!source || source.type !== 'lesson' || !revealsAnswer(source.title || '', exercise)) return full;
+  return source.day ? `From Day ${source.day}` : 'From your lessons';
+}

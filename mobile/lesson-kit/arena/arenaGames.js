@@ -71,6 +71,10 @@ function quickFireFrom(input, id) {
     cards: shuffle(chosen)
   };
 }
+function termShape(text) {
+  const t = text.trim();
+  return !/\s/.test(t) && t.length <= 8 && (t.match(/[A-Z]/g) ?? []).length >= 2 ? "acronym" : "words";
+}
 function fillBlankFrom(line, terms, decoyTerms, id, label = "rule") {
   const sentence = clean(line || "");
   if (sentence.length < 30 || sentence.length > 240) return null;
@@ -80,10 +84,10 @@ function fillBlankFrom(line, terms, decoyTerms, id, label = "rule") {
     const hit = pattern.exec(sentence);
     if (!hit) continue;
     const fits = (d) => norm(d.term) !== norm(name) && !pattern.test(d.term) && !new RegExp(`\\b${clean(d.term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(sentence);
-    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
-    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))].filter((d, index, list) => list.findIndex((o) => norm(o.term) === norm(d.term)) === index).slice(0, 2);
-    if (decoys.length < 2) continue;
     const answer = hit[0];
+    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
+    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))].filter((d, index, list) => list.findIndex((o) => norm(o.term) === norm(d.term)) === index).map((d, index) => ({ d, index, off: termShape(clean(d.term)) === termShape(answer) ? 0 : 1 })).sort((a, b) => a.off - b.off || a.index - b.index).map((entry) => entry.d).slice(0, 2);
+    if (decoys.length < 2) continue;
     const options = shuffle([answer, ...decoys.map((d) => clean(d.term))]);
     return {
       kind: "multipleChoice",
@@ -124,5 +128,6 @@ export {
   matchPairsFrom,
   oddOneOutFrom,
   playableTerm,
-  quickFireFrom
+  quickFireFrom,
+  termShape
 };
