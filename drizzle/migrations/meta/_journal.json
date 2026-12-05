@@ -526,6 +526,13 @@
       "when": 1796340675973,
       "tag": "0074_run_pending_shop_migrations",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796430563840,
+      "tag": "0075_shop_read_rules_tightened",
+      "breakpoints": true
     }
   ]
 }
