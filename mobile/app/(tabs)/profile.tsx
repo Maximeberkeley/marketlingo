@@ -3,6 +3,7 @@ import { useInterviewReadiness } from '../../hooks/useInterviewReadiness';
 import React, { useState, useEffect, useRef } from 'react';
 import { appVersionLabel } from '../../lib/appVersion';
 import { GOAL_ART, goalArt } from '../../lib/goalArt';
+import { PROFILE_ART } from '../../lib/profileArt';
 import type { ImageSourcePropType } from 'react-native';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, Share,
@@ -301,7 +302,7 @@ export default function ProfileScreen() {
           <View style={styles.headerTop}>
             <Text style={styles.title}>Profile</Text>
             <TouchableOpacity style={styles.gear} onPress={openSettings} accessibilityLabel="Settings">
-              <Feather name="settings" size={19} color={COLORS.textSecondary} />
+              <Image source={PROFILE_ART.settings} style={{ width: 24, height: 24 }} resizeMode="contain" />
             </TouchableOpacity>
           </View>
           <View style={styles.idCard}>
@@ -342,7 +343,7 @@ export default function ProfileScreen() {
           <Text style={styles.sectionTitle}>INTERVIEW</Text>
           <InterviewTargetForm target={interviewPrep.target} onSave={interviewPrep.saveTarget} />
           <View style={[styles.group, { marginTop: 10 }]}>
-            <MenuRow icon="file-text" title="Interview Brief" subtitle={`${Math.round(dossier.completion)}% written`} onPress={() => { triggerHaptic('light'); router.push('/deliverable' as any); }} highlight />
+            <MenuRow icon="file-text" art={PROFILE_ART.interviewBrief} title="Interview Brief" subtitle={`${Math.round(dossier.completion)}% written`} onPress={() => { triggerHaptic('light'); router.push('/deliverable' as any); }} highlight />
           </View>
         </View>
 
@@ -350,10 +351,10 @@ export default function ProfileScreen() {
           <Text style={styles.sectionTitle}>YOUR LEARNING</Text>
           <View style={styles.group}>
             <MenuRow icon="target" art={goalArt(currentGoal)?.art} title="Goal" subtitle={GOAL_OPTIONS.find(g => g.id === currentGoal)?.title || 'Not set'} onPress={() => setShowGoalPicker(true)} />
-            <MenuRow icon="sliders" title="Level" subtitle={FAMILIARITY_LEVELS.find(l => l.id === currentLevel)?.name || 'Not set'} onPress={() => setShowLevelPicker(true)} />
-            <MenuRow icon="globe" title="Industry" subtitle={getMarketName(selectedMarket || 'aerospace')} onPress={() => setShowChangeWarning(true)} />
-            <MenuRow icon="award" title="Achievements" subtitle="Badges you've earned" onPress={() => router.push('/achievements' as any)} />
-            <MenuRow icon="settings" title="Settings" subtitle="Notifications and account" onPress={() => router.push('/settings' as any)} last />
+            <MenuRow icon="sliders" art={PROFILE_ART.level} title="Level" subtitle={FAMILIARITY_LEVELS.find(l => l.id === currentLevel)?.name || 'Not set'} onPress={() => setShowLevelPicker(true)} />
+            <MenuRow icon="globe" art={PROFILE_ART.industry} title="Industry" subtitle={getMarketName(selectedMarket || 'aerospace')} onPress={() => setShowChangeWarning(true)} />
+            <MenuRow icon="award" art={PROFILE_ART.achievements} title="Achievements" subtitle="Badges you've earned" onPress={() => router.push('/achievements' as any)} />
+            <MenuRow icon="settings" art={PROFILE_ART.settings} title="Settings" subtitle="Notifications and account" onPress={() => router.push('/settings' as any)} last />
           </View>
           <TouchableOpacity style={styles.logoutLink} onPress={handleSignOut} accessibilityRole="button">
             <Text style={styles.logoutText}>Log out</Text>
