@@ -140,7 +140,8 @@ function LessonKitReader({
       renderExtraActions: extraActions,
       onSaveLeoAnswer: (text, exerciseIndex, exercise) => onAddNote((exercise?.kind === "microInsight" ? exercise.sourceSlideNumber : void 0) ?? slideNumbers[exerciseIndex] ?? 1, `Leo explained: ${text}`),
       streakDays,
-      confirmExit: !isReview
+      confirmExit: !isReview,
+      isReview
     }
   ));
 }

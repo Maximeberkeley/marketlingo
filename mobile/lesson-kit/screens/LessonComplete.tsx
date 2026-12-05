@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LeoAnimated } from '../../components/mascot/LeoAnimated';
 import { useLessonCompleteLeo } from '../../components/mascot/useLeoAnimations';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -38,6 +39,8 @@ interface Props {
   /** Today's lesson title and takeaway — passed to the Leo call. */
   lessonTitle?: string;
   takeaway?: string;
+  /** Replaying a finished lesson banks no XP, so the screen must not promise any. */
+  review?: boolean;
 }
 
 export function LessonComplete({
@@ -55,8 +58,10 @@ export function LessonComplete({
   marketId,
   lessonTitle,
   takeaway,
+  review = false,
 }: Props) {
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
   const leo = useLessonCompleteLeo(user?.id, streakDays);
   const [calledToday, setCalledToday] = useState(false);
   useEffect(() => {
@@ -104,6 +109,7 @@ export function LessonComplete({
   }, [shown, bonuses.length]);
 
   return (
+    <View style={styles.root}>
     <ScrollView
       style={styles.scroll}
       contentContainerStyle={styles.wrap}
@@ -122,9 +128,11 @@ export function LessonComplete({
         <Text style={styles.subtitle}>You just started a streak. Come back tomorrow to keep it.</Text>
       )}
 
-      <Text style={styles.xpBig}>+{totalXp} XP</Text>
+      {review ? (
+        <Text style={styles.reviewLine}>Review run. You earned this lesson's XP the first time.</Text>
+      ) : <Text style={styles.xpBig}>+{totalXp} XP</Text>}
 
-      {total > 0 && <View style={styles.bonusList}>
+      {total > 0 && !review && <View style={styles.bonusList}>
         {bonuses.map((b, i) => (
           <View key={i} style={styles.bonusRow}>
             <MaterialCommunityIcons name="flask" size={14} color={tokens.color.accent} />
@@ -199,30 +207,34 @@ export function LessonComplete({
       >
         <Text style={styles.intelLinkText}>Today's intel · 3 stories →</Text>
       </TouchableOpacity>
-
-      <PrimaryButton
-        label={saving ? 'Saving your XP…' : doneLabel}
-        variant={saving ? 'disabled' : 'primary'}
-        onPress={() => {
-          triggerHaptic('light');
-          void finish();
-        }}
-        style={styles.cta}
-      />
     </ScrollView>
+      {/* Pinned: on a small phone the bonus list and the dossier, call and intel links pushed it below the fold. */}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + tokens.space.md }]}>
+        <PrimaryButton
+          label={saving ? 'Saving your XP…' : doneLabel}
+          variant={saving ? 'disabled' : 'primary'}
+          onPress={() => {
+            triggerHaptic('light');
+            void finish();
+          }}
+        />
+      </View>
+    </View>
   );
 }
 
 
 const styles = StyleSheet.create({
   leoHero: { width: 132, height: 132, alignSelf: 'center', marginBottom: 8 },
+  root: { flex: 1, backgroundColor: tokens.color.bg },
   scroll: { flex: 1, backgroundColor: tokens.color.bg },
+  footer: { paddingHorizontal: tokens.space.xl, paddingTop: tokens.space.sm, backgroundColor: tokens.color.bg },
   wrap: {
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: tokens.space.xl,
-    paddingBottom: tokens.space.xl * 2,
+    paddingBottom: tokens.space.lg,
     gap: tokens.space.sm,
     backgroundColor: tokens.color.bg,
   },
@@ -266,7 +278,7 @@ const styles = StyleSheet.create({
   },
   bonusLabel: { flex: 1, minWidth: 0, flexShrink: 1, fontSize: tokens.font.caption + 1, fontWeight: '700', color: tokens.color.textSecondary },
   bonusXp: { fontSize: tokens.font.caption + 1, fontWeight: '800', color: tokens.color.accent },
-  cta: { alignSelf: 'stretch', marginTop: tokens.space.lg },
+  reviewLine: { maxWidth: '100%', textAlign: 'center', fontSize: tokens.font.body, fontWeight: '700', color: tokens.color.textSecondary, marginTop: tokens.space.md },
   dossierCard: {
     alignSelf: 'stretch',
     flexDirection: 'row',

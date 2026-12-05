@@ -85,6 +85,8 @@ export interface LessonScreenProps {
   stackId?: string;
   /** Onboarding shows its own reward screen: hand the result back as soon as the lesson ends. */
   skipSummary?: boolean;
+  /** Replaying a lesson already completed: it banks no XP, so the finish screen shows none. */
+  isReview?: boolean;
 }
 
 export function LessonScreen({
@@ -100,6 +102,7 @@ export function LessonScreen({
   onSaveLeoAnswer,
   stackId,
   skipSummary = false,
+  isReview = false,
 }: LessonScreenProps) {
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState<Exercise[]>(lesson.exercises);
@@ -397,12 +400,15 @@ export function LessonScreen({
         lessonTitle={lesson.title}
         takeaway={lessonTakeaway(lesson.exercises)}
         leoQuestions={leoMessages.filter(m => m.role === 'user').length}
+        review={isReview}
         onDone={xp =>
           onFinish({
             correct: correctCount,
             total: gradedCount,
             xp,
-            timeSpentSeconds,
+            // Measured at the tap: a value frozen when this screen opened kept a refused
+            // "too fast" save refused on every later tap, and this screen has no other way out.
+            timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1000),
             // First-time misses only; the "retry what I missed" copies are not new misses.
             missed: missed.filter(e => !/-retry\d+$/.test(e.id)),
           })
