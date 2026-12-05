@@ -59,7 +59,7 @@ describe('feedback shows the answer', () => {
   });
   it('fills the whole chain when the clock runs out mid-chain', () => {
     const chain = read('mobile/lesson-kit/modules/BuildChain.tsx');
-    expect(chain).toContain("const filled = slot < used.length || phase === 'feedback';");
-    expect(chain).toContain('exercise.steps[used[slot] ?? slot]');
+    expect(chain).toContain("const filled = slot < placed.length || phase === 'feedback';");
+    expect(chain).toContain('exercise.steps[placed[slot] ?? slot]');
   });
 });
