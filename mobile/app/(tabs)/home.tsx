@@ -705,6 +705,7 @@ function HomeScreenContent() {
           day={introDay}
           dayLabel={introDay < currentDay && !completedOnClockDay ? lessonDayLabel(introDay, currentDay, false) : undefined}
           isBite={session.activeBiteIndex !== null}
+          durationMinutes={(session.activeStack as any).duration_minutes}
           onStart={session.beginLesson}
           onBack={session.closeReader}
         />
@@ -740,6 +741,7 @@ function HomeScreenContent() {
           })()}
           isProUser={isProUser}
           streakDays={streak}
+          doneToday={Boolean(lessonCompletedToday)}
           dayNumber={stackDayNumber(session.activeStack) || currentDay}
           metadata={(session.activeStack as any).metadata}
           authoredLesson={(session.activeStack as any).authored_lesson}

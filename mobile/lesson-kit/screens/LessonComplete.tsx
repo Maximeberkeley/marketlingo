@@ -10,7 +10,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { tokens } from '../theme/tokens';
 import { playSound } from '../../lib/sounds';
 import { triggerHaptic } from '../../lib/haptics';
-import { lessonRewards, scoreHeadline } from './lessonRewards';
+import { lessonRewards, scoreHeadline, finishLines } from './lessonRewards';
 import { doubleXpUntil } from '../../hooks/useShop';
 import { doubleXpActive } from '../../lib/boosts';
 import { useUserProgress } from '../../hooks/useUserProgress';
@@ -41,6 +41,8 @@ interface Props {
   takeaway?: string;
   /** Replaying a finished lesson banks no XP, so the screen must not promise any. */
   review?: boolean;
+  /** Today's lesson is already done: this one is extra practice and banks EXTRA_PRACTICE_XP only. */
+  doneToday?: boolean;
 }
 
 export function LessonComplete({
@@ -59,6 +61,7 @@ export function LessonComplete({
   lessonTitle,
   takeaway,
   review = false,
+  doneToday = false,
 }: Props) {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
@@ -76,7 +79,12 @@ export function LessonComplete({
   const nextSection = dossier.firstOpenSection;
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 100;
   const praise = scoreHeadline(accuracy, total);
-  const bonuses = useRef(lessonRewards(baseXp, accuracy, total, bestCombo, heartsLeft, timeSpentSeconds, doubleXpActive(doubleXpUntil(), Date.now()))).current;
+  // The same total the next screen shows: the streak bonus saving adds is listed here too.
+  const ledger = useRef(finishLines(
+    lessonRewards(baseXp, accuracy, total, bestCombo, heartsLeft, timeSpentSeconds, doubleXpActive(doubleXpUntil(), Date.now())),
+    streakDays, doneToday,
+  )).current;
+  const bonuses = ledger.lines;
   const totalXp = bonuses.reduce((sum, line) => sum + line.xp, 0);
 
   const [shown, setShown] = useState(0);
@@ -87,7 +95,7 @@ export function LessonComplete({
     saveInFlight.current = true;
     setSaving(true);
     try {
-      const saved = await onDone(totalXp);
+      const saved = await onDone(ledger.lessonXp);
       if (saved !== false) navigate?.();
     } finally {
       saveInFlight.current = false;

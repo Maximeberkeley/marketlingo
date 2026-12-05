@@ -56,6 +56,8 @@ export interface LessonKitReaderProps {
   isReview?: boolean;
   dayNumber?: number;
   streakDays?: number;
+  /** Today's lesson is already done: this one is extra practice. */
+  doneToday?: boolean;
   /** Stored learning goal, so the deep layer is written through the right lens. */
   learningGoal?: string | null;
   metadata?: StackMetadata;
@@ -120,6 +122,7 @@ export function LessonKitReader({
   marketId,
   isReview = false,
   streakDays,
+  doneToday = false,
   dayNumber,
   metadata,
   stackId,
@@ -232,6 +235,7 @@ export function LessonKitReader({
         streakDays={streakDays}
         confirmExit={!isReview}
         isReview={isReview}
+        doneToday={doneToday}
       />
     </DeepDiveProvider>
   );

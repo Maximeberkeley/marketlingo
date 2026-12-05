@@ -53,6 +53,7 @@ function LessonKitReader({
   marketId,
   isReview = false,
   streakDays,
+  doneToday = false,
   dayNumber,
   metadata,
   stackId,
@@ -141,7 +142,8 @@ function LessonKitReader({
       onSaveLeoAnswer: (text, exerciseIndex, exercise) => onAddNote((exercise?.kind === "microInsight" ? exercise.sourceSlideNumber : void 0) ?? slideNumbers[exerciseIndex] ?? 1, `Leo explained: ${text}`),
       streakDays,
       confirmExit: !isReview,
-      isReview
+      isReview,
+      doneToday
     }
   ));
 }

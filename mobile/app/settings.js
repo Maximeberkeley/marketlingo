@@ -23,6 +23,7 @@ import { useAIConsent } from "../hooks/useAIConsent";
 import { isDark, applyThemeMode } from "../lib/theme";
 import { NotificationOnboarding } from "../components/onboarding/NotificationOnboarding";
 import { log } from "../lib/logger";
+import { ChangePasswordSheet } from "../components/settings/ChangePasswordSheet";
 const NOTIFICATION_ROUTES = {
   streak_warning: "/(tabs)/home",
   daily_reminder: "/(tabs)/home",
@@ -159,34 +160,8 @@ function SettingsScreen() {
     };
     await supabase.from("profiles").update({ notification_preferences: updated }).eq("id", user.id);
   };
-  const handleChangePassword = () => {
-    let currentPassword = "";
-    let newPassword = "";
-    Alert.prompt(
-      "Change Password",
-      "Enter your new password (min 6 characters):",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Update",
-          onPress: async (pwd) => {
-            if (!pwd || pwd.length < 6) {
-              Alert.alert("Error", "Password must be at least 6 characters.");
-              return;
-            }
-            try {
-              const { error } = await supabase.auth.updateUser({ password: pwd });
-              if (error) throw error;
-              Alert.alert("Success", "Your password has been updated.");
-            } catch (err) {
-              Alert.alert("Error", err.message || "Failed to update password.");
-            }
-          }
-        }
-      ],
-      "secure-text"
-    );
-  };
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const handleChangePassword = () => setPasswordOpen(true);
   const handleDeleteAccount = () => {
     Alert.alert(
       "Delete Account",
@@ -382,7 +357,7 @@ function SettingsScreen() {
         }
       }
     }
-  ));
+  ), /* @__PURE__ */ React.createElement(ChangePasswordSheet, { visible: passwordOpen, onClose: () => setPasswordOpen(false) }));
 }
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg0 },

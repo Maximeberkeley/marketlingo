@@ -42,6 +42,7 @@ import { HomeSkeleton } from '../home/HomeSkeleton';
 import { lessonDayLabel, realLessonTitle } from '../../lib/lessonIdentity';
 import { lessonPriority } from '../../lib/handwritten';
 import { caseRingSegments, DAILY_CASES, nextHomeStep } from '../../lib/homeSteps';
+import { LESSON_MINUTES } from '../../lib/lessonLength';
 
 function MovingLessonTitle({ title, long, active }: { title: string; long: boolean; active: boolean }) {
   const sweep = useRef(new Animated.Value(0)).current;
@@ -383,7 +384,7 @@ function SectionCluster({
         <View style={styles.weekHeadingCopy}>
           <Text style={styles.weekEyebrow}>{lessonDayLabel(section.displayDay, calendarDay, lessonDone)}</Text>
           {!section.unlocked ? <Text style={[styles.weekTitle, styles.lockedText]}>{weekTitle}</Text> : <MovingLessonTitle title={weekTitle} long={longTitle} active={isFocused && activeSection && section.unlocked && !lessonCompletedToday && !lesson?.completed} />}
-          <Text style={styles.lessonMeta}>{marketName} · 6 min</Text>
+          <Text style={styles.lessonMeta}>{marketName} · {LESSON_MINUTES} min</Text>
         </View>
         {!section.unlocked ? (
           <View style={styles.lockPill}>

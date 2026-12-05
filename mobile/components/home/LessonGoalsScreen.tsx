@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { lessonMinutes } from '../../lib/lessonLength';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -17,11 +18,13 @@ interface Props {
   /** Lesson's own label, e.g. "Catch up: Day 1"; defaults to DAY {day}. */
   dayLabel?: string;
   isBite?: boolean;
+  /** The stack's stored length (stacks.duration_minutes). */
+  durationMinutes?: number | null;
   onStart: () => void;
   onBack: () => void;
 }
 
-export function LessonGoalsScreen({ title, slides, objectives, marketId, day = 1, dayLabel, isBite, onStart, onBack }: Props) {
+export function LessonGoalsScreen({ title, slides, objectives, marketId, day = 1, dayLabel, isBite, durationMinutes, onStart, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   // iPhone SE and other short screens: compact hero and Leo so nothing sits under Start.
@@ -50,7 +53,7 @@ export function LessonGoalsScreen({ title, slides, objectives, marketId, day = 1
         <Text style={[styles.title, compact && styles.titleCompact]} numberOfLines={3}>{title}</Text>
         <View style={styles.timeChip}>
           <Feather name="clock" size={13} color={COLORS.textSecondary} />
-          <Text style={styles.timeText}>{marketName} · {isBite ? '1 min' : '6 min'}</Text>
+          <Text style={styles.timeText}>{marketName} · {isBite ? '1 min' : `${lessonMinutes(durationMinutes)} min`}</Text>
         </View>
       </View>
 

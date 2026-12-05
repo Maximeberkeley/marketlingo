@@ -87,6 +87,8 @@ export interface LessonScreenProps {
   skipSummary?: boolean;
   /** Replaying a lesson already completed: it banks no XP, so the finish screen shows none. */
   isReview?: boolean;
+  /** Today's lesson is already done: this one is extra practice (no streak at stake, small XP). */
+  doneToday?: boolean;
 }
 
 export function LessonScreen({
@@ -103,6 +105,7 @@ export function LessonScreen({
   stackId,
   skipSummary = false,
   isReview = false,
+  doneToday = false,
 }: LessonScreenProps) {
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState<Exercise[]>(lesson.exercises);
@@ -401,6 +404,7 @@ export function LessonScreen({
         takeaway={lessonTakeaway(lesson.exercises)}
         leoQuestions={leoMessages.filter(m => m.role === 'user').length}
         review={isReview}
+        doneToday={doneToday}
         onDone={xp =>
           onFinish({
             correct: correctCount,
@@ -530,7 +534,7 @@ export function LessonScreen({
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>Leave now?</Text>
             <Text style={styles.sheetBody}>
-              You'll lose your progress in this lesson{typeof streakDays === 'number' && streakDays > 0
+              You'll lose your progress in this lesson{!doneToday && typeof streakDays === 'number' && streakDays > 0
                 ? ` and put your ${streakDays}-day streak at risk`
                 : ''}.
             </Text>

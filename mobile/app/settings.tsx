@@ -24,6 +24,7 @@ import { isDark, applyThemeMode } from '../lib/theme';
 
 import { NotificationOnboarding } from '../components/onboarding/NotificationOnboarding';
 import { log } from '../lib/logger';
+import { ChangePasswordSheet } from '../components/settings/ChangePasswordSheet';
 
 
 // Deep-link route map (mirrors _layout.tsx)
@@ -216,35 +217,8 @@ export default function SettingsScreen() {
   };
 
 
-  const handleChangePassword = () => {
-    let currentPassword = '';
-    let newPassword = '';
-    
-    Alert.prompt(
-      'Change Password',
-      'Enter your new password (min 6 characters):',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Update',
-          onPress: async (pwd?: string) => {
-            if (!pwd || pwd.length < 6) {
-              Alert.alert('Error', 'Password must be at least 6 characters.');
-              return;
-            }
-            try {
-              const { error } = await supabase.auth.updateUser({ password: pwd });
-              if (error) throw error;
-              Alert.alert('Success', 'Your password has been updated.');
-            } catch (err: any) {
-              Alert.alert('Error', err.message || 'Failed to update password.');
-            }
-          },
-        },
-      ],
-      'secure-text'
-    );
-  };
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const handleChangePassword = () => setPasswordOpen(true);
 
   const handleDeleteAccount = () => {
     Alert.alert(
@@ -576,6 +550,7 @@ export default function SettingsScreen() {
           }
         }}
       />
+      <ChangePasswordSheet visible={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </View>
   );
 }
