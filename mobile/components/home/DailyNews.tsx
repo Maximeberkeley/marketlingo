@@ -27,6 +27,7 @@ import { ImmersiveNewsOverlay } from './ImmersiveNewsOverlay';
 import { triggerHaptic } from '../../lib/haptics';
 import { log } from '../../lib/logger';
 import { useIntelHabit } from '../../hooks/useIntelHabit';
+import { claimSearchSlot, storiesAreStale, withTimeout } from '../../lib/intelRefresh';
 
 // ── Types ──
 interface NewsItem {
@@ -168,7 +169,7 @@ function getImpactFromContent(title: string, summary?: string): 'high' | 'medium
 }
 
 // ── Featured Carousel ──
-function FeaturedCarousel({ items, onSelect }: { items: NewsItem[]; onSelect: (item: NewsItem) => void }) {
+function FeaturedCarousel({ items, onSelect, onImageError }: { items: NewsItem[]; onSelect: (item: NewsItem) => void; onImageError?: (id: string) => void }) {
   const scrollX = useRef(new Animated.Value(0)).current;
   // Live width: iPad rotation and Split View resize the window after launch.
   const FEATURED_CARD_WIDTH = featuredCardWidth(useWindowDimensions().width);
@@ -194,7 +195,7 @@ function FeaturedCarousel({ items, onSelect }: { items: NewsItem[]; onSelect: (i
             <Animated.View key={item.id} style={{ transform: [{ scale }], opacity, width: FEATURED_CARD_WIDTH }}>
               <TouchableOpacity activeOpacity={0.85} onPress={() => onSelect(item)} style={s.featuredCard}>
                 {item?.imageUrl ? (
-                  <Image source={{ uri: item.imageUrl }} style={s.featuredImage} resizeMode="cover" />
+                  <Image source={{ uri: item.imageUrl }} style={s.featuredImage} resizeMode="cover" onError={() => onImageError?.(item.id)} />
                 ) : (
                   <View style={[s.featuredImage, { backgroundColor: GRADIENT_SETS[i % GRADIENT_SETS.length][0] }]} />
                 )}
@@ -245,10 +246,12 @@ function NewsFeedCard({
   item,
   index,
   onSelect,
+  onImageError,
 }: {
   item: NewsItem;
   index: number;
   onSelect: (item: NewsItem) => void;
+  onImageError?: (id: string) => void;
 }) {
   const slideAnim = useRef(new Animated.Value(24)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
@@ -273,16 +276,12 @@ function NewsFeedCard({
           </View>
         </View>
 
-        {/* Image thumbnail on right */}
-        <View style={s.feedThumb}>
-          {item.imageUrl ? (
-            <Image source={{ uri: item.imageUrl }} style={s.feedThumbImage} resizeMode="cover" />
-          ) : (
-            <View style={[s.feedThumbImage, { alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.accentSoft }]}>
-              <Feather name="file-text" size={20} color={COLORS.accent} style={{ opacity: 0.5 }} />
-            </View>
-          )}
-        </View>
+        {/* Picture on the right; a story without one is text only, not an empty box that looks unloaded. */}
+        {item.imageUrl ? (
+          <View style={s.feedThumb}>
+            <Image source={{ uri: item.imageUrl }} style={s.feedThumbImage} resizeMode="cover" onError={() => onImageError?.(item.id)} />
+          </View>
+        ) : null}
       </TouchableOpacity>
 
     </Animated.View>
@@ -706,6 +705,8 @@ function ArticleDetailSheet({
 // ── Main Component ──
 export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNewsProps) {
   const [news, setNews] = useState<NewsItem[]>([]);
+  const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
+  const markImageFailed = useCallback((id: string) => setFailedImages(prev => (prev.has(id) ? prev : new Set(prev).add(id))), []);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -768,8 +769,8 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
           setIsLoading(false);
           setIsRefreshing(false);
 
-          const hasAnyMissingImages = data.some((item: any) => !item.image_url);
-          if (hasAnyMissingImages) {
+          // Ask the server for a new set only when the saved one is old, and not on every open.
+          if (storiesAreStale(data.map((item: any) => item.published_at)) && await claimSearchSlot(marketId)) {
             supabase.functions.invoke('fetch-market-news', { body: { marketId } }).then(async () => {
               const { data: freshData } = await supabase
                 .from('news_items').select('*').eq('market_id', marketId)
@@ -783,7 +784,10 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
         }
       }
 
-      const { data: liveData, error: fnError } = await supabase.functions.invoke('fetch-market-news', { body: { marketId } });
+      // Nothing saved yet (or a pull to refresh): wait for the search, but not forever.
+      const live = await withTimeout(supabase.functions.invoke('fetch-market-news', { body: { marketId } }));
+      const liveData = live?.data;
+      const fnError = live ? live.error : new Error('timed out');
 
       if (!fnError && liveData?.success && liveData.data?.length > 0) {
         setNews(liveData.data.map((item: any) => ({
@@ -840,13 +844,18 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
     setChatNewsItem(item);
   };
 
-  const featured = news.slice(0, Math.min(5, news.length));
-  const feed = news.slice(featured.length);
+  // A picture that fails to load counts as no picture, here and in the story view.
+  const shown = failedImages.size ? news.map(n => (failedImages.has(n.id) ? { ...n, imageUrl: undefined } : n)) : news;
+  // The carousel shows stories with pictures; without any, the page is just the list
+  // (a row of blank coloured cards looked like a page that never loaded).
+  const featured = shown.filter(item => Boolean(item.imageUrl)).slice(0, 5);
+  const featuredIds = new Set(featured.map(item => item.id));
+  const feed = shown.filter(item => !featuredIds.has(item.id));
   // Give the list one visual pause without repeating stories or surfacing stories without imagery.
   const midStories = feed.slice(2).filter(item => Boolean(item.imageUrl)).slice(0, 3);
   const midStoryIds = new Set(midStories.length >= 2 ? midStories.map(item => item.id) : []);
   const remainingFeed = feed.slice(2).filter(item => !midStoryIds.has(item.id));
-  const selectStory = (item: NewsItem) => openStory(news, news.findIndex(n => n.id === item.id));
+  const selectStory = (item: NewsItem) => openStory(shown, shown.findIndex(n => n.id === item.id));
 
   return (
     <View style={s.container}>
@@ -878,7 +887,7 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
         <View>
           {/* Featured horizontal carousel */}
           {featured.length > 0 && (
-            <FeaturedCarousel items={featured} onSelect={selectStory} />
+            <FeaturedCarousel items={featured} onSelect={selectStory} onImageError={markImageFailed} />
           )}
 
           {/* Feed section label */}
@@ -898,11 +907,12 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
                 item={item}
                 index={index}
                 onSelect={selectStory}
+                onImageError={markImageFailed}
               />
             ))}
             {midStoryIds.size >= 2 ? (
               <View style={s.midFeedCarousel}>
-                <FeaturedCarousel items={midStories} onSelect={selectStory} />
+                <FeaturedCarousel items={midStories} onSelect={selectStory} onImageError={markImageFailed} />
               </View>
             ) : null}
             {remainingFeed.map((item, index) => (
@@ -911,6 +921,7 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
                 item={item}
                 index={index + 2}
                 onSelect={selectStory}
+                onImageError={markImageFailed}
               />
             ))}
           </View>
