@@ -128,7 +128,7 @@ describe('filing misses from every session', () => {
     const { readFileSync } = await import('node:fs');
     const read = (p: string) => readFileSync(p, 'utf8');
     expect(read('mobile/app/arena.tsx')).toContain('fileMisses(user?.id, marketId, result.missed');
-    expect(read('mobile/app/deep-case.tsx')).toContain('fileMisses(user?.id, marketId, result.missed');
+    expect(read('mobile/app/deep-case.tsx')).toContain('fileMisses(user?.id, marketId, withCaseBrief(result.missed');
     expect(read('mobile/components/slides/LessonKitReader.tsx')).toContain('withLessonSource(missed');
     expect(read('mobile/lesson-kit/screens/LessonScreen.tsx')).toContain('missed: missed.filter');
     expect(read('mobile/lesson-kit/case/CaseScreen.tsx')).toContain('missed: missedStages.current');

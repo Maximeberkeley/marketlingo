@@ -63,13 +63,15 @@ export function BuildChain({ exercise, phase, onChange }: ExerciseProps<BuildCha
 
       <Animated.View style={[styles.chain, { transform: [{ scale }] }]}>
         {exercise.steps.map((_, slot) => {
-          const filled = slot < placed.length;
+          // Only right taps fill a slot, so slot N holds step N. When the clock ran out
+          // mid-chain, feedback fills the rest so the learner still sees the real order.
+          const filled = slot < placed.length || phase === 'feedback';
           return (
             <View key={slot} style={styles.slotRow}>
               <View style={[styles.slot, filled && styles.slotFilled]}>
                 <Text style={[styles.slotNum, filled && styles.slotNumFilled]}>{slot + 1}</Text>
                 <ColorText
-                  text={filled ? exercise.steps[placed[slot]] : slot === 0 ? 'Starts here' : slot === exercise.steps.length - 1 ? 'Ends here' : 'Next'}
+                  text={filled ? exercise.steps[placed[slot] ?? slot] : slot === 0 ? 'Starts here' : slot === exercise.steps.length - 1 ? 'Ends here' : 'Next'}
                   style={[styles.slotText, filled && styles.slotTextFilled]}
                   maxSentences={10000}
                   maxLength={1000000}

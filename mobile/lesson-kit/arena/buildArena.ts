@@ -258,7 +258,11 @@ export function buildArena(input: ArenaInput): ArenaWave[] {
   const facts = new Set<string>();
   let serial = 0;
   const nextId = () => `arena-${serial++}`;
-  const terms = (lesson: StudiedLessonInput) => lesson.keyTerms?.length ? lesson.keyTerms : termsFromSlides(lesson.slides);
+  // Hand-written lessons (they carry written checks) play only the key terms they wrote:
+  // mining "Label: text" lines from their cards turned "The claim: public security
+  // statements did not match reality." into a term to name.
+  const terms = (lesson: StudiedLessonInput) => lesson.keyTerms?.length ? lesson.keyTerms
+    : lesson.questions?.length ? [] : termsFromSlides(lesson.slides);
   /** Words that tie a question to this lesson: its key terms and title words. */
   const lessonKeyParts = (lesson: StudiedLessonInput): string[] => {
     const termParts = terms(lesson).flatMap(t => [norm(t.term), ...norm(t.term).split(/[^a-z0-9]+/)]);

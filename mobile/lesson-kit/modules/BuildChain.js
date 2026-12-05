@@ -43,11 +43,11 @@ function BuildChain({ exercise, phase, onChange }) {
   };
   const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] });
   return /* @__PURE__ */ React.createElement(View, { style: styles.wrap }, /* @__PURE__ */ React.createElement(Prompt, { eyebrow: "Build the chain", text: exercise.prompt }), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.chain, { transform: [{ scale }] }] }, exercise.steps.map((_, slot) => {
-    const filled = slot < placed.length;
+    const filled = slot < placed.length || phase === "feedback";
     return /* @__PURE__ */ React.createElement(View, { key: slot, style: styles.slotRow }, /* @__PURE__ */ React.createElement(View, { style: [styles.slot, filled && styles.slotFilled] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.slotNum, filled && styles.slotNumFilled] }, slot + 1), /* @__PURE__ */ React.createElement(
       ColorText,
       {
-        text: filled ? exercise.steps[placed[slot]] : slot === 0 ? "Starts here" : slot === exercise.steps.length - 1 ? "Ends here" : "Next",
+        text: filled ? exercise.steps[placed[slot] ?? slot] : slot === 0 ? "Starts here" : slot === exercise.steps.length - 1 ? "Ends here" : "Next",
         style: [styles.slotText, filled && styles.slotTextFilled],
         maxSentences: 1e4,
         maxLength: 1e6

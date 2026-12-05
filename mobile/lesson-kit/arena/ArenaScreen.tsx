@@ -29,7 +29,7 @@ import { reviewAnswer, reviewQuestion } from './arenaReview';
 import { playSound } from '../../lib/sounds';
 import { trackEvent } from '../../lib/analytics';
 import { getMarketWorld } from '../../data/marketWorlds';
-import { practiceSourceLabel } from '../practice/studiedMaterial';
+import { practiceSourceLabel, questionSourceLabel } from '../practice/studiedMaterial';
 
 /** What Leo says while a game is on screen, when the question brings no line of its own. */
 const ARENA_IDLE_LINES: Partial<Record<Exercise['kind'], string>> = {
@@ -320,7 +320,8 @@ export function ArenaScreen({ waves, marketId, marketName, bestScore, onExit, on
             end={{ x: 1, y: 1 }}
             style={styles.summaryHero}
           >
-            <Text style={styles.summaryKicker}>DAILY ARENA · {marketName.toUpperCase()}</Text>
+            {/* A review round is not the Daily Arena: it names itself, as its round header did. */}
+            <Text style={styles.summaryKicker}>{(fixedXp !== undefined && waves.length === 1 && waves[0]?.name ? waves[0].name : 'Daily Arena').toUpperCase()} · {marketName.toUpperCase()}</Text>
             <Text style={styles.summaryScore}>{`${correct} of ${graded}`}</Text>
             <Text style={styles.summaryRank}>right first time</Text>
             <View style={styles.pillRow}>
@@ -537,9 +538,11 @@ export function ArenaScreen({ waves, marketId, marketName, bestScore, onExit, on
             {!!practiceSourceLabel(exercise) && (
               <View style={styles.sourceRow}>
                 <Feather name="book-open" size={12} color={tokens.color.textMuted} />
-                <Text style={styles.sourceText} numberOfLines={1}>{practiceSourceLabel(exercise)}</Text>
+                <Text style={styles.sourceText} numberOfLines={1}>{phase === 'feedback' ? practiceSourceLabel(exercise) : questionSourceLabel(exercise)}</Text>
               </View>
             )}
+            {/* A Deep Case stage back on its own in a review round: the case it belongs to. */}
+            {!!exercise.brief && <Text style={styles.briefText}>Case: {exercise.brief}</Text>}
             {renderExerciseByKind(exercise, phase, setState)}
           </RevealCorrectProvider>
         ) : null}
@@ -668,6 +671,7 @@ const styles = StyleSheet.create({
   body: { padding: 16, paddingTop: 8, paddingBottom: 28, gap: 14 },
   sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: -4 },
   sourceText: { flex: 1, fontSize: 12, fontWeight: '600', color: tokens.color.textMuted },
+  briefText: { fontSize: 14, lineHeight: 20, color: tokens.color.textSecondary, marginTop: 8, marginBottom: -4 },
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,

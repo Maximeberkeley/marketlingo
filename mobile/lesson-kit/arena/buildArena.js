@@ -144,7 +144,7 @@ function buildArena(input) {
   const facts = /* @__PURE__ */ new Set();
   let serial = 0;
   const nextId = () => `arena-${serial++}`;
-  const terms = (lesson) => lesson.keyTerms?.length ? lesson.keyTerms : termsFromSlides(lesson.slides);
+  const terms = (lesson) => lesson.keyTerms?.length ? lesson.keyTerms : lesson.questions?.length ? [] : termsFromSlides(lesson.slides);
   const lessonKeyParts = (lesson) => {
     const termParts = terms(lesson).flatMap((t) => [norm(t.term), ...norm(t.term).split(/[^a-z0-9]+/)]);
     const titleWords = norm(lesson.title).split(/[^a-z0-9]+/);

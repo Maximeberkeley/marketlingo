@@ -101,6 +101,12 @@ export function quickFireFrom(input: { spotFakes?: SpotFakeExercise[]; terms?: K
   };
 }
 
+/** How a term looks on a line: an acronym (LEO, V2G, GWh) or words. */
+export function termShape(text: string): 'acronym' | 'words' {
+  const t = text.trim();
+  return !/\s/.test(t) && t.length <= 8 && (t.match(/[A-Z]/g) ?? []).length >= 2 ? 'acronym' : 'words';
+}
+
 /**
  * Fill the gap in the lesson's rule or takeaway: one of its key terms is
  * blanked, and the decoys are other real terms that do not appear in the line.
@@ -116,11 +122,17 @@ export function fillBlankFrom(line: string | undefined, terms: KeyTerm[], decoyT
     // Decoys from the same lesson come first: they are the same kind of thing as the answer.
     const fits = (d: KeyTerm) => norm(d.term) !== norm(name) && !pattern.test(d.term) &&
       !new RegExp(`\\b${clean(d.term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(sentence);
-    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
-    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))]
-      .filter((d, index, list) => list.findIndex(o => norm(o.term) === norm(d.term)) === index).slice(0, 2);
-    if (decoys.length < 2) continue;
     const answer = hit[0];
+    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
+    // Decoys shaped like the answer come first: "anode" among "GWh" and "ICE" is
+    // spotted by its look, not by knowing the line.
+    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))]
+      .filter((d, index, list) => list.findIndex(o => norm(o.term) === norm(d.term)) === index)
+      .map((d, index) => ({ d, index, off: termShape(clean(d.term)) === termShape(answer) ? 0 : 1 }))
+      .sort((a, b) => a.off - b.off || a.index - b.index)
+      .map(entry => entry.d)
+      .slice(0, 2);
+    if (decoys.length < 2) continue;
     const options = shuffle([answer, ...decoys.map(d => clean(d.term))]);
     // The line goes in the context card, shown whole, so a long rule never loses its gap.
     return {

@@ -158,7 +158,7 @@ describe('the second chance and the summary', () => {
     expect(reviewAnswer({ kind: 'buildChain', id: 'c', prompt: 'Order', steps: ['Order', 'Build', 'Deliver'] })).toBe('Order → Build → Deliver');
     expect(reviewAnswer({ kind: 'spotFake', id: 's', prompt: 'Which?', statements: ['A is true.', 'B is false.'], fakeIndex: 1 })).toBe('False: B is false.');
     expect(reviewAnswer({ kind: 'sortSignal', id: 'o', prompt: 'Sort', buckets: ['Sole', 'Single'], items: [{ text: 'No backup', bucket: 0 }, { text: 'Chosen', bucket: 1 }] }))
-      .toBe('Sole: No backup. Single: Chosen');
+      .toBe('Sole: No backup · Single: Chosen');
     expect(reviewAnswer({ kind: 'quickFire', id: 'q', prompt: 'T or F', cards: [{ text: 'Right.', isTrue: true }, { text: 'Wrong line.', isTrue: false }] }))
       .toBe('False: Wrong line.');
     expect(reviewQuestion({ kind: 'theCall', id: 't', situation: 'You run an OEM.', prompt: 'What do you do?', options: ['a', 'b'], correctIndex: 0 })).toBe('You run an OEM.');
@@ -169,7 +169,7 @@ describe('the second chance and the summary', () => {
     expect(screen).toContain('const retry = again || fixedXp !== undefined ? null : secondChanceWave(missed.current);');
     expect(screen).toContain('const newBest = bestScore > 0 && score > bestScore;');
     expect(screen).toContain('const xp = fixedXp ?? arenaXp(correct, graded, replay, recovered);');
-    expect(screen).toContain('DAILY ARENA');
+    expect(screen).toContain("'Daily Arena').toUpperCase()");
     expect(screen).not.toContain('DAILY QUIZ');
     // Leaving the summary without banking used to throw the run away.
     expect(screen).not.toContain('Back to {marketName} practice');
