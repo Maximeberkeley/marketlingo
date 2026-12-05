@@ -533,6 +533,13 @@
       "when": 1796430563840,
       "tag": "0075_shop_read_rules_tightened",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1794500000074,
+      "tag": "0074_aerospace_handwritten_days_31_60",
+      "breakpoints": true
     }
   ]
 }
