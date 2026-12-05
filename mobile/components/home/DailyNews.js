@@ -36,32 +36,6 @@ function featuredCardWidth(windowWidth) {
   return Math.max(240, Math.min(windowWidth - 32, 720));
 }
 const SHEET_MAX_WIDTH = 680;
-function buildFallbackQuiz(article) {
-  return [
-    {
-      question: `What is the clearest takeaway from "${article.title}"?`,
-      options: [
-        "It highlights a meaningful new development in the industry.",
-        "It is mostly unrelated background noise.",
-        "It only covers consumer entertainment trends.",
-        "It is purely a historical recap with no current relevance."
-      ],
-      correctIndex: 0,
-      explanation: "The article was surfaced because it points to a relevant development professionals should pay attention to."
-    },
-    {
-      question: `Why could this story matter for people following the ${article.categoryTag || "industry"} space?`,
-      options: [
-        "It can influence how people interpret market direction and competitive moves.",
-        "It has no practical impact beyond trivia.",
-        "It only matters to people outside the industry.",
-        "It is important only because of the headline wording."
-      ],
-      correctIndex: 0,
-      explanation: "Good news analysis connects the article to broader market direction, execution, or strategic implications."
-    }
-  ];
-}
 function normalizeQuizQuestions(payload) {
   const questionList = Array.isArray(payload) ? payload : payload && typeof payload === "object" && Array.isArray(payload.questions) ? payload.questions : null;
   if (!questionList) return null;
@@ -73,12 +47,8 @@ function normalizeQuizQuestions(payload) {
     const explanation = typeof candidate.explanation === "string" && candidate.explanation.trim().length > 0 ? candidate.explanation.trim() : "Review the article again to reinforce the main takeaway.";
     const rawCorrectIndex = typeof candidate.correctIndex === "number" ? candidate.correctIndex : Number(candidate.correctIndex);
     if (!question || options.length < 2) return null;
-    return {
-      question,
-      options,
-      correctIndex: Number.isInteger(rawCorrectIndex) && rawCorrectIndex >= 0 && rawCorrectIndex < options.length ? rawCorrectIndex : 0,
-      explanation
-    };
+    if (!Number.isInteger(rawCorrectIndex) || rawCorrectIndex < 0 || rawCorrectIndex >= options.length) return null;
+    return { question, options, correctIndex: rawCorrectIndex, explanation };
   }).filter((item) => item !== null).slice(0, 2);
   return normalized.length > 0 ? normalized : null;
 }
@@ -155,6 +125,7 @@ function QuizModal({
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [score, setScore] = useState(0);
+  const [failed, setFailed] = useState(false);
   const completedArticle = useRef(null);
   useEffect(() => {
     if (!article) {
@@ -173,6 +144,8 @@ function QuizModal({
   const generateQuiz = async () => {
     if (!article) return;
     setLoading(true);
+    setFailed(false);
+    setQuestions([]);
     setCurrentQ(0);
     setSelectedAnswer(null);
     setScore(0);
@@ -212,10 +185,12 @@ No other text, just the JSON array.`
           log.warn("Failed to parse news quiz response:", parseError);
         }
       }
-      setQuestions(parsedQuestions || buildFallbackQuiz(article));
+      setQuestions(parsedQuestions || []);
+      setFailed(!parsedQuestions);
     } catch (quizError) {
       log.warn("Failed to generate news quiz:", quizError);
-      setQuestions(buildFallbackQuiz(article));
+      setQuestions([]);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -223,7 +198,7 @@ No other text, just the JSON array.`
   if (!article) return null;
   const q = questions[currentQ];
   const isComplete = currentQ >= questions.length && questions.length > 0;
-  return /* @__PURE__ */ React.createElement(Modal, { visible: !!article, transparent: true, animationType: "slide", onRequestClose: onClose }, /* @__PURE__ */ React.createElement(View, { style: qz.backdrop }, /* @__PURE__ */ React.createElement(View, { style: qz.sheet }, /* @__PURE__ */ React.createElement(View, { style: qz.handleRow }, /* @__PURE__ */ React.createElement(View, { style: qz.handle })), /* @__PURE__ */ React.createElement(View, { style: qz.header }, /* @__PURE__ */ React.createElement(View, { style: qz.headerIcon }, /* @__PURE__ */ React.createElement(Feather, { name: "help-circle", size: 16, color: COLORS.accent })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: qz.headerTitle }, "News quiz"), /* @__PURE__ */ React.createElement(Text, { style: qz.headerSub, numberOfLines: 1 }, article.title)), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose }, /* @__PURE__ */ React.createElement(Feather, { name: "x", size: 20, color: COLORS.textMuted }))), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(Modal, { visible: !!article, transparent: true, animationType: "slide", onRequestClose: onClose }, /* @__PURE__ */ React.createElement(View, { style: qz.backdrop }, /* @__PURE__ */ React.createElement(View, { style: qz.sheet }, /* @__PURE__ */ React.createElement(View, { style: qz.handleRow }, /* @__PURE__ */ React.createElement(View, { style: qz.handle })), /* @__PURE__ */ React.createElement(View, { style: qz.header }, /* @__PURE__ */ React.createElement(View, { style: qz.headerIcon }, /* @__PURE__ */ React.createElement(Feather, { name: "help-circle", size: 16, color: COLORS.accent })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: qz.headerTitle }, "News quiz"), /* @__PURE__ */ React.createElement(Text, { style: qz.headerSub, numberOfLines: 1 }, article.title)), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose, hitSlop: 12, accessibilityRole: "button", accessibilityLabel: "Close quiz" }, /* @__PURE__ */ React.createElement(Feather, { name: "x", size: 20, color: COLORS.textMuted }))), /* @__PURE__ */ React.createElement(
     ScrollView,
     {
       style: qz.bodyScroll,
@@ -231,7 +206,7 @@ No other text, just the JSON array.`
       showsVerticalScrollIndicator: false,
       bounces: false
     },
-    loading ? /* @__PURE__ */ React.createElement(View, { style: qz.loadingBox }, /* @__PURE__ */ React.createElement(ActivityIndicator, { size: "small", color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: qz.loadingText }, "Generating quiz from this article...")) : isComplete ? /* @__PURE__ */ React.createElement(View, { style: qz.completeBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.completeEmoji }, score === questions.length ? "\u{1F389}" : score > 0 ? "\u{1F44F}" : "\u{1F4D6}"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeTitle }, score === questions.length ? "Perfect!" : score > 0 ? "Nice work!" : "Keep learning!"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeScore }, score, "/", questions.length, " correct"), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose, style: qz.doneBtn }, /* @__PURE__ */ React.createElement(Text, { style: qz.doneBtnText }, "Done"))) : q ? /* @__PURE__ */ React.createElement(View, { style: qz.questionBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.qNumber }, "Question ", currentQ + 1, " of ", questions.length), /* @__PURE__ */ React.createElement(Text, { style: qz.qText }, q.question), q.options.map((opt, i) => {
+    loading ? /* @__PURE__ */ React.createElement(View, { style: qz.loadingBox }, /* @__PURE__ */ React.createElement(ActivityIndicator, { size: "small", color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: qz.loadingText }, "Generating quiz from this article...")) : failed ? /* @__PURE__ */ React.createElement(View, { style: qz.loadingBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.loadingText }, "Couldn't write a quiz for this story right now."), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: generateQuiz, style: qz.doneBtn, accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(Text, { style: qz.doneBtnText }, "Try again"))) : isComplete ? /* @__PURE__ */ React.createElement(View, { style: qz.completeBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.completeEmoji }, score === questions.length ? "\u{1F389}" : score > 0 ? "\u{1F44F}" : "\u{1F4D6}"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeTitle }, score === questions.length ? "Perfect!" : score > 0 ? "Nice work!" : "Keep learning!"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeScore }, score, "/", questions.length, " correct"), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose, style: qz.doneBtn }, /* @__PURE__ */ React.createElement(Text, { style: qz.doneBtnText }, "Done"))) : q ? /* @__PURE__ */ React.createElement(View, { style: qz.questionBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.qNumber }, "Question ", currentQ + 1, " of ", questions.length), /* @__PURE__ */ React.createElement(Text, { style: qz.qText }, q.question), q.options.map((opt, i) => {
       const isSelected = selectedAnswer === i;
       const isCorrect = i === q.correctIndex;
       const showResult = selectedAnswer !== null;
@@ -816,5 +791,6 @@ const qz = StyleSheet.create({
 });
 export {
   DailyNews,
-  featuredCardWidth
+  featuredCardWidth,
+  normalizeQuizQuestions
 };
