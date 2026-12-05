@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   Alert
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
 import { COLORS } from "../lib/constants";
@@ -23,7 +24,7 @@ import { normalizeDisplayName } from "../lib/displayName";
 import { applyPendingInvite } from "../lib/invites";
 function AuthLeo() {
   const [greeted, setGreeted] = useState(false);
-  return <LeoAnimated size={160} clip={greeted ? "leo-idle-loop" : "leo-greet"} fallback="idle" onEnd={() => setGreeted(true)} />;
+  return /* @__PURE__ */ React.createElement(LeoAnimated, { size: 160, clip: greeted ? "leo-idle-loop" : "leo-greet", fallback: "idle", onEnd: () => setGreeted(true) });
 }
 function AuthScreen() {
   const insets = useSafeAreaInsets();
@@ -72,130 +73,114 @@ function AuthScreen() {
       setLoading(false);
     }
   };
-  return <KeyboardAvoidingView
-    style={styles.container}
-    behavior={Platform.OS === "ios" ? "padding" : "height"}
-  >
-      <ScrollView
-    contentContainerStyle={[
-      styles.scrollContent,
-      { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 40 }
-    ]}
-    keyboardShouldPersistTaps="handled"
-    showsVerticalScrollIndicator={false}
-  >
-        <View style={styles.leoSection}>
-          {mode === "signup" && signupStep === "name" ? <LeoCharacter size="lg" animation="thinking" still /> : <AuthLeo />}
-          <Text style={styles.appName}>MarketLingo</Text>
-          <Text style={styles.tagline}>Master any industry in 6 months</Text>
-        </View>
-
-        <View style={styles.form}>
-          <Text style={styles.formTitle}>
-            {mode === "login" ? "Welcome back" : signupStep === "name" ? "What should we call you?" : "Create account"}
-          </Text>
-
-          {mode === "signup" && signupStep === "name" ? <>
-              <Text style={styles.nameSubtitle}>Choose a display name or nickname for your journey.</Text>
-              <View style={styles.inputGroup}>
-                <TextInput
-    style={styles.input}
-    placeholder="Enter your name..."
-    placeholderTextColor={COLORS.textMuted}
-    value={displayName}
-    onChangeText={(value) => setDisplayName(value.slice(0, 40))}
-    autoFocus
-    autoCapitalize="words"
-    autoCorrect={false}
-    maxLength={40}
-    returnKeyType="next"
-    onSubmitEditing={() => {
-      if (displayName.trim()) {
-        void storage.setDisplayName(normalizeDisplayName(displayName));
-        setSignupStep("credentials");
-      }
-    }}
-  />
-              </View>
-              <TouchableOpacity
-    style={[styles.submitButton, !displayName.trim() && styles.disabledButton]}
-    disabled={!displayName.trim()}
-    onPress={() => {
-      void storage.setDisplayName(normalizeDisplayName(displayName));
-      setSignupStep("credentials");
-    }}
-  >
-                <Text style={styles.submitButtonText}>Continue</Text>
-              </TouchableOpacity>
-            </> : <>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Email</Text>
-            <TextInput
-    style={styles.input}
-    placeholder="you@example.com"
-    placeholderTextColor={COLORS.textMuted}
-    value={email}
-    onChangeText={setEmail}
-    keyboardType="email-address"
-    autoCapitalize="none"
-    autoCorrect={false}
-  />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Password</Text>
-            <TextInput
-    style={styles.input}
-    placeholder="••••••••"
-    placeholderTextColor={COLORS.textMuted}
-    value={password}
-    onChangeText={setPassword}
-    secureTextEntry
-  />
-          </View>
-
-          <TouchableOpacity
-    style={[styles.submitButton, loading && { opacity: 0.7 }]}
-    onPress={handleSubmit}
-    disabled={loading}
-  >
-            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitButtonText}>
-                {mode === "login" ? "Sign In" : "Sign Up"}
-              </Text>}
-          </TouchableOpacity>
-
-          {mode === "signup" && <TouchableOpacity style={styles.backToName} onPress={() => setSignupStep("name")}>
-              <Text style={styles.backToNameText}>Change display name</Text>
-            </TouchableOpacity>}
-
-          <Text style={styles.helperText}>
-            Social sign-in has been removed from the mobile app until the native OAuth flow is fully configured.
-          </Text>
-            </>}
-
-          <TouchableOpacity
-    style={styles.switchMode}
-    onPress={() => {
-      const next = mode === "login" ? "signup" : "login";
-      setMode(next);
-      if (next === "signup") setSignupStep(displayName ? "credentials" : "name");
-    }}
-  >
-            <Text style={styles.switchText}>
-              {mode === "login" ? "Don't have an account? " : "Already have an account? "}
-              <Text style={styles.switchLink}>
-                {mode === "login" ? "Sign Up" : "Sign In"}
-              </Text>
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>;
+  return /* @__PURE__ */ React.createElement(
+    KeyboardAvoidingView,
+    {
+      style: styles.container,
+      behavior: Platform.OS === "ios" ? "padding" : "height"
+    },
+    /* @__PURE__ */ React.createElement(
+      ScrollView,
+      {
+        contentContainerStyle: [
+          styles.scrollContent,
+          { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 40 }
+        ],
+        keyboardShouldPersistTaps: "handled",
+        showsVerticalScrollIndicator: false
+      },
+      /* @__PURE__ */ React.createElement(
+        TouchableOpacity,
+        {
+          style: [styles.back, { top: insets.top + 8 }],
+          onPress: () => router.canGoBack() ? router.back() : router.replace("/onboarding"),
+          hitSlop: 12,
+          accessibilityRole: "button",
+          accessibilityLabel: "Back"
+        },
+        /* @__PURE__ */ React.createElement(Feather, { name: "arrow-left", size: 24, color: COLORS.textMuted })
+      ),
+      /* @__PURE__ */ React.createElement(View, { style: styles.leoSection }, mode === "signup" && signupStep === "name" ? /* @__PURE__ */ React.createElement(LeoCharacter, { size: "lg", animation: "thinking", still: true }) : /* @__PURE__ */ React.createElement(AuthLeo, null), /* @__PURE__ */ React.createElement(Text, { style: styles.appName }, "MarketLingo"), /* @__PURE__ */ React.createElement(Text, { style: styles.tagline }, "Master any industry in 6 months")),
+      /* @__PURE__ */ React.createElement(View, { style: styles.form }, /* @__PURE__ */ React.createElement(Text, { style: styles.formTitle }, mode === "login" ? "Welcome back" : signupStep === "name" ? "What should we call you?" : "Create account"), mode === "signup" && signupStep === "name" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Text, { style: styles.nameSubtitle }, "Choose a display name or nickname for your journey."), /* @__PURE__ */ React.createElement(View, { style: styles.inputGroup }, /* @__PURE__ */ React.createElement(
+        TextInput,
+        {
+          style: styles.input,
+          placeholder: "Enter your name...",
+          placeholderTextColor: COLORS.textMuted,
+          value: displayName,
+          onChangeText: (value) => setDisplayName(value.slice(0, 40)),
+          autoFocus: true,
+          autoCapitalize: "words",
+          autoCorrect: false,
+          maxLength: 40,
+          returnKeyType: "next",
+          onSubmitEditing: () => {
+            if (displayName.trim()) {
+              void storage.setDisplayName(normalizeDisplayName(displayName));
+              setSignupStep("credentials");
+            }
+          }
+        }
+      )), /* @__PURE__ */ React.createElement(
+        TouchableOpacity,
+        {
+          style: [styles.submitButton, !displayName.trim() && styles.disabledButton],
+          disabled: !displayName.trim(),
+          onPress: () => {
+            void storage.setDisplayName(normalizeDisplayName(displayName));
+            setSignupStep("credentials");
+          }
+        },
+        /* @__PURE__ */ React.createElement(Text, { style: styles.submitButtonText }, "Continue")
+      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(View, { style: styles.inputGroup }, /* @__PURE__ */ React.createElement(Text, { style: styles.inputLabel }, "Email"), /* @__PURE__ */ React.createElement(
+        TextInput,
+        {
+          style: styles.input,
+          placeholder: "you@example.com",
+          placeholderTextColor: COLORS.textMuted,
+          value: email,
+          onChangeText: setEmail,
+          keyboardType: "email-address",
+          autoCapitalize: "none",
+          autoCorrect: false
+        }
+      )), /* @__PURE__ */ React.createElement(View, { style: styles.inputGroup }, /* @__PURE__ */ React.createElement(Text, { style: styles.inputLabel }, "Password"), /* @__PURE__ */ React.createElement(
+        TextInput,
+        {
+          style: styles.input,
+          placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+          placeholderTextColor: COLORS.textMuted,
+          value: password,
+          onChangeText: setPassword,
+          secureTextEntry: true
+        }
+      )), /* @__PURE__ */ React.createElement(
+        TouchableOpacity,
+        {
+          style: [styles.submitButton, loading && { opacity: 0.7 }],
+          onPress: handleSubmit,
+          disabled: loading
+        },
+        loading ? /* @__PURE__ */ React.createElement(ActivityIndicator, { color: "#FFFFFF" }) : /* @__PURE__ */ React.createElement(Text, { style: styles.submitButtonText }, mode === "login" ? "Sign In" : "Sign Up")
+      ), mode === "signup" && /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.backToName, onPress: () => setSignupStep("name") }, /* @__PURE__ */ React.createElement(Text, { style: styles.backToNameText }, "Change display name"))), /* @__PURE__ */ React.createElement(
+        TouchableOpacity,
+        {
+          style: styles.switchMode,
+          onPress: () => {
+            const next = mode === "login" ? "signup" : "login";
+            setMode(next);
+            if (next === "signup") setSignupStep(displayName ? "credentials" : "name");
+          }
+        },
+        /* @__PURE__ */ React.createElement(Text, { style: styles.switchText }, mode === "login" ? "Don't have an account? " : "Already have an account? ", /* @__PURE__ */ React.createElement(Text, { style: styles.switchLink }, mode === "login" ? "Sign Up" : "Sign In"))
+      ))
+    )
+  );
 }
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg0 },
   scrollContent: { paddingHorizontal: 24, flexGrow: 1 },
+  back: { position: "absolute", left: 20, zIndex: 2 },
   leoSection: { alignItems: "center", marginBottom: 32 },
   leoImage: { width: 160, height: 160 },
   appName: { fontSize: 28, fontWeight: "700", color: COLORS.textPrimary, marginTop: 8 },

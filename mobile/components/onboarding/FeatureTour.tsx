@@ -23,7 +23,7 @@ const PROMISES: Record<LearningGoal, { title: string; body: string }> = {
 };
 
 const TOUR = [
-  { icon: 'home' as const, title: 'Home is today’s mission', body: 'One focused lesson keeps your streak alive and moves your market journey forward.' },
+  { icon: 'home' as const, title: 'Course is today’s mission', body: 'One focused lesson keeps your streak alive and moves your course forward.' },
   { icon: 'map' as const, title: 'Courses build the map', body: 'Follow 180 days in order, or revisit any unlocked topic when you need it.' },
   { icon: 'zap' as const, title: 'Practice builds instinct', body: 'Arena tests speed. Deep cases, Interview Lab, and Investment Lab test judgment.' },
   { icon: 'edit-3' as const, title: 'Notes keep your edge', body: 'Save any insight mid-lesson and turn scattered facts into your own playbook.' },
@@ -84,7 +84,7 @@ export function FeatureTour({ visible, marketId, goal = 'curiosity', onComplete 
               <View style={styles.iconBadge}><Feather name={page.icon} size={24} color={COLORS.accent} /></View>
             </View>
           </View>
-          <Text style={styles.eyebrow}>{index === 0 ? 'YOUR LEARNING PROMISE' : 'MARKETLINGO IN 3 MINUTES'}</Text>
+          <Text style={styles.eyebrow}>{index === 0 ? 'YOUR LEARNING PROMISE' : 'MARKETLINGO IN 30 SECONDS'}</Text>
           <Text style={[styles.title, compact && styles.titleCompact]}>{page.title}</Text>
           <Text style={[styles.body, compact && styles.bodyCompact]}>{page.body}</Text>
         </View>

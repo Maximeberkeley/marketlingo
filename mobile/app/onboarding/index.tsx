@@ -36,6 +36,7 @@ import { AI_FIRST_LESSON_TITLE, firstLessonFor } from '../../lib/firstLessons';
 import { GOAL_ART } from '../../lib/goalArt';
 import { LessonScreen } from '../../lesson-kit/screens/LessonScreen';
 import { FirstLesson, fetchFirstLesson, savePendingLessonCredit } from '../../lib/onboardingLesson';
+import { onboardingBackStep } from '../../lib/onboardingFlow';
 import { XP_REWARDS } from '../../hooks/useUserXP';
 import type { FamiliarityLevel } from '../../lib/storage';
 import { LeoAnimated } from '../../components/mascot/LeoAnimated';
@@ -577,14 +578,15 @@ export default function OnboardingScreen() {
   };
   const back = () => {
     if (step === 'complete') return;
-    const prev = ORDER[i - 1] === 'lesson' ? 'ready' : ORDER[i - 1];
-    if (i > 0) go(prev); else if (router.canGoBack()) router.back();
+    const prev = onboardingBackStep(ORDER, step, skipped);
+    if (prev) go(prev); else if (router.canGoBack()) router.back();
   };
 
   // Clouds sweep up over the screen, the lesson runs underneath, then they clear.
   // A purple curtain fades in, the lesson mounts underneath once Day 1 has loaded (or the demo
   // takes over after a few seconds offline), then the curtain fades away.
   const startLesson = () => {
+    setSkipped(false);
     setWiping(true);
     wipeFade.setValue(0);
     Animated.timing(wipeFade, { toValue: 1, duration: 260, useNativeDriver: true }).start(async () => {

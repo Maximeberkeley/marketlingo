@@ -9,7 +9,8 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
+  useWindowDimensions
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,8 +29,10 @@ const HERO = {
   robotics: require("../../assets/mascot/leo_robotics.png")
 };
 const DEFAULT_HERO = require("../../assets/mascot/leo-study.png");
+const SHORT_SCREEN = 740;
 function FirstLessonPlayer({ lesson, onComplete, onSkip }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [stage, setStage] = useState(0);
   const [stepDone, setStepDone] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
@@ -50,7 +53,7 @@ function FirstLessonPlayer({ lesson, onComplete, onSkip }) {
   return /* @__PURE__ */ React.createElement(View, { style: [styles.screen, { paddingTop: insets.top + 6 }] }, /* @__PURE__ */ React.createElement(ConfettiBurst, { show: celebrate, count: 30 }), /* @__PURE__ */ React.createElement(View, { style: styles.topBar }, /* @__PURE__ */ React.createElement(View, { style: styles.progressWrap, accessibilityLabel: `Step ${stage + 1} of 3` }, ["Guess", handsOnLabel, "Quiz"].map((label, index) => /* @__PURE__ */ React.createElement(View, { key: label, style: styles.progressItem }, /* @__PURE__ */ React.createElement(View, { style: [styles.progressTrack, index <= stage && styles.progressTrackActive] }), /* @__PURE__ */ React.createElement(Text, { style: [styles.progressLabel, index === stage && styles.progressLabelActive] }, label)))), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.skipButton, onPress: onSkip, accessibilityRole: "button", accessibilityLabel: "Skip lesson" }, /* @__PURE__ */ React.createElement(Text, { style: styles.skipText }, "Skip"), /* @__PURE__ */ React.createElement(Feather, { name: "x", size: 16, color: COLORS.textSecondary }))), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.flex, {
     opacity: content,
     transform: [{ translateY: content.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }]
-  }] }, /* @__PURE__ */ React.createElement(ScrollView, { ref: scroll, contentContainerStyle: [styles.content, { paddingBottom: insets.bottom + 28 }], showsVerticalScrollIndicator: false }, /* @__PURE__ */ React.createElement(Tag, null, lesson.topic), stage === 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, lesson.guess.tag, " \xB7 CONCEPT 1/3"), /* @__PURE__ */ React.createElement(Text, { style: styles.title }, lesson.guess.title), /* @__PURE__ */ React.createElement(Image, { source: HERO[lesson.marketId] ?? DEFAULT_HERO, style: styles.heroLeo, resizeMode: "contain" }), /* @__PURE__ */ React.createElement(Pick, { stage: lesson.guess, onDone: done }), stepDone && /* @__PURE__ */ React.createElement(Takeaway, { icon: "zap", text: lesson.guess.takeaway, source: lesson.guess.source }), /* @__PURE__ */ React.createElement(Primary, { label: "Continue", disabled: !stepDone, onPress: () => moveTo(1) })), stage === 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, lesson.handsOn.tag, " \xB7 CONCEPT 2/3"), /* @__PURE__ */ React.createElement(Text, { style: styles.title }, lesson.handsOn.title), lesson.handsOn.kind === "reveal" && /* @__PURE__ */ React.createElement(Reveal, { stage: lesson.handsOn, onDone: done }), lesson.handsOn.kind === "sort" && /* @__PURE__ */ React.createElement(Sort, { stage: lesson.handsOn, onDone: done }), lesson.handsOn.kind === "order" && /* @__PURE__ */ React.createElement(Order, { stage: lesson.handsOn, onDone: done }), stepDone && /* @__PURE__ */ React.createElement(Takeaway, { icon: "git-merge", text: lesson.handsOn.takeaway, source: lesson.handsOn.source }), /* @__PURE__ */ React.createElement(Primary, { label: "Ready for the quiz", disabled: !stepDone, onPress: () => moveTo(2) })), stage === 2 && /* @__PURE__ */ React.createElement(
+  }] }, /* @__PURE__ */ React.createElement(ScrollView, { ref: scroll, contentContainerStyle: [styles.content, { paddingBottom: insets.bottom + 28 }], showsVerticalScrollIndicator: false }, /* @__PURE__ */ React.createElement(Tag, null, lesson.topic), stage === 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, lesson.guess.tag, " \xB7 CONCEPT 1/3"), /* @__PURE__ */ React.createElement(Text, { style: styles.title }, lesson.guess.title), /* @__PURE__ */ React.createElement(Image, { source: HERO[lesson.marketId] ?? DEFAULT_HERO, style: [styles.heroLeo, height < SHORT_SCREEN && styles.heroLeoShort], resizeMode: "contain" }), /* @__PURE__ */ React.createElement(Pick, { stage: lesson.guess, onDone: done }), stepDone && /* @__PURE__ */ React.createElement(Takeaway, { icon: "zap", text: lesson.guess.takeaway, source: lesson.guess.source }), /* @__PURE__ */ React.createElement(Primary, { label: "Continue", disabled: !stepDone, onPress: () => moveTo(1) })), stage === 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, lesson.handsOn.tag, " \xB7 CONCEPT 2/3"), /* @__PURE__ */ React.createElement(Text, { style: styles.title }, lesson.handsOn.title), lesson.handsOn.kind === "reveal" && /* @__PURE__ */ React.createElement(Reveal, { stage: lesson.handsOn, onDone: done }), lesson.handsOn.kind === "sort" && /* @__PURE__ */ React.createElement(Sort, { stage: lesson.handsOn, onDone: done }), lesson.handsOn.kind === "order" && /* @__PURE__ */ React.createElement(Order, { stage: lesson.handsOn, onDone: done }), stepDone && /* @__PURE__ */ React.createElement(Takeaway, { icon: "git-merge", text: lesson.handsOn.takeaway, source: lesson.handsOn.source }), /* @__PURE__ */ React.createElement(Primary, { label: "Ready for the quiz", disabled: !stepDone, onPress: () => moveTo(2) })), stage === 2 && /* @__PURE__ */ React.createElement(
     Quiz,
     {
       lesson,
@@ -260,6 +263,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, fontWeight: "800", color: COLORS.textMuted, marginBottom: 6 },
   title: { fontSize: 27, lineHeight: 33, fontWeight: "900", color: COLORS.textPrimary },
   heroLeo: { width: 170, height: 170, alignSelf: "center", marginVertical: 8 },
+  heroLeoShort: { width: 110, height: 110, marginVertical: 4 },
   promptCard: { backgroundColor: COLORS.bg2, borderRadius: 20, borderWidth: 1, borderColor: COLORS.border, padding: 16, ...SHADOWS.sm },
   promptLead: { fontSize: 11, fontWeight: "800", color: COLORS.accent, marginBottom: 12, textTransform: "uppercase" },
   chips: { flexDirection: "row", gap: 8 },
@@ -332,5 +336,6 @@ const styles = StyleSheet.create({
   explanationText: { fontSize: 14, lineHeight: 21, color: COLORS.textSecondary }
 });
 export {
-  FirstLessonPlayer
+  FirstLessonPlayer,
+  SHORT_SCREEN
 };
