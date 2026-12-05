@@ -17,6 +17,12 @@ const LIMITS = {
   info: { title: [1, 80], body: [2, 150] },
   multipleChoice: { prompt: [2, 120] },
   theCall: { situation: [2, 150], prompt: [2, 110] },
+  // Game modules share Prompt (modules/shared.tsx); Number sense allows NUMBER_SENSE_PROMPT_MAX for its question.
+  numberSense: { prompt: [2, 160] },
+  sortSignal: { prompt: [2, 120] },
+  buildChain: { prompt: [2, 120] },
+  faceOff: { prompt: [2, 120] },
+  spotFake: { prompt: [2, 120] },
 };
 const norm = s => s.replace(/\s+/g, ' ').trim();
 const data = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));

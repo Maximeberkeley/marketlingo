@@ -65,7 +65,8 @@ function LessonScreen({
   marketId,
   onSaveLeoAnswer,
   stackId,
-  skipSummary = false
+  skipSummary = false,
+  isReview = false
 }) {
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState(lesson.exercises);
@@ -350,11 +351,14 @@ function LessonScreen({
         lessonTitle: lesson.title,
         takeaway: lessonTakeaway(lesson.exercises),
         leoQuestions: leoMessages.filter((m) => m.role === "user").length,
+        review: isReview,
         onDone: (xp) => onFinish({
           correct: correctCount,
           total: gradedCount,
           xp,
-          timeSpentSeconds,
+          // Measured at the tap: a value frozen when this screen opened kept a refused
+          // "too fast" save refused on every later tap, and this screen has no other way out.
+          timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1e3),
           // First-time misses only; the "retry what I missed" copies are not new misses.
           missed: missed.filter((e) => !/-retry\d+$/.test(e.id))
         })
@@ -381,7 +385,7 @@ function LessonScreen({
   } }), !!pop && /* @__PURE__ */ React.createElement(
     Animated.View,
     {
-      key: exercise.id,
+      key: `xp-pop-${exercise.id}`,
       pointerEvents: "none",
       style: [
         styles.pop,

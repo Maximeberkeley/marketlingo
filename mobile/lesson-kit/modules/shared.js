@@ -4,10 +4,10 @@ import { tokens } from "../theme/tokens";
 import { triggerHaptic } from "../../lib/haptics";
 import { playSound } from "../../lib/sounds";
 import { ColorText } from "../components/ColorText";
-import { shortLabel, shortPrompt } from "../text";
-function Prompt({ text, eyebrow }) {
+import { shortLabel, shortText } from "../text";
+function Prompt({ text, eyebrow, maxLength = 120 }) {
   const repeats = !!eyebrow && eyebrow.trim().split(/\s+/)[0].toLowerCase() === text.trim().split(/\s+/)[0].toLowerCase();
-  return /* @__PURE__ */ React.createElement(View, { style: styles.promptWrap }, !!eyebrow && !repeats && /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, shortLabel(eyebrow).toUpperCase()), /* @__PURE__ */ React.createElement(ColorText, { text: shortPrompt(text), style: styles.prompt, maxLength: 120 }));
+  return /* @__PURE__ */ React.createElement(View, { style: styles.promptWrap }, !!eyebrow && !repeats && /* @__PURE__ */ React.createElement(Text, { style: styles.eyebrow }, shortLabel(eyebrow).toUpperCase()), /* @__PURE__ */ React.createElement(ColorText, { text: shortText(text, 2, maxLength), style: styles.prompt, maxLength }));
 }
 function shuffle(arr) {
   const a = [...arr];

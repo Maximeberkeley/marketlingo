@@ -231,6 +231,7 @@ export function LessonKitReader({
         }
         streakDays={streakDays}
         confirmExit={!isReview}
+        isReview={isReview}
       />
     </DeepDiveProvider>
   );

@@ -4,16 +4,16 @@ import { tokens } from '../theme/tokens';
 import { triggerHaptic } from '../../lib/haptics';
 import { playSound } from '../../lib/sounds';
 import { ColorText } from '../components/ColorText';
-import { shortLabel, shortPrompt } from '../text';
+import { shortLabel, shortText } from '../text';
 
 /** Big prompt line used at the top of every game module. */
-export function Prompt({ text, eyebrow }: { text: string; eyebrow?: string }) {
+export function Prompt({ text, eyebrow, maxLength = 120 }: { text: string; eyebrow?: string; maxLength?: number }) {
   // "Match the pairs" above "Match each term..." says the same thing twice.
   const repeats = !!eyebrow && eyebrow.trim().split(/\s+/)[0].toLowerCase() === text.trim().split(/\s+/)[0].toLowerCase();
   return (
     <View style={styles.promptWrap}>
       {!!eyebrow && !repeats && <Text style={styles.eyebrow}>{shortLabel(eyebrow).toUpperCase()}</Text>}
-      <ColorText text={shortPrompt(text)} style={styles.prompt} maxLength={120} />
+      <ColorText text={shortText(text, 2, maxLength)} style={styles.prompt} maxLength={maxLength} />
     </View>
   );
 }

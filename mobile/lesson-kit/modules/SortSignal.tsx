@@ -34,6 +34,8 @@ export function SortSignal({ exercise, phase, onChange }: ExerciseProps<SortSign
   const itemIndex = order[cursor];
   const item = exercise.items[itemIndex];
   const done = cursor >= order.length;
+  // Reopened with Back after it was graded: the card remounts unsorted, so show the finished sort instead of a dead "Drag me" card.
+  const reviewing = phase === 'feedback' && placed.length === 0;
   const phaseRef = useRef(phase);
   const doneRef = useRef(false);
   const itemRef = useRef(item);
@@ -129,7 +131,7 @@ export function SortSignal({ exercise, phase, onChange }: ExerciseProps<SortSign
       <Prompt eyebrow="Sort the signal" text={exercise.prompt} />
 
       <View style={styles.stage}>
-        {!done && item ? (
+        {!done && !reviewing && item ? (
           // Shake runs on the native driver and drag on JS: keep them on separate views,
           // because mixing both drivers in one transform crashes release builds.
           <Animated.View style={{ transform: [{ translateX }] }}>
@@ -151,7 +153,7 @@ export function SortSignal({ exercise, phase, onChange }: ExerciseProps<SortSign
         ) : (
           <View style={styles.cardDone}>
             <Text style={styles.cardDoneText}>
-              {wrongs === 0 ? 'Clean sweep — every call was right.' : 'All sorted.'}
+              {wrongs === 0 && !reviewing ? 'Clean sweep — every call was right.' : 'All sorted.'}
             </Text>
           </View>
         )}
@@ -161,7 +163,7 @@ export function SortSignal({ exercise, phase, onChange }: ExerciseProps<SortSign
 
       <View style={styles.buckets}>
         {exercise.buckets.map((b, i) => {
-          const count = placed.filter(p => p === i).length;
+          const count = reviewing ? exercise.items.filter(it => it.bucket === i).length : placed.filter(p => p === i).length;
           const active = hover === i;
           return (
             <View
@@ -180,7 +182,7 @@ export function SortSignal({ exercise, phase, onChange }: ExerciseProps<SortSign
       </View>
 
       <Text style={styles.progress}>
-        {Math.min(cursor, order.length)} / {order.length} sorted
+        {reviewing ? order.length : Math.min(cursor, order.length)} / {order.length} sorted
       </Text>
     </View>
   );
