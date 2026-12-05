@@ -26,6 +26,7 @@ function SortSignal({ exercise, phase, onChange }) {
   const itemIndex = order[cursor];
   const item = exercise.items[itemIndex];
   const done = cursor >= order.length;
+  const reviewing = phase === "feedback" && placed.length === 0;
   const phaseRef = useRef(phase);
   const doneRef = useRef(false);
   const itemRef = useRef(item);
@@ -106,7 +107,7 @@ function SortSignal({ exercise, phase, onChange }) {
       onPanResponderTerminationRequest: () => false
     })
   ).current;
-  return /* @__PURE__ */ React.createElement(View, { style: styles.wrap }, /* @__PURE__ */ React.createElement(Prompt, { eyebrow: "Sort the signal", text: exercise.prompt }), /* @__PURE__ */ React.createElement(View, { style: styles.stage }, !done && item ? (
+  return /* @__PURE__ */ React.createElement(View, { style: styles.wrap }, /* @__PURE__ */ React.createElement(Prompt, { eyebrow: "Sort the signal", text: exercise.prompt }), /* @__PURE__ */ React.createElement(View, { style: styles.stage }, !done && !reviewing && item ? (
     // Shake runs on the native driver and drag on JS: keep them on separate views,
     // because mixing both drivers in one transform crashes release builds.
     /* @__PURE__ */ React.createElement(Animated.View, { style: { transform: [{ translateX }] } }, /* @__PURE__ */ React.createElement(
@@ -125,8 +126,8 @@ function SortSignal({ exercise, phase, onChange }) {
       /* @__PURE__ */ React.createElement(ColorText, { text: item.text, style: styles.cardText, maxSentences: 1, maxLength: 90 }),
       /* @__PURE__ */ React.createElement(Text, { style: styles.hint }, "Drag me")
     ))
-  ) : /* @__PURE__ */ React.createElement(View, { style: styles.cardDone }, /* @__PURE__ */ React.createElement(Text, { style: styles.cardDoneText }, wrongs === 0 ? "Clean sweep \u2014 every call was right." : "All sorted."))), !!why && /* @__PURE__ */ React.createElement(Text, { style: styles.why }, why), /* @__PURE__ */ React.createElement(View, { style: styles.buckets }, exercise.buckets.map((b, i) => {
-    const count = placed.filter((p) => p === i).length;
+  ) : /* @__PURE__ */ React.createElement(View, { style: styles.cardDone }, /* @__PURE__ */ React.createElement(Text, { style: styles.cardDoneText }, wrongs === 0 && !reviewing ? "Clean sweep \u2014 every call was right." : "All sorted."))), !!why && /* @__PURE__ */ React.createElement(Text, { style: styles.why }, why), /* @__PURE__ */ React.createElement(View, { style: styles.buckets }, exercise.buckets.map((b, i) => {
+    const count = reviewing ? exercise.items.filter((it) => it.bucket === i).length : placed.filter((p) => p === i).length;
     const active = hover === i;
     return /* @__PURE__ */ React.createElement(
       View,
@@ -141,7 +142,7 @@ function SortSignal({ exercise, phase, onChange }) {
       /* @__PURE__ */ React.createElement(Text, { style: [styles.bucketLabel, active && styles.bucketLabelActive] }, shortLabel(b)),
       /* @__PURE__ */ React.createElement(Text, { style: styles.bucketCount }, count > 0 ? `${count}` : "")
     );
-  })), /* @__PURE__ */ React.createElement(Text, { style: styles.progress }, Math.min(cursor, order.length), " / ", order.length, " sorted"));
+  })), /* @__PURE__ */ React.createElement(Text, { style: styles.progress }, reviewing ? order.length : Math.min(cursor, order.length), " / ", order.length, " sorted"));
 }
 const styles = StyleSheet.create({
   wrap: { flex: 1 },

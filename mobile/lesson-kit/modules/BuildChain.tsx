@@ -30,6 +30,8 @@ export function BuildChain({ exercise, phase, onChange }: ExerciseProps<BuildCha
   }, [exercise.id]);
 
   const complete = used.length === exercise.steps.length;
+  // Reopened with Back after it was graded: the card remounts empty, so show the finished chain, not blank slots.
+  const placed = phase === 'feedback' && used.length === 0 ? exercise.steps.map((_, i) => i) : used;
 
   useEffect(() => {
     if (!complete) return;
@@ -61,13 +63,13 @@ export function BuildChain({ exercise, phase, onChange }: ExerciseProps<BuildCha
 
       <Animated.View style={[styles.chain, { transform: [{ scale }] }]}>
         {exercise.steps.map((_, slot) => {
-          const filled = slot < used.length;
+          const filled = slot < placed.length;
           return (
             <View key={slot} style={styles.slotRow}>
               <View style={[styles.slot, filled && styles.slotFilled]}>
                 <Text style={[styles.slotNum, filled && styles.slotNumFilled]}>{slot + 1}</Text>
                 <ColorText
-                  text={filled ? exercise.steps[used[slot]] : slot === 0 ? 'Starts here' : slot === exercise.steps.length - 1 ? 'Ends here' : 'Next'}
+                  text={filled ? exercise.steps[placed[slot]] : slot === 0 ? 'Starts here' : slot === exercise.steps.length - 1 ? 'Ends here' : 'Next'}
                   style={[styles.slotText, filled && styles.slotTextFilled]}
                   maxSentences={10000}
                   maxLength={1000000}
@@ -96,7 +98,7 @@ export function BuildChain({ exercise, phase, onChange }: ExerciseProps<BuildCha
 
       <Animated.View style={[styles.bank, { transform: [{ translateX }] }]}>
         {bank.map(({ label, i }) => {
-          const spent = used.includes(i);
+          const spent = placed.includes(i);
           return (
             <TouchableOpacity
               key={i}
