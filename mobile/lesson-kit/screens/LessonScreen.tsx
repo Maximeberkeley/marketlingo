@@ -428,7 +428,9 @@ export function LessonScreen({
 
       {!!pop && (
         <Animated.View
-          key={exercise.id}
+          // Not the bare exercise id: the feedback footer below is a sibling keyed by it, and
+          // duplicate sibling keys left stale "+XP" pops stuck on screen for the rest of the lesson.
+          key={`xp-pop-${exercise.id}`}
           pointerEvents="none"
           style={[
             styles.pop,

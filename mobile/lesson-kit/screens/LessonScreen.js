@@ -381,7 +381,7 @@ function LessonScreen({
   } }), !!pop && /* @__PURE__ */ React.createElement(
     Animated.View,
     {
-      key: exercise.id,
+      key: `xp-pop-${exercise.id}`,
       pointerEvents: "none",
       style: [
         styles.pop,
