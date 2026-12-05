@@ -16,6 +16,9 @@ function fmt(n: number, unit?: string) {
   return unit ? `${s}${unit.length <= 2 ? unit : ' ' + unit}` : s;
 }
 
+/** Room for a setup sentence and its question, e.g. "A cache hit costs 0.1 times... what do a million cached tokens cost, in cents?" */
+export const NUMBER_SENSE_PROMPT_MAX = 160;
+
 /** Number Sense — drag the dial, then watch the real number land. */
 export function NumberSense({ exercise, phase, onChange }: ExerciseProps<NumberSenseExercise>) {
   const [width, setWidth] = useState(0);
@@ -87,7 +90,8 @@ export function NumberSense({ exercise, phase, onChange }: ExerciseProps<NumberS
 
   return (
     <View style={styles.wrap}>
-      <Prompt eyebrow="Number sense" text={exercise.prompt} />
+      {/* A setup sentence plus the question: the usual 120-character cut dropped the question itself. */}
+      <Prompt eyebrow="Number sense" text={exercise.prompt} maxLength={NUMBER_SENSE_PROMPT_MAX} />
 
       <View style={styles.readoutWrap}>
         <Text style={styles.readout}>
