@@ -10,11 +10,11 @@ import { ADVENT, AdventDoor, AdventGot, DoorState, adventLine, adventRunning, do
 import { STREAK_FREEZE_ID, cosmetic } from '../lib/shopCatalog';
 import { useAdvent } from '../hooks/useAdvent';
 import { useShop } from '../hooks/useShop';
-import { ADVENT_GOLD, ADVENT_NIGHT } from '../components/shop/AdventCard';
 import { ItemArt, ShopIcon } from '../components/shop/ItemArt';
 import { LeoAvatar } from '../components/shop/LeoAvatar';
 import { Flask } from '../components/shop/ShopKit';
-import { Float, Pop, PressScale, useReduceMotion } from '../components/shop/Motion';
+import { Float, Pop, PressScale, Rise, useReduceMotion } from '../components/shop/Motion';
+import { ConfettiBurst, GiftFace, LightString, SnowDrift, Snowfall, Wiggle, XMAS } from '../components/shop/Festive';
 import { Sunburst, Twinkles } from '../components/shop/Scene';
 import { ChunkyButton } from '../components/social/ChunkyButton';
 
@@ -30,7 +30,7 @@ function Prize({ door, size }: { door: AdventDoor; size: number }) {
   if (!door.items.length) {
     return (
       <View style={{ alignItems: 'center' }}>
-        <Flask size={size * 0.42} color={ADVENT_GOLD} />
+        <Flask size={size * 0.42} color={XMAS.gold} />
         <Text maxFontSizeMultiplier={1.1} style={{ fontSize: size * 0.24, fontWeight: '900', color: '#FFFFFF' }}>{`+${door.xp}`}</Text>
       </View>
     );
@@ -44,82 +44,97 @@ function Prize({ door, size }: { door: AdventDoor; size: number }) {
   return item ? <ItemArt item={item} size={size * 0.86} showTag={false} /> : null;
 }
 
-/** One door on the calendar: shut and dim before its day, gold and bobbing when it can be opened, open after. */
+/** One door on the calendar: a wrapped gift, dim before its day, rocking when it can be opened, unwrapped after. */
 function Door({ door, state, width, height, onPress }: { door: AdventDoor; state: DoorState; width: number; height: number; onPress: () => void }) {
   const last = isLastDoor(door.day);
   const n = doorNumber(door.day);
   const label = state === 'opened' ? `Door ${n}, opened` : state === 'ready' ? `Door ${n}, ready to open` : `Door ${n}, opens December ${n}`;
-  const body = (
-    <View style={[styles.door, { width, height }, state === 'ready' && styles.doorReady, state === 'opened' && styles.doorOpened, last && state !== 'opened' && styles.doorLast]}>
-      {state === 'opened' ? (
-        <Prize door={door} size={Math.min(width, height)} />
-      ) : (
-        <>
-          <Text maxFontSizeMultiplier={1.1} style={[styles.doorNum, last && { fontSize: 44 }, state === 'ready' && { color: '#0B1E4B' }]}>{n}</Text>
-          {state === 'locked'
-            ? <Feather name="lock" size={14} color="rgba(255,255,255,0.55)" style={{ marginTop: 2 }} />
-            : <Text maxFontSizeMultiplier={1.1} style={styles.doorOpen}>OPEN</Text>}
-          {last && <Text maxFontSizeMultiplier={1.2} style={[styles.lastHint, state === 'ready' && { color: '#0B1E4B' }]}>The big one</Text>}
-        </>
-      )}
+  const body = state === 'opened' ? (
+    <View style={[styles.opened, { width, height }]}>
+      <Prize door={door} size={Math.min(width, height)} />
+      <View style={styles.tick}><Feather name="check" size={11} color="#FFFFFF" /></View>
     </View>
+  ) : (
+    <GiftFace w={width} h={height} n={n} last={last} dim={state === 'locked'} open={state === 'ready'} note={last ? 'The big one' : undefined} />
   );
   return (
     <PressScale onPress={onPress} accessibilityLabel={label}>
-      {state === 'ready' ? <Float distance={3} phase={(n % 5) * 0.2}>{body}</Float> : body}
+      {state === 'ready' ? <Wiggle phase={(n % 4) * 260}>{body}</Wiggle> : body}
     </PressScale>
   );
 }
 
-/** The opening: the door swings on its hinge, light bursts out, and the prize pops. */
+/** The opening: the gift shakes, its door swings on the hinge, light and confetti burst out, and the prize pops. */
 function Opening({ door, got, busy, error, onDone, onWear }: {
   door: AdventDoor; got: AdventGot | null; busy: boolean; error: string | null; onDone: () => void; onWear: (() => void) | null;
 }) {
   const reduce = useReduceMotion();
   const swing = useRef(new Animated.Value(0)).current;
-  const { width } = useWindowDimensions();
+  const shake = useRef(new Animated.Value(0)).current;
+  const { width, height } = useWindowDimensions();
   const size = Math.min(width - 96, 260);
   const revealed = !!got;
+  const [burst, setBurst] = useState(false);
+
+  // While the server answers, the gift trembles.
+  useEffect(() => {
+    if (reduce || revealed || error) return;
+    const step = (to: number) => Animated.timing(shake, { toValue: to, duration: 70, easing: Easing.inOut(Easing.quad), useNativeDriver: true });
+    const loop = Animated.loop(Animated.sequence([step(1), step(-1), step(1), step(-1), step(0), Animated.delay(260)]));
+    loop.start();
+    return () => loop.stop();
+  }, [reduce, revealed, error, shake]);
 
   useEffect(() => {
     if (!revealed) return;
-    if (reduce) { swing.setValue(1); return; }
-    Animated.timing(swing, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [revealed, reduce, swing]);
+    if (reduce) { swing.setValue(1); setBurst(true); return; }
+    const step = (to: number) => Animated.timing(shake, { toValue: to, duration: 60, easing: Easing.inOut(Easing.quad), useNativeDriver: true });
+    Animated.sequence([
+      step(1), step(-1), step(1), step(0),
+      Animated.timing(swing, { toValue: 1, duration: 620, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+    ]).start();
+    const t = setTimeout(() => setBurst(true), 420);
+    return () => clearTimeout(t);
+  }, [revealed, reduce, swing, shake]);
 
   const n = doorNumber(door.day);
   const names = (got?.items ?? []).map(id => (id === STREAK_FREEZE_ID ? 'Streak Freeze' : cosmetic(id)?.name ?? 'A gift'));
   const title = !got ? `Door ${n}` : names.length ? names.join(' and ') : `+${fmt(got.xp)} XP`;
-  const sub = !got ? (busy ? 'Opening...' : '') :
+  const sub = !got ? (busy ? 'Unwrapping...' : '') :
     got.swapped.length ? `You already own ${got.swapped.length > 1 ? 'these' : 'this'}, so here is ${fmt(got.xp)} XP instead.` :
     names.length ? (got.xp > 0 ? `Plus ${fmt(got.xp)} XP to spend.` : 'Yours to keep.') : 'XP to spend in the Shop.';
 
   return (
     <View style={styles.overlay}>
+      <LinearGradient colors={XMAS.night} style={StyleSheet.absoluteFill} />
+      <Snowfall w={width} h={height} count={18} />
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        {revealed && <Sunburst size={size * 2.1} cx={size / 2} cy={size / 2} color="#FDE68A" opacity={0.55} period={18000} />}
+        {revealed && <Sunburst size={size * 2.3} cx={size / 2} cy={size / 2} color="#FDE68A" opacity={0.6} period={16000} />}
         <View style={[styles.frame, { width: size, height: size }]}>
-          {revealed && <Pop delay={reduce ? 0 : 260}><Prize door={{ ...door, xp: got!.xp, items: got!.items }} size={size} /></Pop>}
+          {revealed && <Pop delay={reduce ? 0 : 520}><Prize door={{ ...door, xp: got!.xp, items: got!.items }} size={size} /></Pop>}
         </View>
+        <ConfettiBurst fire={burst} size={size} />
         <Animated.View
           pointerEvents="none"
-          style={[styles.leaf, { width: size, height: size, opacity: swing.interpolate({ inputRange: [0, 0.85, 1], outputRange: [1, 1, 0] }), transform: [
-            { perspective: 900 }, { translateX: -size / 2 },
+          style={{ position: 'absolute', width: size, height: size, opacity: swing.interpolate({ inputRange: [0, 0.85, 1], outputRange: [1, 1, 0] }), transform: [
+            { perspective: 900 },
+            { rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-4deg', '4deg'] }) },
+            { translateX: -size / 2 },
             { rotateY: swing.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-105deg'] }) },
             { translateX: size / 2 },
-          ] }]}
+          ] }}
         >
-          <Text maxFontSizeMultiplier={1.1} style={styles.leafNum}>{n}</Text>
-          <View style={styles.knob} />
+          <GiftFace w={size} h={size} n={n} last={isLastDoor(door.day)} radius={28} />
         </Animated.View>
       </View>
-      <Text maxFontSizeMultiplier={1.2} style={styles.gotTitle}>{title}</Text>
+      {revealed ? <Pop delay={reduce ? 0 : 700}><Text maxFontSizeMultiplier={1.2} style={styles.gotTitle}>{title}</Text></Pop>
+        : <Text maxFontSizeMultiplier={1.2} style={styles.gotTitle}>{title}</Text>}
       {error ? <Text maxFontSizeMultiplier={1.3} style={styles.gotSub}>{ERRORS[error] ?? 'That did not go through. Try again.'}</Text>
         : sub ? <Text maxFontSizeMultiplier={1.3} style={styles.gotSub}>{sub}</Text> : null}
       {(revealed || error) && (
         <View style={styles.gotButtons}>
           {onWear && revealed && <ChunkyButton label="Wear it now" tone="gold" onPress={onWear} height={52} haptic />}
-          <ChunkyButton label={error ? 'Close' : onWear ? 'Later' : 'Nice'} onPress={onDone} height={52} />
+          <ChunkyButton label={error ? 'Close' : onWear ? 'Later' : 'Merry!'} onPress={onDone} height={52} />
         </View>
       )}
     </View>
@@ -129,7 +144,7 @@ function Opening({ door, got, busy, error, onDone, onWear }: {
 /** The Advent calendar: 13 doors, December 12 to 24. Missed doors stay openable until the calendar closes. */
 export default function AdventScreen() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const advent = useAdvent();
   const shop = useShop();
   const [today, setToday] = useState(() => localDateString());
@@ -179,32 +194,49 @@ export default function AdventScreen() {
 
   return (
     <View style={styles.root}>
-      <LinearGradient colors={ADVENT_NIGHT} style={StyleSheet.absoluteFill} />
-      <Twinkles w={width} h={520} color="#FDE68A" />
+      <LinearGradient colors={XMAS.night} style={StyleSheet.absoluteFill} />
+      <Twinkles w={width} h={420} color="#FDE68A" points={STARS} />
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
           <Feather name="x" size={22} color="#FFFFFF" />
         </TouchableOpacity>
-        <View style={styles.count}><Text maxFontSizeMultiplier={1.2} style={styles.countText}>{`${openedCount} / ${ADVENT.doors.length}`}</Text></View>
+        <View style={styles.count} accessibilityLabel={`${openedCount} of ${ADVENT.doors.length} doors opened`}>
+          <ShopIcon id="gift-box" size={18} />
+          <Text maxFontSizeMultiplier={1.2} style={styles.countText}>{`${openedCount} / ${ADVENT.doors.length}`}</Text>
+        </View>
       </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 28 }} showsVerticalScrollIndicator={false}>
-        <Text maxFontSizeMultiplier={1.2} style={styles.kicker}>DEC 12 TO 24</Text>
-        <Text maxFontSizeMultiplier={1.2} style={styles.title}>Advent calendar</Text>
-        <Text maxFontSizeMultiplier={1.3} style={styles.sub}>{note ?? adventLine(today, openedCount, ready.length)}</Text>
-        <View style={[styles.grid, { gap }]}>
-          {small.map(d => <Door key={d.day} door={d} state={doorState(d.day, today, advent.isOpened)} width={cell} height={cell} onPress={() => { void press(d); }} />)}
+      <LightString w={width} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20 }} showsVerticalScrollIndicator={false}>
+        <Rise index={0} style={styles.hero}>
+          <Float distance={5}><LeoAvatar look={REINDEER} size={104} bg="transparent" /></Float>
+          <Text maxFontSizeMultiplier={1.2} style={styles.kicker}>DEC 12 TO 24</Text>
+          <Text maxFontSizeMultiplier={1.2} style={styles.title}>Advent calendar</Text>
+          <Text maxFontSizeMultiplier={1.3} style={styles.sub}>{note ?? adventLine(today, openedCount, ready.length)}</Text>
+        </Rise>
+        <View style={[styles.grid, { gap, rowGap: gap + 10 }]}>
+          {small.map((d, i) => (
+            <Rise key={d.day} index={1 + Math.floor(i / 3)}>
+              <Door door={d} state={doorState(d.day, today, advent.isOpened)} width={cell} height={cell} onPress={() => { void press(d); }} />
+            </Rise>
+          ))}
         </View>
-        <View style={{ marginTop: gap }}>
+        <Rise index={5} style={{ marginTop: gap + 14 }}>
           <Door door={last} state={doorState(last.day, today, advent.isOpened)} width={width - 40} height={Math.round(cell * 1.35)} onPress={() => { void press(last); }} />
-        </View>
+        </Rise>
         <Text maxFontSizeMultiplier={1.3} style={styles.rule}>
           One door a day. Missed one? Open it any day until December 24. Door 24 holds the Angel wings and the Sun diamond necklace.
         </Text>
+        <View style={{ marginHorizontal: -20, marginTop: 6 }}>
+          <SnowDrift w={width} />
+          <View style={{ height: insets.bottom + 10, backgroundColor: XMAS.snow }} />
+        </View>
       </ScrollView>
+      <Snowfall w={width} h={height} count={24} />
 
       <Modal visible={!!active} transparent animationType="fade" onRequestClose={() => setActive(null)}>
         {active && (
           <Opening
+            key={active.day}
             door={active} got={got} busy={busy} error={error}
             onDone={() => setActive(null)}
             onWear={wearable.length ? () => { void wear(); } : null}
@@ -215,29 +247,25 @@ export default function AdventScreen() {
   );
 }
 
+const REINDEER = { hat: 'holiday-antlers', glasses: 'reindeer-nose', outfit: 'holiday-collar' };
+const STARS: [number, number, number][] = [[0.08, 0.3, 12], [0.92, 0.22, 16], [0.2, 0.62, 9], [0.86, 0.6, 11], [0.5, 0.12, 8], [0.7, 0.9, 10]];
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: ADVENT_NIGHT[1] },
+  root: { flex: 1, backgroundColor: XMAS.night[2] },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 6 },
   close: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-  count: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.14)' },
+  count: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.14)' },
   countText: { fontSize: 14, fontWeight: '900', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
-  kicker: { fontSize: 12, fontWeight: '900', letterSpacing: 1.4, color: ADVENT_GOLD, textAlign: 'center', marginTop: 4 },
+  hero: { alignItems: 'center', marginTop: -6 },
+  kicker: { fontSize: 12, fontWeight: '900', letterSpacing: 1.4, color: XMAS.gold, textAlign: 'center', marginTop: 2 },
   title: { fontSize: 30, fontWeight: '900', color: '#FFFFFF', textAlign: 'center', marginTop: 2 },
-  sub: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.9)', textAlign: 'center', marginTop: 4, marginBottom: 18, minHeight: 20 },
+  sub: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.9)', textAlign: 'center', marginTop: 4, marginBottom: 24, minHeight: 20 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  door: { borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 2, borderBottomWidth: 5, borderColor: 'rgba(255,255,255,0.2)' },
-  doorReady: { backgroundColor: ADVENT_GOLD, borderColor: '#B45309' },
-  doorOpened: { backgroundColor: 'rgba(134,239,172,0.16)', borderColor: 'rgba(134,239,172,0.6)', borderBottomWidth: 2 },
-  doorLast: { borderColor: ADVENT_GOLD },
-  doorNum: { fontSize: 30, fontWeight: '900', color: 'rgba(255,255,255,0.8)' },
-  doorOpen: { fontSize: 11, fontWeight: '900', letterSpacing: 1, color: '#0B1E4B', marginTop: 1 },
-  lastHint: { fontSize: 13, fontWeight: '800', color: ADVENT_GOLD, marginTop: 4 },
-  rule: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 20 },
-  overlay: { flex: 1, backgroundColor: 'rgba(6,14,40,0.94)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
-  frame: { position: 'absolute', borderRadius: 28, backgroundColor: '#12296B', borderWidth: 3, borderColor: ADVENT_GOLD, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  leaf: { position: 'absolute', borderRadius: 28, backgroundColor: ADVENT_GOLD, borderWidth: 3, borderColor: '#B45309', alignItems: 'center', justifyContent: 'center' },
-  leafNum: { fontSize: 96, fontWeight: '900', color: '#0B1E4B' },
-  knob: { position: 'absolute', right: 18, top: '50%', width: 16, height: 16, borderRadius: 8, backgroundColor: '#B45309' },
+  opened: { borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 2, borderColor: 'rgba(251,191,36,0.55)', borderStyle: 'dashed' },
+  tick: { position: 'absolute', top: 6, right: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: XMAS.green, alignItems: 'center', justifyContent: 'center' },
+  rule: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 22 },
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
+  frame: { position: 'absolute', borderRadius: 28, backgroundColor: '#12296B', borderWidth: 3, borderColor: XMAS.gold, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   gotTitle: { fontSize: 26, fontWeight: '900', color: '#FFFFFF', textAlign: 'center', marginTop: 28 },
   gotSub: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.88)', textAlign: 'center', marginTop: 6 },
   gotButtons: { alignSelf: 'stretch', gap: 10, marginTop: 26 },

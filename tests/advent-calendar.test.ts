@@ -127,3 +127,25 @@ describe('Advent calendar: the server', () => {
     expect(read('mobile/app/advent.tsx')).toContain('advent.open(door.day)');
   });
 });
+
+describe('Advent calendar: the Christmas dressing', () => {
+  const festive = read('mobile/components/shop/Festive.tsx');
+  const screen = read('mobile/app/advent.tsx');
+
+  it('dresses the calendar with snow, lights, gift doors and confetti', () => {
+    for (const piece of ['<Snowfall', '<LightString', '<SnowDrift', '<GiftFace', '<ConfettiBurst', '<Wiggle']) expect(screen, piece).toContain(piece);
+    expect(read('mobile/components/shop/AdventCard.tsx')).toContain('<LightString');
+  });
+
+  it('rests every loop when the phone asks for reduced motion, and animates transforms and opacity only', () => {
+    expect(festive.match(/useMotionOff\(\)/g)!.length).toBeGreaterThanOrEqual(3);
+    expect(festive).toContain('if (!fire || reduce) return null;');
+    expect(festive).not.toContain('useNativeDriver: false');
+    expect(screen).toContain('if (reduce) { swing.setValue(1); setBurst(true); return; }');
+  });
+
+  it('draws the dressing in code, with no new art files', () => {
+    expect(festive).not.toMatch(/require\(/);
+  });
+});
+
