@@ -160,6 +160,15 @@ const BY_ID = new Map(COSMETICS.map((c) => [c.id, c]));
 const cosmetic = (id) => id ? BY_ID.get(id) : void 0;
 const priceOf = (c) => c.acquisition === "purchase" ? c.price ?? RARITY_PRICE[c.rarity] : null;
 const bundleFullPrice = (b) => b.items.reduce((sum, id) => sum + (priceOf(BY_ID.get(id)) ?? 0), 0);
+function bundlePriceFor(b, owns) {
+  const full = bundleFullPrice(b);
+  const missingIds = b.items.filter((id) => !owns(id));
+  const missing = missingIds.reduce((sum, id) => sum + (priceOf(BY_ID.get(id)) ?? 0), 0);
+  const ownedCount = b.items.length - missingIds.length;
+  if (full <= 0 || missing >= full) return { price: b.price, was: full, ownedCount };
+  if (missing <= 0) return { price: 0, was: 0, ownedCount };
+  return { price: Math.max(5, Math.round(b.price * missing / full / 5) * 5), was: missing, ownedCount };
+}
 const collectionOf = (id) => COLLECTIONS.find((c) => c.id === id);
 export {
   BUNDLES,
@@ -180,6 +189,7 @@ export {
   STREAK_FREEZE_PRICE,
   WARDROBE_SLOTS,
   bundleFullPrice,
+  bundlePriceFor,
   collectionOf,
   cosmetic,
   priceOf

@@ -20,7 +20,7 @@ import {
   RARITY_LABEL,
   SLOT_LABEL,
   STREAK_FREEZE_ID,
-  bundleFullPrice,
+  bundlePriceFor,
   cosmetic,
   priceOf
 } from "../../lib/shopCatalog";
@@ -87,7 +87,7 @@ function ShopScreen() {
       showsVerticalScrollIndicator: false,
       refreshControl: /* @__PURE__ */ React.createElement(RefreshControl, { refreshing, onRefresh, tintColor: COLORS.accent })
     },
-    feature && /* @__PURE__ */ React.createElement(Rise, { index: 0, style: styles.pad }, /* @__PURE__ */ React.createElement(PromoCard, { feature, owned: feature.kind === "item" ? shop.owns(feature.item.id) : feature.bundle.items.every(shop.owns), look: shop.look })),
+    feature && /* @__PURE__ */ React.createElement(Rise, { index: 0, style: styles.pad }, /* @__PURE__ */ React.createElement(PromoCard, { feature, owned: feature.kind === "item" ? shop.owns(feature.item.id) : feature.bundle.items.every(shop.owns), look: shop.look, owns: shop.owns })),
     toClaim.length > 0 && /* @__PURE__ */ React.createElement(Rise, { index: 3, style: styles.section }, /* @__PURE__ */ React.createElement(SectionHead, { title: "One-time rewards" }), /* @__PURE__ */ React.createElement(View, { style: styles.pad }, toClaim.map((c, i) => /* @__PURE__ */ React.createElement(View, { key: c.id, style: [styles.claimRow, i > 0 && styles.claimBorder] }, /* @__PURE__ */ React.createElement(ItemArt, { item: c, size: 48, showTag: false }), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.claimTitle, numberOfLines: 1 }, c.name), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.claimSub, numberOfLines: 1 }, "Earned \xB7 ", c.rule)), /* @__PURE__ */ React.createElement(
       TouchableOpacity,
       {
@@ -120,9 +120,9 @@ function ShopScreen() {
       const ready = b.items.every(hasArt);
       const wear = Object.fromEntries(b.items.filter(hasArt).map((id) => [cosmetic(id).slot, id]));
       const owned = b.items.every(shop.owns);
-      const full = bundleFullPrice(b);
-      const save = Math.round((1 - b.price / full) * 100);
-      return /* @__PURE__ */ React.createElement(PressScale, { key: b.id, onPress: () => open(`/shop-item?bundle=${b.id}`), style: styles.bundleTile, accessibilityLabel: b.name }, /* @__PURE__ */ React.createElement(View, { style: styles.bundleArt }, /* @__PURE__ */ React.createElement(SceneBackdrop, { theme: b.collection in SCENES ? b.collection : "promo", sceneId: b.collection }), /* @__PURE__ */ React.createElement(Sunburst, { size: 320, cx: 138, cy: 70, color: "#FFFFFF", opacity: 0.35 }), /* @__PURE__ */ React.createElement(Twinkles, { w: 276, h: 128, color: "#FFFFFF", points: [[0.2, 0.3, 12], [0.8, 0.25, 14], [0.7, 0.8, 9]] }), /* @__PURE__ */ React.createElement(Float, { distance: 4, style: { position: "absolute", left: 138 - 70, top: 128 - 140 * 0.955 + 4 } }, /* @__PURE__ */ React.createElement(LeoAvatar, { look: { hat: "", ...wear }, size: 140, crop: false })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.bundleCount }, b.items.length, " pieces"), /* @__PURE__ */ React.createElement(View, { style: styles.saveBadge }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.offText }, "Save ", save, "%"))), /* @__PURE__ */ React.createElement(View, { style: styles.tileBody }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.tileTitle }, b.name), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.tileSub, numberOfLines: 1 }, b.line), owned ? /* @__PURE__ */ React.createElement(View, { style: styles.ownedPill }, /* @__PURE__ */ React.createElement(Feather, { name: "check", size: 13, color: COLORS.success }), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.ownedText }, "Owned")) : ready ? /* @__PURE__ */ React.createElement(PriceButton, { price: b.price, was: full, onPress: () => open(`/shop-item?bundle=${b.id}`), height: 42, style: { marginTop: 10 } }) : /* @__PURE__ */ React.createElement(View, { style: [styles.soonPill, { marginTop: 12 }] }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.soonText }, "Coming soon \xB7 ", fmt(b.price), " XP"))));
+      const quote = bundlePriceFor(b, shop.owns);
+      const save = quote.was > 0 ? Math.round((1 - quote.price / quote.was) * 100) : 0;
+      return /* @__PURE__ */ React.createElement(PressScale, { key: b.id, onPress: () => open(`/shop-item?bundle=${b.id}`), style: styles.bundleTile, accessibilityLabel: b.name }, /* @__PURE__ */ React.createElement(View, { style: styles.bundleArt }, /* @__PURE__ */ React.createElement(SceneBackdrop, { theme: b.collection in SCENES ? b.collection : "promo", sceneId: b.collection }), /* @__PURE__ */ React.createElement(Sunburst, { size: 320, cx: 138, cy: 70, color: "#FFFFFF", opacity: 0.35 }), /* @__PURE__ */ React.createElement(Twinkles, { w: 276, h: 128, color: "#FFFFFF", points: [[0.2, 0.3, 12], [0.8, 0.25, 14], [0.7, 0.8, 9]] }), /* @__PURE__ */ React.createElement(Float, { distance: 4, style: { position: "absolute", left: 138 - 70, top: 128 - 140 * 0.955 + 4 } }, /* @__PURE__ */ React.createElement(LeoAvatar, { look: { hat: "", ...wear }, size: 140, crop: false })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.bundleCount }, b.items.length, " pieces"), /* @__PURE__ */ React.createElement(View, { style: styles.saveBadge }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.offText }, "Save ", save, "%"))), /* @__PURE__ */ React.createElement(View, { style: styles.tileBody }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.tileTitle }, b.name), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.tileSub, numberOfLines: 1 }, !owned && quote.ownedCount > 0 ? `You own ${quote.ownedCount} of ${b.items.length}, pay for the rest` : b.line), owned ? /* @__PURE__ */ React.createElement(View, { style: styles.ownedPill }, /* @__PURE__ */ React.createElement(Feather, { name: "check", size: 13, color: COLORS.success }), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.ownedText }, "Owned")) : ready ? /* @__PURE__ */ React.createElement(PriceButton, { price: quote.price, was: quote.was, onPress: () => open(`/shop-item?bundle=${b.id}`), height: 42, style: { marginTop: 10 } }) : /* @__PURE__ */ React.createElement(View, { style: [styles.soonPill, { marginTop: 12 }] }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.soonText }, "Coming soon \xB7 ", fmt(b.price), " XP"))));
     }))),
     /* @__PURE__ */ React.createElement(Rise, { index: 8, style: styles.section }, /* @__PURE__ */ React.createElement(SectionHead, { title: "Perks", sub: "Real help from people who hire.", action: "How it works", onAction: () => open(`/shop-perk?id=${PERKS[0].id}`) }), /* @__PURE__ */ React.createElement(
       Carousel,
@@ -152,16 +152,17 @@ function ShopScreen() {
     !shop.available && shop.ready && /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.offline }, "Buying opens soon. Your XP is safe and keeps growing.")
   ))), /* @__PURE__ */ React.createElement(XPSheet, { visible: xpOpen, onClose: () => setXpOpen(false), inShop: true }));
 }
-function PromoCard({ feature, owned, look }) {
+function PromoCard({ feature, owned, look, owns }) {
   const { width: screen } = useWindowDimensions();
   const W = screen - 40;
   const H = 208;
   const isSet = feature.kind === "bundle";
   const title = isSet ? feature.bundle.name : `Leo's ${feature.item.name.toLowerCase()}`;
   const rarity = isSet ? null : feature.item.rarity;
-  const line = isSet ? `Save ${Math.round((1 - feature.bundle.price / bundleFullPrice(feature.bundle)) * 100)}% on the set` : `${RARITY_LABEL[feature.item.rarity]} ${SLOT_LABEL[feature.item.slot].toLowerCase()}`;
-  const price = isSet ? feature.bundle.price : priceOf(feature.item);
-  const was = isSet ? bundleFullPrice(feature.bundle) : null;
+  const quote = isSet ? bundlePriceFor(feature.bundle, owns ?? (() => false)) : null;
+  const line = isSet ? quote.ownedCount > 0 ? `You own ${quote.ownedCount} of ${feature.bundle.items.length}, pay for the rest` : `Save ${Math.round((1 - quote.price / Math.max(1, quote.was)) * 100)}% on the set` : `${RARITY_LABEL[feature.item.rarity]} ${SLOT_LABEL[feature.item.slot].toLowerCase()}`;
+  const price = isSet ? quote.price : priceOf(feature.item);
+  const was = isSet ? quote.was : null;
   const wear = isSet ? Object.fromEntries(feature.bundle.items.map((id) => [cosmetic(id).slot, id])) : { [feature.item.slot]: feature.item.id };
   const path = isSet ? `/shop-item?bundle=${feature.bundle.id}` : `/shop-item?id=${feature.item.id}`;
   const leo = Math.min(232, W * 0.64);

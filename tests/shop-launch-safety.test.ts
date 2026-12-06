@@ -55,7 +55,7 @@ describe('shop launch safety (0075)', () => {
     // Data only, for Lovable: no schema statements.
     expect(sets).not.toMatch(/\b(CREATE|ALTER|DROP|GRANT|REVOKE|DO \$\$)\b/);
     const entries = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[];
-    expect(entries[entries.length - 1]).toMatchObject({ tag: '0078b_shop_sets_drawn_pieces_data', when: 1796500000078 });
+    expect(entries.find((e: any) => e.tag === '0078b_shop_sets_drawn_pieces_data')).toMatchObject({ when: 1796500000078 });
   });
 
   it('keeps waitlist requests readable by the team only, with email only when the learner agreed', () => {

@@ -11,7 +11,7 @@ import { isDark } from '../../lib/theme';
 import { triggerHaptic } from '../../lib/haptics';
 import {
   BUNDLES, Bundle, COLLECTIONS, COSMETICS, Collection, Cosmetic, PERKS, POWER_UPS, Perk, RARITY_COLOR, RARITY_TILE, RARITY_LABEL,
-  SLOT_LABEL, STREAK_FREEZE_ID, bundleFullPrice, cosmetic, priceOf,
+  SLOT_LABEL, STREAK_FREEZE_ID, bundlePriceFor, cosmetic, priceOf,
 } from '../../lib/shopCatalog';
 import { Feature, formatCountdown, msUntilLocalMidnight, msUntilNextMonday, pickFeature, requirementProgress } from '../../lib/shopEconomy';
 import { hasArt, useShop } from '../../hooks/useShop';
@@ -116,7 +116,7 @@ export default function ShopScreen() {
       >
         {feature && (
           <Rise index={0} style={styles.pad}>
-            <PromoCard feature={feature} owned={feature.kind === 'item' ? shop.owns(feature.item.id) : feature.bundle.items.every(shop.owns)} look={shop.look} />
+            <PromoCard feature={feature} owned={feature.kind === 'item' ? shop.owns(feature.item.id) : feature.bundle.items.every(shop.owns)} look={shop.look} owns={shop.owns} />
           </Rise>
         )}
 
@@ -233,8 +233,9 @@ export default function ShopScreen() {
               const ready = b.items.every(hasArt);
               const wear = Object.fromEntries(b.items.filter(hasArt).map(id => [cosmetic(id)!.slot, id]));
               const owned = b.items.every(shop.owns);
-              const full = bundleFullPrice(b);
-              const save = Math.round((1 - b.price / full) * 100);
+              // Pieces already owned come off the set price (bundlePriceFor), matching what the server charges.
+              const quote = bundlePriceFor(b, shop.owns);
+              const save = quote.was > 0 ? Math.round((1 - quote.price / quote.was) * 100) : 0;
               return (
                 <PressScale key={b.id} onPress={() => open(`/shop-item?bundle=${b.id}`)} style={styles.bundleTile} accessibilityLabel={b.name}>
                   <View style={styles.bundleArt}>
@@ -249,11 +250,11 @@ export default function ShopScreen() {
                   </View>
                   <View style={styles.tileBody}>
                     <Text maxFontSizeMultiplier={1.3} style={styles.tileTitle}>{b.name}</Text>
-                    <Text maxFontSizeMultiplier={1.3} style={styles.tileSub} numberOfLines={1}>{b.line}</Text>
+                    <Text maxFontSizeMultiplier={1.3} style={styles.tileSub} numberOfLines={1}>{!owned && quote.ownedCount > 0 ? `You own ${quote.ownedCount} of ${b.items.length}, pay for the rest` : b.line}</Text>
                     {owned ? (
                       <View style={styles.ownedPill}><Feather name="check" size={13} color={COLORS.success} /><Text maxFontSizeMultiplier={1.3} style={styles.ownedText}>Owned</Text></View>
                     ) : ready ? (
-                      <PriceButton price={b.price} was={full} onPress={() => open(`/shop-item?bundle=${b.id}`)} height={42} style={{ marginTop: 10 }} />
+                      <PriceButton price={quote.price} was={quote.was} onPress={() => open(`/shop-item?bundle=${b.id}`)} height={42} style={{ marginTop: 10 }} />
                     ) : (
                       <View style={[styles.soonPill, { marginTop: 12 }]}><Text maxFontSizeMultiplier={1.3} style={styles.soonText}>Coming soon · {fmt(b.price)} XP</Text></View>
                     )}
@@ -331,16 +332,20 @@ export default function ShopScreen() {
 
 // ── Pieces ───────────────────────────────────────────────────────────────────
 
-function PromoCard({ feature, owned, look }: { feature: Feature; owned: boolean; look: Record<string, string> }) {
+function PromoCard({ feature, owned, look, owns }: { feature: Feature; owned: boolean; look: Record<string, string>; owns?: (id: string) => boolean }) {
   const { width: screen } = useWindowDimensions();
   const W = screen - 40;
   const H = 208;
   const isSet = feature.kind === 'bundle';
   const title = isSet ? feature.bundle.name : `Leo's ${feature.item.name.toLowerCase()}`;
   const rarity = isSet ? null : feature.item.rarity;
-  const line = isSet ? `Save ${Math.round((1 - feature.bundle.price / bundleFullPrice(feature.bundle)) * 100)}% on the set` : `${RARITY_LABEL[feature.item.rarity]} ${SLOT_LABEL[feature.item.slot].toLowerCase()}`;
-  const price = isSet ? feature.bundle.price : priceOf(feature.item)!;
-  const was = isSet ? bundleFullPrice(feature.bundle) : null;
+  // A set shows what it costs this learner: owned pieces come off (bundlePriceFor).
+  const quote = isSet ? bundlePriceFor(feature.bundle, owns ?? (() => false)) : null;
+  const line = isSet
+    ? (quote!.ownedCount > 0 ? `You own ${quote!.ownedCount} of ${feature.bundle.items.length}, pay for the rest` : `Save ${Math.round((1 - quote!.price / Math.max(1, quote!.was)) * 100)}% on the set`)
+    : `${RARITY_LABEL[feature.item.rarity]} ${SLOT_LABEL[feature.item.slot].toLowerCase()}`;
+  const price = isSet ? quote!.price : priceOf(feature.item)!;
+  const was = isSet ? quote!.was : null;
   const wear = isSet ? Object.fromEntries(feature.bundle.items.map(id => [cosmetic(id)!.slot, id])) : { [feature.item.slot]: feature.item.id };
   const path = isSet ? `/shop-item?bundle=${feature.bundle.id}` : `/shop-item?id=${feature.item.id}`;
   const leo = Math.min(232, W * 0.64);
