@@ -123,12 +123,14 @@ describe('Animated Leo rules', () => {
   for (const extension of ['tsx', 'js']) {
     function tourHarness() {
       const h = harness(`mobile/components/onboarding/FeatureTour.${extension}`, {
-        'react-native': { View: 'view', Text: 'text', Modal: 'modal', TouchableOpacity: 'touch',
+        'react-native': { View: 'view', Text: 'text', Modal: 'modal', TouchableOpacity: 'touch', Image: 'image',
           StyleSheet: { create: (value: any) => value }, useWindowDimensions: () => ({ height: 667 }) },
         'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 20, bottom: 0 }) },
         '@expo/vector-icons': { Feather: 'icon' }, '../../lib/constants': { COLORS: {} },
         '../../lib/markets': { getMarketName: () => 'Aerospace' },
         '../mascot/LeoAnimated': { LeoAnimated: 'animated-leo' },
+        '../../lib/goalArt': { goalArt: () => ({ art: 'goal-art' }) },
+        '../../lib/profileArt': { PROFILE_ART: { interviewBrief: 'notes-art' } },
       });
       const props = { visible: true, onComplete: vi.fn() };
       const flatten = (node: any): any[] => !node || typeof node !== 'object' ? [] : Array.isArray(node)
