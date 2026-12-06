@@ -73,7 +73,8 @@ export default function ShopItemScreen() {
   const progress = earnOnly ? requirementProgress(lead.requires, shop.stats) : null;
   // Earn-only items point at the thing that earns them instead of a grey dead end.
   const weeklyGoal = !!lead.requires && Object.keys(lead.requires).some(k => k.startsWith('weekly'));
-  const earnAction = weeklyGoal ? { label: 'Go to the Weekly Case', path: '/weekly-case' } : { label: "Do today's lesson", path: '/(tabs)/home' };
+  const adventGoal = !!lead.requires?.advent;
+  const earnAction = adventGoal ? { label: 'Open the Advent calendar', path: '/advent' } : weeklyGoal ? { label: 'Go to the Weekly Case', path: '/weekly-case' } : { label: "Do today's lesson", path: '/(tabs)/home' };
   const deal = !bundle && !isLook && params.deal ? todaysPrice(shop, lead.id).deal : null;
   // A look costs only the pieces not owned yet.
   const toBuy = isLook ? parts.filter(p => !shop.owns(p.id)) : parts;

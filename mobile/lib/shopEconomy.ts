@@ -186,6 +186,8 @@ export interface Progress { met: boolean; current: number; target: number; label
 /** Progress toward an item's requirements; the first unmet one is the one to show. */
 export function requirementProgress(req: Requirements | undefined, s: EarnStats): Progress {
   const checks: Progress[] = [];
+  // A calendar prize is never "met" by a number: only its door gives it.
+  if (req?.advent) return { met: false, current: 0, target: 1, label: 'Open door 24 of the Advent calendar' };
   if (req?.min_streak_days) checks.push({ met: s.bestStreak >= req.min_streak_days, current: Math.min(s.bestStreak, req.min_streak_days), target: req.min_streak_days, label: `Reach a ${req.min_streak_days}-day streak` });
   if (req?.min_xp_earned) checks.push({ met: s.xpEarned >= req.min_xp_earned, current: Math.min(s.xpEarned, req.min_xp_earned), target: req.min_xp_earned, label: `Earn ${req.min_xp_earned.toLocaleString('en-US')} XP in total` });
   if (req?.weekly_case_submitted_count) {

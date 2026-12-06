@@ -113,10 +113,10 @@ describe('Holly wreath and the champion medal', () => {
     expect(sql).toContain("('holly-wreath', 'cosmetic', 'outfit', 'uncommon', 'Holly wreath', 500, 'purchase'");
     expect(read('mobile/app/shop-item.tsx')).toContain(".slice(0, 3);");
   });
-  it('sells the sun diamond necklace as a rare Royal outfit, paired with the Sapphire tiara both ways', () => {
+  it('keeps the sun diamond necklace a rare Royal outfit, paired with the Sapphire tiara both ways, now an Advent prize', () => {
     const necklace = COSMETICS.find(c => c.id === 'sun-diamond-necklace')!;
-    expect(necklace).toMatchObject({ slot: 'outfit', rarity: 'rare', acquisition: 'purchase', pairsWith: ['sapphire-tiara'] });
-    expect(priceOf(necklace)).toBe(800);
+    expect(necklace).toMatchObject({ slot: 'outfit', rarity: 'rare', acquisition: 'reward', requires: { advent: 'advent-2026' }, pairsWith: ['sapphire-tiara'] });
+    expect(priceOf(necklace)).toBeNull();
     expect(COSMETICS.find(c => c.id === 'sapphire-tiara')!.pairsWith).toContain('sun-diamond-necklace');
     expect(sql).toContain("('sun-diamond-necklace', 'cosmetic', 'outfit', 'rare', 'Sun diamond necklace', 800, 'purchase'");
   });
@@ -174,12 +174,11 @@ describe('Captain hat', () => {
 });
 
 describe('Angel of my Dreams', () => {
-  it('sells angel wings (cape, behind Leo) and the halo at 800 each, and the pack with the necklace at 1,500', () => {
-    expect(COSMETICS.find(c => c.id === 'angel-wings')).toMatchObject({ slot: 'cape', name: 'Angel wings', rarity: 'rare', acquisition: 'purchase' });
+  it('sells the halo at 800, and keeps the angel wings (cape, behind Leo) for the Advent calendar', () => {
+    expect(COSMETICS.find(c => c.id === 'angel-wings')).toMatchObject({ slot: 'cape', name: 'Angel wings', rarity: 'rare', acquisition: 'reward', requires: { advent: 'advent-2026' } });
     expect(COSMETICS.find(c => c.id === 'halo')).toMatchObject({ slot: 'hat', rarity: 'rare', acquisition: 'purchase' });
-    const pack = BUNDLES.find(b => b.id === 'bundle-angel')!;
-    expect(pack).toMatchObject({ name: 'Angel of my Dreams', items: ['angel-wings', 'halo', 'sun-diamond-necklace'], price: 1500 });
-    expect(bundleFullPrice(pack)).toBe(2400);
+    // The set is no longer sold: the wings and the necklace are the calendar's last door.
+    expect(BUNDLES.find(b => b.id === 'bundle-angel')).toBeUndefined();
     expect(avatarLayers({ cape: 'angel-wings', outfit: 'sun-diamond-necklace', hat: 'halo' }, { hasArt: () => true })).toEqual(['angel-wings', 'base', 'sun-diamond-necklace', 'halo']);
   });
 });

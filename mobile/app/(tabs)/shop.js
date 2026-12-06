@@ -36,6 +36,10 @@ import { SHOP_SCENES } from "../../lib/shopArt";
 import { MedalGlint, PODIUM_MEDALS } from "../../components/shop/MedalGlint";
 import { XPSheet } from "../../components/shop/XPSheet";
 import { DoubleXPTag } from "../../components/shop/DoubleXPTag";
+import { AdventCard } from "../../components/shop/AdventCard";
+import { adventVisible } from "../../lib/advent";
+import { localDateString } from "../../lib/dayMath";
+import { useAdvent } from "../../hooks/useAdvent";
 import { ChunkyButton } from "../../components/social/ChunkyButton";
 const SHOP_SEEN_KEY = "ml_shop_tab_seen_v1";
 const fmt = (n) => n.toLocaleString("en-US");
@@ -50,6 +54,8 @@ function ShopScreen() {
   const [focused, setFocused] = useState(true);
   const now = useNow(focused, 6e4);
   const watch = useScrollWatch();
+  const advent = useAdvent();
+  const today = localDateString(now);
   const [xpOpen, setXpOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -88,6 +94,10 @@ function ShopScreen() {
       refreshControl: /* @__PURE__ */ React.createElement(RefreshControl, { refreshing, onRefresh, tintColor: COLORS.accent })
     },
     feature && /* @__PURE__ */ React.createElement(Rise, { index: 0, style: styles.pad }, /* @__PURE__ */ React.createElement(PromoCard, { feature, owned: feature.kind === "item" ? shop.owns(feature.item.id) : feature.bundle.items.every(shop.owns), look: shop.look, owns: shop.owns })),
+    adventVisible(today) && /* @__PURE__ */ React.createElement(Rise, { index: 1, style: { paddingHorizontal: 20, marginTop: 16 } }, /* @__PURE__ */ React.createElement(AdventCard, { today, isOpened: advent.isOpened, onPress: () => {
+      trackEvent("advent_opened_from_shop");
+      open("/advent");
+    } })),
     toClaim.length > 0 && /* @__PURE__ */ React.createElement(Rise, { index: 3, style: styles.section }, /* @__PURE__ */ React.createElement(SectionHead, { title: "One-time rewards" }), /* @__PURE__ */ React.createElement(View, { style: styles.pad }, toClaim.map((c, i) => /* @__PURE__ */ React.createElement(View, { key: c.id, style: [styles.claimRow, i > 0 && styles.claimBorder] }, /* @__PURE__ */ React.createElement(ItemArt, { item: c, size: 48, showTag: false }), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.claimTitle, numberOfLines: 1 }, c.name), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.claimSub, numberOfLines: 1 }, "Earned \xB7 ", c.rule)), /* @__PURE__ */ React.createElement(
       TouchableOpacity,
       {

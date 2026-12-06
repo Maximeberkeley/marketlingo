@@ -30,7 +30,7 @@ describe('a set costs only the pieces it adds', () => {
     expect(data).toContain('ON CONFLICT (user_id, idem_key) DO NOTHING');
     expect(data).not.toMatch(/CREATE |ALTER |DROP |^\s*DO\s/m);
     const entries = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries;
-    expect(entries.slice(-2).map((e: any) => [e.tag, e.when])).toEqual([
+    expect(entries.filter((e: any) => e.tag.startsWith('0079')).map((e: any) => [e.tag, e.when])).toEqual([
       ['0079a_shop_set_completion_schema', 1796500000079],
       ['0079b_shop_set_refunds_data', 1796500000080],
     ]);

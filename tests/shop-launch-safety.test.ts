@@ -35,7 +35,7 @@ describe('shop launch safety (0075)', () => {
     const drawn = new Set(ART_READY_IDS);
     const sellable = BUNDLES.filter(b => b.items.every(id => drawn.has(id))).map(b => b.id).sort();
     // The Lab set still waits on its goggles: the server refuses it and the phone hides it.
-    expect(sellable).toEqual(['bundle-aero', 'bundle-angel', 'bundle-christmas', 'bundle-startup', 'bundle-wallstreet']);
+    expect(sellable).toEqual(['bundle-aero', 'bundle-christmas', 'bundle-startup', 'bundle-wallstreet']);
     // Every piece of a sellable set is a cosmetic the catalog knows.
     for (const id of BUNDLES.flatMap(b => b.items)) expect(COSMETICS.some(c => c.id === id)).toBe(true);
   });

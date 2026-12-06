@@ -25,6 +25,10 @@ import { SHOP_SCENES } from '../../lib/shopArt';
 import { MedalGlint, PODIUM_MEDALS } from '../../components/shop/MedalGlint';
 import { XPSheet } from '../../components/shop/XPSheet';
 import { DoubleXPTag } from '../../components/shop/DoubleXPTag';
+import { AdventCard } from '../../components/shop/AdventCard';
+import { adventVisible } from '../../lib/advent';
+import { localDateString } from '../../lib/dayMath';
+import { useAdvent } from '../../hooks/useAdvent';
 import { ChunkyButton } from '../../components/social/ChunkyButton';
 
 export const SHOP_SEEN_KEY = 'ml_shop_tab_seen_v1';
@@ -43,6 +47,8 @@ export default function ShopScreen() {
   const [focused, setFocused] = useState(true);
   const now = useNow(focused, 60_000);
   const watch = useScrollWatch();
+  const advent = useAdvent();
+  const today = localDateString(now);
   const [xpOpen, setXpOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -120,6 +126,11 @@ export default function ShopScreen() {
           </Rise>
         )}
 
+        {adventVisible(today) && (
+          <Rise index={1} style={{ paddingHorizontal: 20, marginTop: 16 }}>
+            <AdventCard today={today} isOpened={advent.isOpened} onPress={() => { trackEvent('advent_opened_from_shop'); open('/advent'); }} />
+          </Rise>
+        )}
 
         {toClaim.length > 0 && (
           <Rise index={3} style={styles.section}>
