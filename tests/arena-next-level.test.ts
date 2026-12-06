@@ -166,7 +166,7 @@ describe('JavaScript copies stay in sync', () => {
       ['lesson-kit/components/ExerciseRenderer', 'tsx'], ['lib/quizHistory', 'ts'], ['lesson-kit/arena/buildArena', 'ts'],
       ['lesson-kit/arena/arenaGames', 'ts'], ['lesson-kit/arena/ArenaScreen', 'tsx'], ['app/arena', 'tsx'],
       ['lesson-kit/practice/studiedMaterial', 'ts'], ['hooks/useStudiedLessons', 'ts'], ['lesson-kit/sequencer/lessonChecks', 'ts'],
-      ['lesson-kit/case/buildCase', 'ts'], ['lesson-kit/case/CaseScreen', 'tsx'], ['components/achievements/AchievementPopup', 'tsx'],
+      ['lesson-kit/case/buildCase', 'ts'], ['lesson-kit/case/CaseScreen', 'tsx'],
       ['lesson-kit/screens/lessonRewards', 'ts'], ['components/slides/LessonKitReader', 'tsx'], ['app/(tabs)/home', 'tsx'],
       ['hooks/useSessionFlow', 'ts'], ['hooks/useUserXP', 'ts'],
     ]) {

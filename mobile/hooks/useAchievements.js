@@ -4,17 +4,6 @@ import { emitXP } from "../lib/progressEvents";
 import { useAuth } from "./useAuth";
 import { ACHIEVEMENTS } from "../data/achievements";
 import { log } from "../lib/logger";
-async function sendMilestoneNotification(userId, milestoneType, milestoneData) {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.access_token) return;
-    await supabase.functions.invoke("send-milestone-notification", {
-      body: { userId, milestoneType, milestoneData }
-    });
-  } catch (error) {
-    log.error("Failed to send milestone notification:", error);
-  }
-}
 function useAchievements(progress) {
   const { user } = useAuth();
   const [unlockedAchievements, setUnlockedAchievements] = useState([]);
@@ -99,9 +88,6 @@ function useAchievements(progress) {
           } catch (xpErr) {
             log.error("Failed to add achievement XP:", xpErr);
           }
-          sendMilestoneNotification(user.id, "achievement", {
-            achievementName: achievement.name
-          });
         }
       }
     }

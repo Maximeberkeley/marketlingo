@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Alert
 } from "react-native";
-import { AchievementPopup } from "../../components/achievements/AchievementPopup";
 import { HomeSkeleton, LoadingLeoHost } from "../../components/home/HomeSkeleton";
 import { FriendNudgeBanner } from "../../components/home/FriendNudgeBanner";
 import { FriendStandingChip } from "../../components/home/FriendStandingChip";
@@ -218,7 +217,7 @@ function HomeScreenContent() {
   useEffect(() => {
     if (currentDay && selectedMarket) syncLessons(currentDay);
   }, [currentDay, selectedMarket]);
-  const { checkAndUnlockAchievements, newUnlocks, clearNewUnlocks } = useAchievements();
+  const { checkAndUnlockAchievements } = useAchievements();
   useEffect(() => {
     if (!user || !xpData || !progress) return;
     const completedLessons = progress?.completed_stacks?.length || 0;
@@ -232,13 +231,6 @@ function HomeScreenContent() {
       level: xpData?.current_level || 1
     });
   }, [xpData?.total_xp, progress?.current_streak, progress?.completed_stacks?.length]);
-  const [achievementPopup, setAchievementPopup] = useState(null);
-  useEffect(() => {
-    if (newUnlocks.length > 0) {
-      setAchievementPopup(newUnlocks[0]);
-      clearNewUnlocks();
-    }
-  }, [newUnlocks]);
   const session = useSessionFlow({
     user,
     selectedMarket,
@@ -569,7 +561,7 @@ function HomeScreenContent() {
   return /* @__PURE__ */ React.createElement(View, { style: styles.container }, /* @__PURE__ */ React.createElement(LeoPopup, { message: tourOfferActive ? null : leoPopups.currentMessage, onDismiss: leoPopups.dismiss }), /* @__PURE__ */ React.createElement(
     TourOffer,
     {
-      blocked: activeLessonScreen || !!achievementPopup || returnVisit.isReturningVisit || showLeoChat,
+      blocked: activeLessonScreen || returnVisit.isReturningVisit || showLeoChat,
       marketId: selectedMarket,
       goal: learningGoal,
       onActiveChange: setTourOfferActive
@@ -725,14 +717,7 @@ function HomeScreenContent() {
         /* @__PURE__ */ React.createElement(Feather, { name: "chevron-right", size: 14, color: COLORS.textMuted })
       ), /* @__PURE__ */ React.createElement(FriendStandingChip, { userId: user?.id, marketId: selectedMarket, focused: courseFocused }))
     }
-  ), /* @__PURE__ */ React.createElement(FriendNudgeBanner, { top: insets.top + 8 })) : /* @__PURE__ */ React.createElement(HomeSkeleton, null), /* @__PURE__ */ React.createElement(
-    AchievementPopup,
-    {
-      visible: !!achievementPopup && !leoPopups.currentMessage,
-      achievement: achievementPopup,
-      onDismiss: () => setAchievementPopup(null)
-    }
-  ));
+  ), /* @__PURE__ */ React.createElement(FriendNudgeBanner, { top: insets.top + 8 })) : /* @__PURE__ */ React.createElement(HomeSkeleton, null));
 }
 const styles = StyleSheet.create({
   dossierChip: {

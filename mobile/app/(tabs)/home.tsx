@@ -11,7 +11,6 @@ import {
   Animated,
   Alert,
 } from 'react-native';
-import { AchievementPopup } from '../../components/achievements/AchievementPopup';
 import { HomeSkeleton, LoadingLeoHost } from '../../components/home/HomeSkeleton';
 import { FriendNudgeBanner } from '../../components/home/FriendNudgeBanner';
 import { FriendStandingChip } from '../../components/home/FriendStandingChip';
@@ -251,7 +250,7 @@ function HomeScreenContent() {
   }, [currentDay, selectedMarket]);
 
 
-  const { checkAndUnlockAchievements, newUnlocks, clearNewUnlocks } = useAchievements();
+  const { checkAndUnlockAchievements } = useAchievements();
 
   // Check achievements after session data changes
   useEffect(() => {
@@ -268,16 +267,6 @@ function HomeScreenContent() {
     });
   }, [xpData?.total_xp, progress?.current_streak, progress?.completed_stacks?.length]);
 
-  // Achievement popup state
-  const [achievementPopup, setAchievementPopup] = useState<typeof newUnlocks[0] | null>(null);
-
-  // Show achievement unlock popup
-  useEffect(() => {
-    if (newUnlocks.length > 0) {
-      setAchievementPopup(newUnlocks[0]);
-      clearNewUnlocks();
-    }
-  }, [newUnlocks]);
 
   const session = useSessionFlow({
     user, selectedMarket, lessonStack, progress, xpData,
@@ -656,7 +645,7 @@ function HomeScreenContent() {
       {/* A learner who just signed up hears the tour offer first; Leo's popups wait until it is answered. */}
       <LeoPopup message={tourOfferActive ? null : leoPopups.currentMessage} onDismiss={leoPopups.dismiss} />
       <TourOffer
-        blocked={activeLessonScreen || !!achievementPopup || returnVisit.isReturningVisit || showLeoChat}
+        blocked={activeLessonScreen || returnVisit.isReturningVisit || showLeoChat}
         marketId={selectedMarket}
         goal={learningGoal}
         onActiveChange={setTourOfferActive}
@@ -816,11 +805,6 @@ function HomeScreenContent() {
         <HomeSkeleton />
       )}
 
-      <AchievementPopup
-        visible={!!achievementPopup && !leoPopups.currentMessage}
-        achievement={achievementPopup}
-        onDismiss={() => setAchievementPopup(null)}
-      />
 
     </View>
   );
