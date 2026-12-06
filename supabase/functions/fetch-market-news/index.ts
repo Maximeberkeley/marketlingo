@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { MIN_STORIES_TO_REPLACE, imageOf, pickStories } from '../_shared/news.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -272,19 +273,11 @@ Deno.serve(async (req) => {
 
     console.log(`Fetched ${allResults.length} raw results for ${marketId}`);
 
-    // Deduplicate by URL
-    const uniqueUrls = new Set<string>();
-    const processedResults: any[] = [];
+    // Real articles only (no tag pages, forums or bot checks), the ones with a picture first.
+    const processedResults = pickStories(allResults, 15);
+    console.log(`Kept ${processedResults.length} articles of ${allResults.length} results for ${marketId}`);
 
-    for (const item of allResults) {
-      if (item.url && !uniqueUrls.has(item.url)) {
-        uniqueUrls.add(item.url);
-        processedResults.push(item);
-      }
-    }
-
-    // Transform to news items — increased from 10 to 15
-    const newsItems: (NewsItem & { impact: string })[] = processedResults.slice(0, 15).map((item, index) => {
+    const newsItems: (NewsItem & { impact: string })[] = processedResults.map((item: any, index: number) => {
       let sourceName = 'News';
       try {
         const url = new URL(item.url);
@@ -305,34 +298,7 @@ Deno.serve(async (req) => {
         summary = summary.substring(0, 200) + '...';
       }
 
-      // Extract image URL
-      let imageUrl: string | null = null;
-      if (item.metadata?.ogImage) {
-        imageUrl = item.metadata.ogImage;
-      } else if (item.metadata?.image) {
-        imageUrl = item.metadata.image;
-      } else if (item.metadata?.['og:image']) {
-        imageUrl = item.metadata['og:image'];
-      }
-
-      if (!imageUrl && item.html) {
-        const ogMatch = item.html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-          || item.html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-        if (ogMatch?.[1]) imageUrl = ogMatch[1];
-      }
-
-      if (!imageUrl && item.html) {
-        const twMatch = item.html.match(/<meta[^>]+(?:name|property)=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)
-          || item.html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["']twitter:image["']/i);
-        if (twMatch?.[1]) imageUrl = twMatch[1];
-      }
-
-      if (!imageUrl && item.markdown) {
-        const imgMatch = item.markdown.match(/!\[.*?\]\((https?:\/\/[^\s)]+)\)/);
-        if (imgMatch?.[1] && !imgMatch[1].match(/icon|logo|avatar|favicon|badge|sprite|pixel|1x1|tracking/i)) {
-          imageUrl = imgMatch[1];
-        }
-      }
+      const imageUrl = imageOf(item);
 
       const impact = getImpactLevel(item.title || '', summary);
 
@@ -403,8 +369,8 @@ Respond with a JSON array of insight strings only.`;
 
     console.log(`Processed ${newsItems.length} news items for ${marketId}`);
 
-    // Persist to DB for caching
-    if (newsItems.length > 0) {
+    // Persist to DB for caching. A thin result keeps the saved set: better yesterday's stories than two.
+    if (newsItems.length >= MIN_STORIES_TO_REPLACE) {
       const dbRows = newsItems.map((item) => ({
         title: item.title,
         source_name: item.sourceName,

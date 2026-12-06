@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { MIN_STORIES_TO_REPLACE, imageOf, pickStories } from '../_shared/news.ts';
 
 /**
  * refresh-market-news
@@ -204,9 +205,9 @@ async function fetchAndPersistMarket(
         },
         body: JSON.stringify({
           query,
-          limit: 3,
+          limit: 5,
           tbs: 'qdr:d',
-          scrapeOptions: { formats: ['markdown'] },
+          scrapeOptions: { formats: ['markdown', 'html'] },
         }),
       });
 
@@ -221,18 +222,13 @@ async function fetchAndPersistMarket(
     }
   }
 
-  // Deduplicate by URL
-  const uniqueUrls = new Set<string>();
-  const deduped: any[] = [];
-  for (const item of allResults) {
-    if (item.url && !uniqueUrls.has(item.url)) {
-      uniqueUrls.add(item.url);
-      deduped.push(item);
-    }
+  // Real articles only (no tag pages, forums or bot checks), the ones with a picture first. A thin result
+  // keeps the saved set instead of replacing it.
+  const top = pickStories(allResults, 12);
+  if (top.length < MIN_STORIES_TO_REPLACE) {
+    errors.push(`Only ${top.length} articles of ${allResults.length} results; kept the saved stories`);
+    return { inserted: 0, notified: 0, errors };
   }
-
-  const top = deduped.slice(0, 10);
-  if (top.length === 0) return { inserted: 0, notified: 0, errors };
 
   // Build news items
   interface NewsRow {
@@ -243,9 +239,11 @@ async function fetchAndPersistMarket(
     published_at: string;
     category_tag: string;
     summary: string;
+    // The schedule used to save stories without their picture, wiping the ones the phone had fetched.
+    image_url: string | null;
   }
 
-  const newsRows: NewsRow[] = top.map((item) => {
+  const newsRows: NewsRow[] = top.map((item: any) => {
     let sourceName = 'News';
     try {
       const hostname = new URL(item.url).hostname.replace('www.', '');
@@ -269,6 +267,7 @@ async function fetchAndPersistMarket(
       published_at: new Date().toISOString(),
       category_tag: getCategoryFromContent(item.title || '', item.markdown || '', marketId),
       summary,
+      image_url: imageOf(item),
     };
   });
 

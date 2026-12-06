@@ -28,6 +28,7 @@ import { triggerHaptic } from '../../lib/haptics';
 import { log } from '../../lib/logger';
 import { useIntelHabit } from '../../hooks/useIntelHabit';
 import { claimSearchSlot, storiesAreStale, withTimeout } from '../../lib/intelRefresh';
+import { isArticle } from '../../lib/newsFilter';
 
 // ── Types ──
 interface NewsItem {
@@ -736,6 +737,8 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
     };
   };
 
+  const realStory = (row: any) => isArticle(row?.title, row?.source_url);
+
   const fetchNews = async (forceRefresh = false) => {
     if (forceRefresh) setIsRefreshing(true);
     else setIsLoading(true);
@@ -747,20 +750,23 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
           .from('news_items').select('*').eq('market_id', marketId)
           .order('published_at', { ascending: false }).limit(15);
 
-        if (!dbError && data && data.length > 0) {
-          setNews(data.map(mapDbItem));
+        // Tag pages, forum threads and bot-check pages saved by an older search are not stories.
+        const stories = (data ?? []).filter(realStory);
+        if (!dbError && stories.length > 0) {
+          setNews(stories.map(mapDbItem));
           setLastFetched(new Date());
           setIsLoading(false);
           setIsRefreshing(false);
 
           // Ask the server for a new set only when the saved one is old, and not on every open.
-          if (storiesAreStale(data.map((item: any) => item.published_at)) && await claimSearchSlot(marketId)) {
+          if ((stories.length < 4 || storiesAreStale(stories.map((item: any) => item.published_at))) && await claimSearchSlot(marketId)) {
             supabase.functions.invoke('fetch-market-news', { body: { marketId } }).then(async () => {
               const { data: freshData } = await supabase
                 .from('news_items').select('*').eq('market_id', marketId)
                 .order('published_at', { ascending: false }).limit(15);
-              if (freshData && freshData.length > 0) {
-                setNews(freshData.map(mapDbItem));
+              const fresh = (freshData ?? []).filter(realStory);
+              if (fresh.length > 0) {
+                setNews(fresh.map(mapDbItem));
               }
             }).catch(() => {});
           }
@@ -773,8 +779,9 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
       const liveData = live?.data;
       const fnError = live ? live.error : new Error('timed out');
 
-      if (!fnError && liveData?.success && liveData.data?.length > 0) {
-        setNews(liveData.data.map((item: any) => ({
+      const liveStories = (liveData?.success ? liveData.data ?? [] : []).filter((item: any) => isArticle(item?.title, item?.sourceUrl));
+      if (!fnError && liveStories.length > 0) {
+        setNews(liveStories.map((item: any) => ({
           id: item?.id ?? `news-${Math.random().toString(36).slice(2)}`,
           title: item?.title || 'Untitled Story',
           sourceName: item?.sourceName || 'Industry News',
@@ -791,8 +798,9 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
           .from('news_items').select('*').eq('market_id', marketId)
           .order('published_at', { ascending: false }).limit(15);
 
-        if (fallback && fallback.length > 0) {
-          setNews(fallback.map(mapDbItem));
+        const saved = (fallback ?? []).filter(realStory);
+        if (saved.length > 0) {
+          setNews(saved.map(mapDbItem));
           setLastFetched(new Date());
         } else { setNews([]); }
       }
