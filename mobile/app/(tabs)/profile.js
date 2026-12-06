@@ -1,6 +1,9 @@
 import { InterviewTargetForm } from "../../components/interview/InterviewTargetForm";
 import { useInterviewReadiness } from "../../hooks/useInterviewReadiness";
 import React, { useState, useEffect, useRef } from "react";
+import { appVersionLabel } from "../../lib/appVersion";
+import { GOAL_ART, goalArt } from "../../lib/goalArt";
+import { PROFILE_ART } from "../../lib/profileArt";
 import {
   View,
   Text,
@@ -12,6 +15,7 @@ import {
   ActivityIndicator,
   Modal,
   Animated,
+  Image,
   Platform
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -59,10 +63,10 @@ const MARKET_ILLUSTRATIONS = {
   neuroscience: require("../../assets/illustrations/neuroscience.png")
 };
 const GOAL_OPTIONS = [
-  { id: "join_industry", icon: "briefcase", title: "Join the industry", color: "#3B82F6" },
-  { id: "invest", icon: "trending-up", title: "Invest & evaluate", color: "#8B5CF6" },
-  { id: "build_startup", icon: "layers", title: "Build a startup", color: "#22C55E" },
-  { id: "curiosity", icon: "compass", title: "Pure curiosity", color: "#F59E0B" }
+  { id: "join_industry", title: "Join the industry", color: GOAL_ART.join_industry.color },
+  { id: "invest", title: "Invest & evaluate", color: GOAL_ART.invest.color },
+  { id: "build_startup", title: "Build a startup", color: GOAL_ART.build_startup.color },
+  { id: "curiosity", title: "Pure curiosity", color: GOAL_ART.curiosity.color }
 ];
 function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -257,7 +261,7 @@ function ProfileScreen() {
       contentContainerStyle: [styles.scrollContent, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }],
       showsVerticalScrollIndicator: false
     },
-    /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.header, animStyle(headerAnim)] }, /* @__PURE__ */ React.createElement(View, { style: styles.headerTop }, /* @__PURE__ */ React.createElement(Text, { style: styles.title }, "Profile"), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.gear, onPress: openSettings, accessibilityLabel: "Settings" }, /* @__PURE__ */ React.createElement(Feather, { name: "settings", size: 19, color: COLORS.textSecondary }))), /* @__PURE__ */ React.createElement(View, { style: styles.idCard }, /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => {
+    /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.header, animStyle(headerAnim)] }, /* @__PURE__ */ React.createElement(View, { style: styles.headerTop }, /* @__PURE__ */ React.createElement(Text, { style: styles.title }, "Profile"), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.gear, onPress: openSettings, accessibilityLabel: "Settings" }, /* @__PURE__ */ React.createElement(Image, { source: PROFILE_ART.settings, style: { width: 24, height: 24 }, resizeMode: "contain" }))), /* @__PURE__ */ React.createElement(View, { style: styles.idCard }, /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => {
       triggerHaptic("light");
       router.push("/wardrobe");
     }, accessibilityRole: "button", accessibilityLabel: "Dress Leo" }, /* @__PURE__ */ React.createElement(LeoAvatar, { look: shop.look, crown: iWearCrown || shop.wearsCrown, size: 64, ring: COLORS.accent, ringWidth: 3, name: displayName || "You" }), /* @__PURE__ */ React.createElement(View, { style: styles.editBadge, pointerEvents: "none" }, /* @__PURE__ */ React.createElement(Feather, { name: "edit-2", size: 11, color: "#FFFFFF" }))), /* @__PURE__ */ React.createElement(View, { style: { flex: 1, minWidth: 0 } }, displayName ? /* @__PURE__ */ React.createElement(Text, { style: styles.name, numberOfLines: 1 }, displayName) : /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => router.push("/friends"), accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(Text, { style: [styles.name, { color: COLORS.accent }], numberOfLines: 1 }, "Add your name")), /* @__PURE__ */ React.createElement(Text, { style: styles.industry, numberOfLines: 1 }, getMarketName(selectedMarket || "aerospace"))), !!friendsData.myFriendCode && /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.qrBtn, onPress: openCode, accessibilityRole: "button", accessibilityLabel: `Your friend code ${friendsData.myFriendCode}. Show QR code` }, /* @__PURE__ */ React.createElement(MaterialCommunityIcons, { name: "qrcode", size: 24, color: COLORS.accent })))),
@@ -274,10 +278,10 @@ function ProfileScreen() {
         }
       }
     )),
-    /* @__PURE__ */ React.createElement(Animated.View, { style: animStyle(bodyAnim) }, /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "INTERVIEW"), /* @__PURE__ */ React.createElement(InterviewTargetForm, { target: interviewPrep.target, onSave: interviewPrep.saveTarget }), /* @__PURE__ */ React.createElement(View, { style: [styles.group, { marginTop: 10 }] }, /* @__PURE__ */ React.createElement(MenuRow, { icon: "file-text", title: "Interview Brief", subtitle: `${Math.round(dossier.completion)}% written`, onPress: () => {
+    /* @__PURE__ */ React.createElement(Animated.View, { style: animStyle(bodyAnim) }, /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "INTERVIEW"), /* @__PURE__ */ React.createElement(InterviewTargetForm, { target: interviewPrep.target, onSave: interviewPrep.saveTarget }), /* @__PURE__ */ React.createElement(View, { style: [styles.group, { marginTop: 10 }] }, /* @__PURE__ */ React.createElement(MenuRow, { icon: "file-text", art: PROFILE_ART.interviewBrief, title: "Interview Brief", subtitle: `${Math.round(dossier.completion)}% written`, onPress: () => {
       triggerHaptic("light");
       router.push("/deliverable");
-    }, highlight: true }))), /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "YOUR LEARNING"), /* @__PURE__ */ React.createElement(View, { style: styles.group }, /* @__PURE__ */ React.createElement(MenuRow, { icon: GOAL_OPTIONS.find((g) => g.id === currentGoal)?.icon || "target", title: "Goal", subtitle: GOAL_OPTIONS.find((g) => g.id === currentGoal)?.title || "Not set", onPress: () => setShowGoalPicker(true) }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "sliders", title: "Level", subtitle: FAMILIARITY_LEVELS.find((l) => l.id === currentLevel)?.name || "Not set", onPress: () => setShowLevelPicker(true) }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "globe", title: "Industry", subtitle: getMarketName(selectedMarket || "aerospace"), onPress: () => setShowChangeWarning(true) }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "award", title: "Achievements", subtitle: "Badges you've earned", onPress: () => router.push("/achievements") }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "settings", title: "Settings", subtitle: "Notifications and account", onPress: () => router.push("/settings"), last: true })), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.logoutLink, onPress: handleSignOut, accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(Text, { style: styles.logoutText }, "Log out"))), /* @__PURE__ */ React.createElement(Text, { style: styles.versionText }, "MarketLingo v1.1.1"))
+    }, highlight: true }))), /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "YOUR LEARNING"), /* @__PURE__ */ React.createElement(View, { style: styles.group }, /* @__PURE__ */ React.createElement(MenuRow, { icon: "target", art: goalArt(currentGoal)?.art, title: "Goal", subtitle: GOAL_OPTIONS.find((g) => g.id === currentGoal)?.title || "Not set", onPress: () => setShowGoalPicker(true) }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "sliders", art: PROFILE_ART.level, title: "Level", subtitle: FAMILIARITY_LEVELS.find((l) => l.id === currentLevel)?.name || "Not set", onPress: () => setShowLevelPicker(true) }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "globe", art: PROFILE_ART.industry, title: "Industry", subtitle: getMarketName(selectedMarket || "aerospace"), onPress: () => setShowChangeWarning(true) }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "award", art: PROFILE_ART.achievements, title: "Achievements", subtitle: "Badges you've earned", onPress: () => router.push("/achievements") }), /* @__PURE__ */ React.createElement(MenuRow, { icon: "settings", art: PROFILE_ART.settings, title: "Settings", subtitle: "Notifications and account", onPress: () => router.push("/settings"), last: true })), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.logoutLink, onPress: handleSignOut, accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(Text, { style: styles.logoutText }, "Log out"))), /* @__PURE__ */ React.createElement(Text, { style: styles.versionText }, "MarketLingo v", appVersionLabel()))
   ), /* @__PURE__ */ React.createElement(MyCodeSheet, { code: friendsData.myFriendCode, visible: codeOpen, onShare: () => {
     void shareInvite();
   }, onRedeem: redeemScanned, onClose: () => setCodeOpen(false) }), /* @__PURE__ */ React.createElement(
@@ -300,7 +304,7 @@ function ProfileScreen() {
       onPress: () => handleChangeGoal(goal.id),
       disabled: savingPreference
     },
-    /* @__PURE__ */ React.createElement(View, { style: [styles.pickerIcon, { backgroundColor: goal.color + "18" }] }, /* @__PURE__ */ React.createElement(Feather, { name: goal.icon, size: 18, color: goal.color })),
+    /* @__PURE__ */ React.createElement(View, { style: [styles.pickerIcon, { backgroundColor: goal.color + "18" }] }, /* @__PURE__ */ React.createElement(Image, { source: GOAL_ART[goal.id].art, style: { width: 24, height: 24 }, resizeMode: "contain" })),
     /* @__PURE__ */ React.createElement(Text, { style: [styles.pickerText, currentGoal === goal.id && { color: goal.color, fontWeight: "700" }] }, goal.title),
     currentGoal === goal.id && /* @__PURE__ */ React.createElement(Feather, { name: "check", size: 18, color: goal.color })
   ))), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.modalCancel, onPress: () => setShowGoalPicker(false) }, /* @__PURE__ */ React.createElement(Text, { style: styles.modalCancelText }, "Cancel"))))), /* @__PURE__ */ React.createElement(Modal, { visible: showLevelPicker, transparent: true, animationType: "fade" }, /* @__PURE__ */ React.createElement(View, { style: styles.modalOverlay }, /* @__PURE__ */ React.createElement(View, { style: styles.modalCard }, /* @__PURE__ */ React.createElement(Text, { style: styles.modalTitle }, "Change Experience Level"), /* @__PURE__ */ React.createElement(Text, { style: styles.modalSubtitle }, "This adjusts the depth and complexity of your daily lessons."), /* @__PURE__ */ React.createElement(View, { style: { gap: 8, marginBottom: 16 } }, FAMILIARITY_LEVELS.map((level) => /* @__PURE__ */ React.createElement(
@@ -326,8 +330,8 @@ function ProfileScreen() {
     currentLevel === level.id && /* @__PURE__ */ React.createElement(Feather, { name: "check", size: 18, color: "#10B981" })
   ))), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.modalCancel, onPress: () => setShowLevelPicker(false) }, /* @__PURE__ */ React.createElement(Text, { style: styles.modalCancelText }, "Cancel"))))));
 }
-function MenuRow({ icon, title, subtitle, onPress, last, highlight }) {
-  return /* @__PURE__ */ React.createElement(TouchableOpacity, { style: [styles.row, !last && styles.rowDivider], onPress, activeOpacity: 0.75, accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(View, { style: [styles.menuIcon, { backgroundColor: highlight ? COLORS.accentSoft : COLORS.bg1 }] }, /* @__PURE__ */ React.createElement(Feather, { name: icon, size: 18, color: COLORS.accent })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.menuTitle }, title), /* @__PURE__ */ React.createElement(Text, { style: styles.menuSubtitle }, subtitle)), /* @__PURE__ */ React.createElement(Feather, { name: "chevron-right", size: 18, color: COLORS.textMuted }));
+function MenuRow({ icon, art, title, subtitle, onPress, last, highlight }) {
+  return /* @__PURE__ */ React.createElement(TouchableOpacity, { style: [styles.row, !last && styles.rowDivider], onPress, activeOpacity: 0.75, accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(View, { style: [styles.menuIcon, { backgroundColor: highlight ? COLORS.accentSoft : COLORS.bg1 }] }, art ? /* @__PURE__ */ React.createElement(Image, { source: art, style: { width: 26, height: 26 }, resizeMode: "contain" }) : /* @__PURE__ */ React.createElement(Feather, { name: icon, size: 18, color: COLORS.accent })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: styles.menuTitle }, title), /* @__PURE__ */ React.createElement(Text, { style: styles.menuSubtitle }, subtitle)), /* @__PURE__ */ React.createElement(Feather, { name: "chevron-right", size: 18, color: COLORS.textMuted }));
 }
 const styles = StyleSheet.create({
   headerTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },

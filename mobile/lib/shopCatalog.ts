@@ -176,10 +176,10 @@ export const COLLECTIONS: Collection[] = [
 export interface Bundle { id: string; name: string; line: string; items: string[]; price: number; collection: CollectionId }
 /** Full looks for less than the pieces: each saves about a quarter. */
 export const BUNDLES: Bundle[] = [
-  { id: 'bundle-aero', name: 'Flight deck set', line: 'Helmet, aviators, flight jacket', items: ['aero-helmet', 'aviators', 'flight-jacket'], price: 1350, collection: 'aerospace' },
-  { id: 'bundle-wallstreet', name: 'Wall Street set', line: 'Power tie, monocle, top hat', items: ['trader-tie', 'monocle', 'top-hat'], price: 1575, collection: 'wallstreet' },
+  { id: 'bundle-aero', name: 'Flight deck set', line: 'Captain hat, aviators, flight jacket', items: ['captain-hat', 'aviators', 'flight-jacket'], price: 1575, collection: 'aerospace' },
+  { id: 'bundle-wallstreet', name: 'Wall Street set', line: 'Blazer, monocle, top hat', items: ['blazer', 'monocle', 'top-hat'], price: 1800, collection: 'wallstreet' },
   { id: 'bundle-lab', name: 'Lab set', line: 'Goggles, lab coat, test tubes', items: ['safety-goggles', 'lab-coat', 'test-tube'], price: 1200, collection: 'lab' },
-  { id: 'bundle-startup', name: 'Founder set', line: 'Founder cap, hoodie, coffee', items: ['founder-cap', 'startup-hoodie', 'coffee-cup'], price: 850, collection: 'startup' },
+  { id: 'bundle-startup', name: 'Founder set', line: 'Startup beanie, hoodie, coffee', items: ['beanie-startup', 'startup-hoodie', 'coffee-cup'], price: 850, collection: 'startup' },
   { id: 'bundle-christmas', name: 'Christmas set', line: 'Antlers, collar and a reindeer nose', items: ['holiday-antlers', 'holiday-collar', 'reindeer-nose'], price: 680, collection: 'seasonal' },
   { id: 'bundle-angel', name: 'Angel of my Dreams', line: 'Angel wings, halo and sun diamond necklace', items: ['angel-wings', 'halo', 'sun-diamond-necklace'], price: 1500, collection: 'seasonal' },
 ];
@@ -232,4 +232,19 @@ export const cosmetic = (id: string | null | undefined): Cosmetic | undefined =>
 /** The tier price, or the item's own price when the founder set one; earn-only and free items have none. */
 export const priceOf = (c: Cosmetic): number | null => (c.acquisition === 'purchase' ? c.price ?? RARITY_PRICE[c.rarity] : null);
 export const bundleFullPrice = (b: Bundle): number => b.items.reduce((sum, id) => sum + (priceOf(BY_ID.get(id)!) ?? 0), 0);
+
+/**
+ * What a set costs this learner: pieces already owned come off in proportion to their value, so no piece is
+ * paid twice and the set discount still applies to the rest (rounded to 5 XP, at least 5). The server charges
+ * the same (shop_set_price_for, migration 0079a). `was` is what the missing pieces cost one by one.
+ */
+export function bundlePriceFor(b: Bundle, owns: (id: string) => boolean): { price: number; was: number; ownedCount: number } {
+  const full = bundleFullPrice(b);
+  const missingIds = b.items.filter(id => !owns(id));
+  const missing = missingIds.reduce((sum, id) => sum + (priceOf(BY_ID.get(id)!) ?? 0), 0);
+  const ownedCount = b.items.length - missingIds.length;
+  if (full <= 0 || missing >= full) return { price: b.price, was: full, ownedCount };
+  if (missing <= 0) return { price: 0, was: 0, ownedCount };
+  return { price: Math.max(5, Math.round((b.price * missing) / full / 5) * 5), was: missing, ownedCount };
+}
 export const collectionOf = (id: CollectionId) => COLLECTIONS.find(c => c.id === id)!;

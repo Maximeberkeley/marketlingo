@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
+import { appVersionLabel } from "../lib/appVersion";
 import { COLORS } from "../lib/constants";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
@@ -22,6 +23,7 @@ import { useAIConsent } from "../hooks/useAIConsent";
 import { isDark, applyThemeMode } from "../lib/theme";
 import { NotificationOnboarding } from "../components/onboarding/NotificationOnboarding";
 import { log } from "../lib/logger";
+import { ChangePasswordSheet } from "../components/settings/ChangePasswordSheet";
 const NOTIFICATION_ROUTES = {
   streak_warning: "/(tabs)/home",
   daily_reminder: "/(tabs)/home",
@@ -158,34 +160,8 @@ function SettingsScreen() {
     };
     await supabase.from("profiles").update({ notification_preferences: updated }).eq("id", user.id);
   };
-  const handleChangePassword = () => {
-    let currentPassword = "";
-    let newPassword = "";
-    Alert.prompt(
-      "Change Password",
-      "Enter your new password (min 6 characters):",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Update",
-          onPress: async (pwd) => {
-            if (!pwd || pwd.length < 6) {
-              Alert.alert("Error", "Password must be at least 6 characters.");
-              return;
-            }
-            try {
-              const { error } = await supabase.auth.updateUser({ password: pwd });
-              if (error) throw error;
-              Alert.alert("Success", "Your password has been updated.");
-            } catch (err) {
-              Alert.alert("Error", err.message || "Failed to update password.");
-            }
-          }
-        }
-      ],
-      "secure-text"
-    );
-  };
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const handleChangePassword = () => setPasswordOpen(true);
   const handleDeleteAccount = () => {
     Alert.alert(
       "Delete Account",
@@ -360,7 +336,7 @@ function SettingsScreen() {
       }
     ))),
     /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "ACCOUNT"), /* @__PURE__ */ React.createElement(View, { style: styles.infoRow }, /* @__PURE__ */ React.createElement(Text, { style: styles.infoLabel }, "Email"), /* @__PURE__ */ React.createElement(Text, { style: styles.infoValue }, user?.email || "Not signed in")), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.menuItem, onPress: handleChangePassword }, /* @__PURE__ */ React.createElement(Feather, { name: "lock", size: 18, color: COLORS.textSecondary }), /* @__PURE__ */ React.createElement(Text, { style: styles.menuText }, "Change Password"), /* @__PURE__ */ React.createElement(Text, { style: styles.chevron }, "\u203A"))),
-    /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "ABOUT"), /* @__PURE__ */ React.createElement(View, { style: styles.infoRow }, /* @__PURE__ */ React.createElement(Text, { style: styles.infoLabel }, "Version"), /* @__PURE__ */ React.createElement(Text, { style: styles.infoValue }, Constants.expoConfig?.version || "1.1.1")), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.menuItem, onPress: () => router.push("/legal?type=terms") }, /* @__PURE__ */ React.createElement(Feather, { name: "file-text", size: 18, color: COLORS.textSecondary }), /* @__PURE__ */ React.createElement(Text, { style: styles.menuText }, "Terms of Service"), /* @__PURE__ */ React.createElement(Text, { style: styles.chevron }, "\u203A")), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.menuItem, onPress: () => router.push("/legal?type=privacy") }, /* @__PURE__ */ React.createElement(Feather, { name: "shield", size: 18, color: COLORS.textSecondary }), /* @__PURE__ */ React.createElement(Text, { style: styles.menuText }, "Privacy Policy"), /* @__PURE__ */ React.createElement(Text, { style: styles.chevron }, "\u203A"))),
+    /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "ABOUT"), /* @__PURE__ */ React.createElement(View, { style: styles.infoRow }, /* @__PURE__ */ React.createElement(Text, { style: styles.infoLabel }, "Version"), /* @__PURE__ */ React.createElement(Text, { style: styles.infoValue }, appVersionLabel())), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.menuItem, onPress: () => router.push("/legal?type=terms") }, /* @__PURE__ */ React.createElement(Feather, { name: "file-text", size: 18, color: COLORS.textSecondary }), /* @__PURE__ */ React.createElement(Text, { style: styles.menuText }, "Terms of Service"), /* @__PURE__ */ React.createElement(Text, { style: styles.chevron }, "\u203A")), /* @__PURE__ */ React.createElement(TouchableOpacity, { style: styles.menuItem, onPress: () => router.push("/legal?type=privacy") }, /* @__PURE__ */ React.createElement(Feather, { name: "shield", size: 18, color: COLORS.textSecondary }), /* @__PURE__ */ React.createElement(Text, { style: styles.menuText }, "Privacy Policy"), /* @__PURE__ */ React.createElement(Text, { style: styles.chevron }, "\u203A"))),
     /* @__PURE__ */ React.createElement(View, { style: styles.section }, /* @__PURE__ */ React.createElement(Text, { style: styles.sectionTitle }, "DANGER ZONE"), /* @__PURE__ */ React.createElement(
       TouchableOpacity,
       {
@@ -381,7 +357,7 @@ function SettingsScreen() {
         }
       }
     }
-  ));
+  ), /* @__PURE__ */ React.createElement(ChangePasswordSheet, { visible: passwordOpen, onClose: () => setPasswordOpen(false) }));
 }
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg0 },

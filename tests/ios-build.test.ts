@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const fmtFix = require('../mobile/plugins/withFmtXcodeFix.js');
+const hermesFix = require('../mobile/plugins/withHermesIncludesFix.js');
 
 const app = JSON.parse(readFileSync('mobile/app.json', 'utf8')).expo;
 const buildProps = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-build-properties')?.[1];
@@ -48,3 +49,19 @@ describe('fmt fix for Xcode 26.4+', () => {
     expect(() => fmtFix.addFmtFix("target 'MarketLingo' do\nend\n")).toThrow(/no post_install block/);
   });
 });
+
+describe('Hermes include fix for newer Xcode', () => {
+  const sample = '#include "HermesExecutorFactory.h"\n\n#include <cxxreact/MessageQueueThread.h>\nstd::thread::id t;\n';
+  it('adds <atomic> and <thread> right after the file\'s own header, once', () => {
+    const once = hermesFix.addThreadIncludes(sample);
+    expect(once).toContain(`${hermesFix.MARKER}\n#include <atomic>\n#include <thread>`);
+    expect(once.indexOf('#include <thread>')).toBeLessThan(once.indexOf('std::thread'));
+    expect(hermesFix.addThreadIncludes(once)).toBe(once);
+  });
+  it('matches React Native\'s real file and is registered', () => {
+    const real = readFileSync('mobile/node_modules/react-native/ReactCommon/hermes/executor/HermesExecutorFactory.cpp', 'utf8');
+    expect(real.includes('#include "HermesExecutorFactory.h"') || real.includes(hermesFix.MARKER)).toBe(true);
+    expect(JSON.parse(readFileSync('mobile/app.json', 'utf8')).expo.plugins).toContain('./plugins/withHermesIncludesFix');
+  });
+});
+

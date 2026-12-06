@@ -1,7 +1,7 @@
 import { getIndustryPack } from "../industry/packs";
 import { makeColdOpen, makeMicroInsight, sentences } from "./extract";
 import { splitSentences } from "../../lib/textUtils";
-import { cardCopy, readingCardKind } from "../cardPresentation";
+import { cardCopy, normalizedCopy, readingCardKind } from "../cardPresentation";
 const clean = (s) => s.replace(/\s+/g, " ").trim();
 const STARTUP_PREFIX = /^\s*for your startup\s*[:,\u2014\u2013-]?\s*/i;
 const stripStartup = (s) => {
@@ -108,8 +108,11 @@ function buildBeats(stackTitle, rawSlides, metadata, industry) {
   slides.forEach((slide) => {
     push(makeMicroInsight(slide, `beat-insight-${slide.slideNumber}`, slide.title), slide.slideNumber);
   });
-  const takeaway = filterForGoal((metadata?.key_takeaway || "").trim(), goal) || seen[seen.length - 1] || splitSentences(slides[slides.length - 1]?.body || "")[0] || "";
-  if (takeaway.length >= 12) {
+  const writtenTakeaway = filterForGoal((metadata?.key_takeaway || "").trim(), goal);
+  const takeaway = writtenTakeaway || seen[seen.length - 1] || splitSentences(slides[slides.length - 1]?.body || "")[0] || "";
+  const previous = exercises[exercises.length - 1];
+  const repeatsPrevious = !writtenTakeaway && !!previous && normalizedCopy(cardCopy(previous).join(" ")).includes(normalizedCopy(takeaway));
+  if (takeaway.length >= 12 && !repeatsPrevious) {
     push(
       {
         kind: "microInsight",

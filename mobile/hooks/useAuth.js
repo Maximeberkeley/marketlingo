@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, createContext, useContext } from 'rea
 import { supabase } from '../lib/supabase';
 import { storage } from '../lib/storage';
 import { log } from '../lib/logger';
+import { localDateString } from '../lib/dayMath';
+import { clearWidgetSnapshot } from '../lib/widgetBridge';
 const AuthContext = createContext(undefined);
 const AUTH_STARTUP_TIMEOUT_MS = 6000;
 function withAuthTimeout(request) {
@@ -132,6 +134,7 @@ export function AuthProvider({ children }) {
     const signOut = useCallback(async () => {
         try {
             await Promise.allSettled([supabase.auth.signOut(), storage.clearAll()]);
+            clearWidgetSnapshot(localDateString());
             setUser(null);
             setSession(null);
             return { success: true, error: null };

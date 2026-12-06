@@ -56,6 +56,8 @@ export interface LessonKitReaderProps {
   isReview?: boolean;
   dayNumber?: number;
   streakDays?: number;
+  /** Today's lesson is already done: this one is extra practice. */
+  doneToday?: boolean;
   /** Stored learning goal, so the deep layer is written through the right lens. */
   learningGoal?: string | null;
   metadata?: StackMetadata;
@@ -85,7 +87,8 @@ function isAuthoredLesson(value: unknown): value is Lesson {
   return !!v && typeof v === 'object' && Array.isArray(v.exercises) && v.exercises.length > 0;
 }
 
-function buildLesson(
+/** Builds the lesson beats from a stack's slides (exported for onboarding's first lesson). */
+export function buildLesson(
   stackTitle: string,
   slides: SlideData[],
   marketId: string | undefined,
@@ -119,6 +122,7 @@ export function LessonKitReader({
   marketId,
   isReview = false,
   streakDays,
+  doneToday = false,
   dayNumber,
   metadata,
   stackId,
@@ -230,6 +234,8 @@ export function LessonKitReader({
         }
         streakDays={streakDays}
         confirmExit={!isReview}
+        isReview={isReview}
+        doneToday={doneToday}
       />
     </DeepDiveProvider>
   );

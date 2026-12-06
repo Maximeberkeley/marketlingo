@@ -1,4 +1,13 @@
 const LESSON_BASE_XP = 80;
+const STREAK_BONUS_PER_DAY = 15;
+const EXTRA_PRACTICE_XP = 15;
+function finishLines(lessonLines, streakDays, doneToday) {
+  const lessonXp = lessonLines.reduce((sum, l) => sum + l.xp, 0);
+  if (doneToday) return { lines: [{ label: "Extra lesson today", xp: EXTRA_PRACTICE_XP }], lessonXp };
+  const days = streakDays ?? 0;
+  const lines = days > 0 ? [...lessonLines, { label: `${days}-day streak bonus`, xp: STREAK_BONUS_PER_DAY * days }] : lessonLines;
+  return { lines, lessonXp };
+}
 function scoreHeadline(accuracy, total) {
   if (total === 0) return "Lesson complete";
   if (accuracy >= 90) return "Nailed it";
@@ -17,7 +26,10 @@ function lessonRewards(baseXp, accuracy, total, bestCombo, heartsLeft, timeSpent
   return lines;
 }
 export {
+  EXTRA_PRACTICE_XP,
   LESSON_BASE_XP,
+  STREAK_BONUS_PER_DAY,
+  finishLines,
   lessonRewards,
   scoreHeadline
 };

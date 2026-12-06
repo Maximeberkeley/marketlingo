@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
 import { localDateString } from '../lib/dayMath';
@@ -14,6 +14,7 @@ import type { LeoClip } from '../components/mascot/leoClips';
 import { SpeechBubble } from '../components/ui/SpeechBubble';
 import { triggerHaptic } from '../lib/haptics';
 import { log } from '../lib/logger';
+import { streakGoalProgress, useStreakGoal } from '../lib/streakGoal';
 
 type Reminder = { market: string; streak: number; expiresAt: string | null };
 
@@ -81,6 +82,7 @@ export default function DailyLeoScreen() {
   const { user } = useAuth();
   const [data, setData] = useState<Reminder | null>(null);
   const [loading, setLoading] = useState(true);
+  const { goal } = useStreakGoal(user?.id);
 
   useEffect(() => {
     let active = true;
@@ -134,8 +136,25 @@ export default function DailyLeoScreen() {
         <Text style={styles.title}>
           {data.streak > 0
             ? `Welcome back — ${data.streak} ${data.streak === 1 ? 'day' : 'days'} in a row`
-            : 'Welcome back to your market'}
+            : `Welcome back to ${getMarketName(data.market)}`}
         </Text>
+        {(() => {
+          // The streak goal picked in onboarding, so every day starts with it in view.
+          const progress = streakGoalProgress(data.streak, goal);
+          if (!goal || !progress || progress.reached) return null;
+          return (
+            <View style={styles.goal} accessibilityLabel={`${progress.done} of ${goal.days} days toward your streak goal`}>
+              <View style={styles.goalHead}>
+                <MaterialCommunityIcons name="fire" size={18} color={COLORS.streak} />
+                <Text style={styles.goalTitle}>
+                  {data.streak > 0 ? `${progress.done} of ${goal.days} days` : `Day 1 of your ${goal.days}-day goal`}
+                </Text>
+                {data.streak > 0 && <Text style={styles.goalLeft}>{progress.left === 1 ? 'Today completes it' : `${progress.left} to go`}</Text>}
+              </View>
+              <View style={styles.goalTrack}><View style={[styles.goalFill, { width: `${progress.pct * 100}%` }]} /></View>
+            </View>
+          );
+        })()}
       </View>
 
       <View style={styles.scene}>
@@ -165,6 +184,12 @@ const styles = StyleSheet.create({
   heading: { paddingTop: 20 },
   eyebrow: { fontSize: 11, fontWeight: '900', color: COLORS.accent, letterSpacing: 1.2, marginBottom: 10 },
   title: { fontSize: 32, lineHeight: 38, fontWeight: '900', color: COLORS.textPrimary, maxWidth: 330 },
+  goal: { marginTop: 16, padding: 12, borderRadius: 16, backgroundColor: COLORS.streakBadgeSurface, borderWidth: 1, borderColor: COLORS.streakBadgeBorder, gap: 8 },
+  goalHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  goalTitle: { flex: 1, fontSize: 15, fontWeight: '900', color: COLORS.streak },
+  goalLeft: { fontSize: 13, fontWeight: '700', color: COLORS.textSecondary },
+  goalTrack: { height: 6, borderRadius: 3, backgroundColor: COLORS.streakBadgeBorder, overflow: 'hidden' },
+  goalFill: { height: '100%', borderRadius: 3, backgroundColor: COLORS.streak },
   scene: { flex: 1, minHeight: 310, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
   // Full width and no clipping: the umbrella and tail must stay in frame.
   leoWrap: { width: 208, height: 208, justifyContent: 'center', alignItems: 'center' },

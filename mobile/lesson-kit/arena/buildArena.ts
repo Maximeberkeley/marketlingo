@@ -258,7 +258,11 @@ export function buildArena(input: ArenaInput): ArenaWave[] {
   const facts = new Set<string>();
   let serial = 0;
   const nextId = () => `arena-${serial++}`;
-  const terms = (lesson: StudiedLessonInput) => lesson.keyTerms?.length ? lesson.keyTerms : termsFromSlides(lesson.slides);
+  // Hand-written lessons (they carry written checks) play only the key terms they wrote:
+  // mining "Label: text" lines from their cards turned "The claim: public security
+  // statements did not match reality." into a term to name.
+  const terms = (lesson: StudiedLessonInput) => lesson.keyTerms?.length ? lesson.keyTerms
+    : lesson.questions?.length ? [] : termsFromSlides(lesson.slides);
   /** Words that tie a question to this lesson: its key terms and title words. */
   const lessonKeyParts = (lesson: StudiedLessonInput): string[] => {
     const termParts = terms(lesson).flatMap(t => [norm(t.term), ...norm(t.term).split(/[^a-z0-9]+/)]);
@@ -504,6 +508,8 @@ export function buildArena(input: ArenaInput): ArenaWave[] {
       });
     }
   }
+  /** The lesson's first three real key terms, as a reminder of what a Quick fire deck is about. */
+  const lessonTermNames = (lesson: StudiedLessonInput) => [...new Set(terms(lesson).filter(t => isRealTerm(t.term)).map(t => t.term.replace(/\s+/g, ' ').trim()))].slice(0, 3);
   // Quick fire: each lesson's spot-the-fake lines plus its terms, or its lines alone.
   const quickCandidates: Candidate[] = lessons.flatMap(lesson => {
     const fakes = (lesson.questions ?? []).filter((q): q is Extract<AuthoredQuestion, { kind: 'spotFake' }> => q.kind === 'spotFake');
@@ -521,7 +527,7 @@ export function buildArena(input: ArenaInput): ArenaWave[] {
       const usedTerms = variant.terms.filter(t => exercise.cards.some(card => card.text.startsWith(`${t.term.trim()}:`)));
       const usedLines = truths.filter(line => exercise.cards.some(card => norm(card.text) === norm(line)));
       return [{
-        exercise: withReview({ ...exercise, source: lessonSource(lesson) }, lesson.slides),
+        exercise: withReview({ ...exercise, source: lessonSource(lesson), ...(lessonTermNames(lesson).length ? { terms: lessonTermNames(lesson) } : {}) }, lesson.slides),
         facts: [
           ...(variant.spotFakes.length ? fakeFacts : []),
           ...usedTerms.map(t => termFact(lesson, t.term)),

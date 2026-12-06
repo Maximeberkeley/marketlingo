@@ -43,11 +43,11 @@ function withoutExpansion(term, definition) {
   const name = (term || "").replace(/\s+/g, " ").trim();
   const text = (definition || "").replace(/\s+/g, " ").trim();
   if (!/^[A-Z][A-Z0-9&]{1,6}s?$/.test(name)) return text;
-  const match = /^([^.:;]+)[.:;]\s+(.+)$/.exec(text);
+  const match = /^([^.:;]+)[.:;]\s+(.+)$/.exec(text) ?? /^([^.:;,]+),\s+(.+)$/.exec(text);
   if (!match) return text;
   const initials = match[1].split(/[\s,\-/]+/).filter((word) => word && !SMALL_WORDS.has(word.toLowerCase())).map((word) => word[0].toUpperCase()).join("");
   const letters = name.replace(/s$/, "").replace(/[^A-Z0-9]/g, "");
-  const rest = match[2].trim();
+  const rest = match[2].trim().replace(/^(which|that)\s+/i, "");
   if (initials !== letters || rest.length < 15) return text;
   return rest[0].toUpperCase() + rest.slice(1);
 }

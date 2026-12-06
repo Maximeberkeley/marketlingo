@@ -135,7 +135,7 @@ describe('Practice clarity', () => {
   it('guards completion buttons and secondary navigation until saving succeeds', () => {
     const source = read('mobile/lesson-kit/screens/LessonComplete.tsx');
     expect(source).toContain('if (saveInFlight.current) return');
-    expect(source).toContain('const saved = await onDone(totalXp)');
+    expect(source).toContain('const saved = await onDone(ledger.lessonXp)');
     expect(source).toContain('if (saved !== false) navigate?.()');
     expect(source).toContain("saving ? 'Saving your XP…'");
     const xp = read('mobile/hooks/useUserXP.ts');

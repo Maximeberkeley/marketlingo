@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { COLORS } from '../../lib/constants';
+import { PROFILE_ART } from '../../lib/profileArt';
 import { InterviewTarget, parseInterviewDate, roleTrack, shortDate, TRACK_LABEL } from '../../lib/interviewPrep';
 import { triggerHaptic } from '../../lib/haptics';
 
@@ -43,7 +44,7 @@ export function InterviewTargetForm({ target, onSave, initiallyOpen = false, onC
   if (!open) {
     return (
       <TouchableOpacity style={styles.card} activeOpacity={0.88} onPress={() => { triggerHaptic('light'); setOpen(true); }}>
-        <View style={styles.icon}><Feather name="briefcase" size={20} color={COLORS.accent} /></View>
+        <View style={styles.icon}><Image source={PROFILE_ART.interviewTarget} style={{ width: 30, height: 30 }} resizeMode="contain" /></View>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>{target ? `${target.role} · ${target.company}` : 'Got an interview?'}</Text>
           <Text style={styles.sub}>

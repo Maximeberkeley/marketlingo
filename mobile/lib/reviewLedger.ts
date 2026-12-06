@@ -12,6 +12,8 @@ import type { Exercise } from '../lesson-kit/types';
 import type { ArenaWave } from '../lesson-kit/arena/buildArena';
 import { REVIEW_GAPS } from '../lesson-kit/arena/buildArena';
 import { quizQuestionKeys } from './quizHistory';
+import { shortText } from '../lesson-kit/text';
+import { revealsAnswer } from '../lesson-kit/practice/studiedMaterial';
 import { localDateString, parseLocalDate } from './dayMath';
 import { log } from './logger';
 
@@ -170,6 +172,18 @@ export type MissSource = { day?: number | null; title: string };
 export function withLessonSource(exercises: Exercise[], source: MissSource | null): Exercise[] {
   if (!source) return exercises;
   return exercises.map(e => (e.source ? e : { ...e, source: { type: 'lesson', day: source.day ?? null, title: source.title } } as Exercise));
+}
+
+/**
+ * Stamps a Deep Case's stages with its brief. A stage such as "Follow the case
+ * in order." leans on the brief read just before it; days later, in a review
+ * round, it needs that brief shown again. A call that sets its own scene keeps it.
+ */
+export function withCaseBrief(exercises: Exercise[], brief: string | null | undefined): Exercise[] {
+  const text = shortText(brief || '', 2, 240);
+  if (!text) return exercises;
+  // A brief that states the answer ("About 35% of the 787...") would hand it over, so that stage goes without.
+  return exercises.map(e => (e.kind === 'theCall' || e.brief || revealsAnswer(text, e) ? e : { ...e, brief: text }));
 }
 
 /**

@@ -1,6 +1,10 @@
 import { InterviewTargetForm } from '../../components/interview/InterviewTargetForm';
 import { useInterviewReadiness } from '../../hooks/useInterviewReadiness';
 import React, { useState, useEffect, useRef } from 'react';
+import { appVersionLabel } from '../../lib/appVersion';
+import { GOAL_ART, goalArt } from '../../lib/goalArt';
+import { PROFILE_ART } from '../../lib/profileArt';
+import type { ImageSourcePropType } from 'react-native';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, Share,
   ActivityIndicator, Modal, Animated, Image, Platform,
@@ -57,11 +61,11 @@ const MARKET_ILLUSTRATIONS: Record<string, any> = {
 
 type LearningGoal = 'join_industry' | 'invest' | 'build_startup' | 'curiosity';
 
-const GOAL_OPTIONS: { id: LearningGoal; icon: keyof typeof Feather.glyphMap; title: string; color: string }[] = [
-  { id: 'join_industry', icon: 'briefcase', title: 'Join the industry', color: '#3B82F6' },
-  { id: 'invest', icon: 'trending-up', title: 'Invest & evaluate', color: '#8B5CF6' },
-  { id: 'build_startup', icon: 'layers', title: 'Build a startup', color: '#22C55E' },
-  { id: 'curiosity', icon: 'compass', title: 'Pure curiosity', color: '#F59E0B' },
+const GOAL_OPTIONS: { id: LearningGoal; title: string; color: string }[] = [
+  { id: 'join_industry', title: 'Join the industry', color: GOAL_ART.join_industry.color },
+  { id: 'invest', title: 'Invest & evaluate', color: GOAL_ART.invest.color },
+  { id: 'build_startup', title: 'Build a startup', color: GOAL_ART.build_startup.color },
+  { id: 'curiosity', title: 'Pure curiosity', color: GOAL_ART.curiosity.color },
 ];
 
 export default function ProfileScreen() {
@@ -298,7 +302,7 @@ export default function ProfileScreen() {
           <View style={styles.headerTop}>
             <Text style={styles.title}>Profile</Text>
             <TouchableOpacity style={styles.gear} onPress={openSettings} accessibilityLabel="Settings">
-              <Feather name="settings" size={19} color={COLORS.textSecondary} />
+              <Image source={PROFILE_ART.settings} style={{ width: 24, height: 24 }} resizeMode="contain" />
             </TouchableOpacity>
           </View>
           <View style={styles.idCard}>
@@ -339,25 +343,25 @@ export default function ProfileScreen() {
           <Text style={styles.sectionTitle}>INTERVIEW</Text>
           <InterviewTargetForm target={interviewPrep.target} onSave={interviewPrep.saveTarget} />
           <View style={[styles.group, { marginTop: 10 }]}>
-            <MenuRow icon="file-text" title="Interview Brief" subtitle={`${Math.round(dossier.completion)}% written`} onPress={() => { triggerHaptic('light'); router.push('/deliverable' as any); }} highlight />
+            <MenuRow icon="file-text" art={PROFILE_ART.interviewBrief} title="Interview Brief" subtitle={`${Math.round(dossier.completion)}% written`} onPress={() => { triggerHaptic('light'); router.push('/deliverable' as any); }} highlight />
           </View>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>YOUR LEARNING</Text>
           <View style={styles.group}>
-            <MenuRow icon={GOAL_OPTIONS.find(g => g.id === currentGoal)?.icon || 'target'} title="Goal" subtitle={GOAL_OPTIONS.find(g => g.id === currentGoal)?.title || 'Not set'} onPress={() => setShowGoalPicker(true)} />
-            <MenuRow icon="sliders" title="Level" subtitle={FAMILIARITY_LEVELS.find(l => l.id === currentLevel)?.name || 'Not set'} onPress={() => setShowLevelPicker(true)} />
-            <MenuRow icon="globe" title="Industry" subtitle={getMarketName(selectedMarket || 'aerospace')} onPress={() => setShowChangeWarning(true)} />
-            <MenuRow icon="award" title="Achievements" subtitle="Badges you've earned" onPress={() => router.push('/achievements' as any)} />
-            <MenuRow icon="settings" title="Settings" subtitle="Notifications and account" onPress={() => router.push('/settings' as any)} last />
+            <MenuRow icon="target" art={goalArt(currentGoal)?.art} title="Goal" subtitle={GOAL_OPTIONS.find(g => g.id === currentGoal)?.title || 'Not set'} onPress={() => setShowGoalPicker(true)} />
+            <MenuRow icon="sliders" art={PROFILE_ART.level} title="Level" subtitle={FAMILIARITY_LEVELS.find(l => l.id === currentLevel)?.name || 'Not set'} onPress={() => setShowLevelPicker(true)} />
+            <MenuRow icon="globe" art={PROFILE_ART.industry} title="Industry" subtitle={getMarketName(selectedMarket || 'aerospace')} onPress={() => setShowChangeWarning(true)} />
+            <MenuRow icon="award" art={PROFILE_ART.achievements} title="Achievements" subtitle="Badges you've earned" onPress={() => router.push('/achievements' as any)} />
+            <MenuRow icon="settings" art={PROFILE_ART.settings} title="Settings" subtitle="Notifications and account" onPress={() => router.push('/settings' as any)} last />
           </View>
           <TouchableOpacity style={styles.logoutLink} onPress={handleSignOut} accessibilityRole="button">
             <Text style={styles.logoutText}>Log out</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.versionText}>MarketLingo v1.1.1</Text>
+        <Text style={styles.versionText}>MarketLingo v{appVersionLabel()}</Text>
         </Animated.View>
       </ScrollView>
 
@@ -392,7 +396,7 @@ export default function ProfileScreen() {
                   disabled={savingPreference}
                 >
                   <View style={[styles.pickerIcon, { backgroundColor: goal.color + '18' }]}>
-                    <Feather name={goal.icon} size={18} color={goal.color} />
+                    <Image source={GOAL_ART[goal.id].art} style={{ width: 24, height: 24 }} resizeMode="contain" />
                   </View>
                   <Text style={[styles.pickerText, currentGoal === goal.id && { color: goal.color, fontWeight: '700' }]}>
                     {goal.title}
@@ -458,13 +462,13 @@ export default function ProfileScreen() {
   );
 }
 
-function MenuRow({ icon, title, subtitle, onPress, last, highlight }: {
-  icon: keyof typeof Feather.glyphMap; title: string; subtitle: string; onPress: () => void; last?: boolean; highlight?: boolean;
+function MenuRow({ icon, art, title, subtitle, onPress, last, highlight }: {
+  icon: keyof typeof Feather.glyphMap; art?: ImageSourcePropType; title: string; subtitle: string; onPress: () => void; last?: boolean; highlight?: boolean;
 }) {
   return (
     <TouchableOpacity style={[styles.row, !last && styles.rowDivider]} onPress={onPress} activeOpacity={0.75} accessibilityRole="button">
       <View style={[styles.menuIcon, { backgroundColor: highlight ? COLORS.accentSoft : COLORS.bg1 }]}>
-        <Feather name={icon} size={18} color={COLORS.accent} />
+        {art ? <Image source={art} style={{ width: 26, height: 26 }} resizeMode="contain" /> : <Feather name={icon} size={18} color={COLORS.accent} />}
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.menuTitle}>{title}</Text>

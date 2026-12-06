@@ -20,6 +20,7 @@ function BuildChain({ exercise, phase, onChange }) {
     onChange({ canCheck: false, isCorrect: false });
   }, [exercise.id]);
   const complete = used.length === exercise.steps.length;
+  const placed = phase === "feedback" && used.length === 0 ? exercise.steps.map((_, i) => i) : used;
   useEffect(() => {
     if (!complete) return;
     onChange({ canCheck: true, isCorrect: wrongs === 0, score: stepScore(exercise.steps.length, wrongs), slips: wrongs });
@@ -42,11 +43,11 @@ function BuildChain({ exercise, phase, onChange }) {
   };
   const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] });
   return /* @__PURE__ */ React.createElement(View, { style: styles.wrap }, /* @__PURE__ */ React.createElement(Prompt, { eyebrow: "Build the chain", text: exercise.prompt }), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.chain, { transform: [{ scale }] }] }, exercise.steps.map((_, slot) => {
-    const filled = slot < used.length;
+    const filled = slot < placed.length || phase === "feedback";
     return /* @__PURE__ */ React.createElement(View, { key: slot, style: styles.slotRow }, /* @__PURE__ */ React.createElement(View, { style: [styles.slot, filled && styles.slotFilled] }, /* @__PURE__ */ React.createElement(Text, { style: [styles.slotNum, filled && styles.slotNumFilled] }, slot + 1), /* @__PURE__ */ React.createElement(
       ColorText,
       {
-        text: filled ? exercise.steps[used[slot]] : slot === 0 ? "Starts here" : slot === exercise.steps.length - 1 ? "Ends here" : "Next",
+        text: filled ? exercise.steps[placed[slot] ?? slot] : slot === 0 ? "Starts here" : slot === exercise.steps.length - 1 ? "Ends here" : "Next",
         style: [styles.slotText, filled && styles.slotTextFilled],
         maxSentences: 1e4,
         maxLength: 1e6
@@ -61,7 +62,7 @@ function BuildChain({ exercise, phase, onChange }) {
       }
     ));
   })), wrongs > 0 && /* @__PURE__ */ React.createElement(Text, { style: styles.slips, accessibilityLiveRegion: "polite" }, phase === "feedback" || complete ? `Right chain, with ${wrongs === 1 ? "1 tap" : `${wrongs} taps`} out of order on the way.` : "That step comes later. Try another one."), /* @__PURE__ */ React.createElement(Animated.View, { style: [styles.bank, { transform: [{ translateX }] }] }, bank.map(({ label, i }) => {
-    const spent = used.includes(i);
+    const spent = placed.includes(i);
     return /* @__PURE__ */ React.createElement(
       TouchableOpacity,
       {

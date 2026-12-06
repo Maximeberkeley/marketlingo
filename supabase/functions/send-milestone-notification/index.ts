@@ -151,6 +151,14 @@ Deno.serve(async (req) => {
     const payload: MilestonePayload = await req.json();
     console.log('Sending milestone notification:', payload);
 
+    // Badges unlock quietly: no "New Badge!" push. Older app versions still ask for one, so refuse it here.
+    if (payload.milestoneType === 'achievement') {
+      return new Response(
+        JSON.stringify({ success: true, sent: false, reason: 'Badge notifications are off' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Get user's push token

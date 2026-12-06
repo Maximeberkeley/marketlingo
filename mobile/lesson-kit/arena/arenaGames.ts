@@ -19,6 +19,9 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/** "it", "its", "they", "them", "their": words that need the sentence before them. */
+export const DANGLING_PRONOUN = /\b(it|its|they|them|their)\b/i;
+
 /** A term short enough to tap and a definition short enough to read in a card. */
 export function playableTerm(term: KeyTerm): boolean {
   const definition = clean(term.definition || '');
@@ -62,7 +65,9 @@ export function quickFireFrom(input: { spotFakes?: SpotFakeExercise[]; terms?: K
   for (const fake of input.spotFakes ?? []) {
     fake.statements.forEach((statement, index) => {
       const text = clean(statement);
-      if (text.length > 150) return;
+      // A line that leans on a pronoun ("The FAA calls it…") made sense beside the
+      // lesson card it came from; on its own it has no subject, so it stays out.
+      if (text.length > 150 || DANGLING_PRONOUN.test(text)) return;
       cards.push(index === fake.fakeIndex
         ? { text, isTrue: false, ...(fake.explanation ? { why: clean(fake.explanation) } : {}) }
         : { text, isTrue: true });
@@ -83,7 +88,7 @@ export function quickFireFrom(input: { spotFakes?: SpotFakeExercise[]; terms?: K
   // The lesson's own rule or takeaway can top up a short deck as a true card.
   for (const line of input.truths ?? []) {
     const text = clean(line || '');
-    if (cards.length >= 4 || !text || text.length > 150 || cards.some(card => norm(card.text) === norm(text))) continue;
+    if (cards.length >= 4 || !text || text.length > 150 || DANGLING_PRONOUN.test(text) || cards.some(card => norm(card.text) === norm(text))) continue;
     cards.push({ text, isTrue: true });
   }
   const chosen = cards.slice(0, 5);
@@ -94,6 +99,12 @@ export function quickFireFrom(input: { spotFakes?: SpotFakeExercise[]; terms?: K
     prompt: 'True or false? Go with your gut.',
     cards: shuffle(chosen),
   };
+}
+
+/** How a term looks on a line: an acronym (LEO, V2G, GWh) or words. */
+export function termShape(text: string): 'acronym' | 'words' {
+  const t = text.trim();
+  return !/\s/.test(t) && t.length <= 8 && (t.match(/[A-Z]/g) ?? []).length >= 2 ? 'acronym' : 'words';
 }
 
 /**
@@ -111,11 +122,17 @@ export function fillBlankFrom(line: string | undefined, terms: KeyTerm[], decoyT
     // Decoys from the same lesson come first: they are the same kind of thing as the answer.
     const fits = (d: KeyTerm) => norm(d.term) !== norm(name) && !pattern.test(d.term) &&
       !new RegExp(`\\b${clean(d.term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(sentence);
-    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
-    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))]
-      .filter((d, index, list) => list.findIndex(o => norm(o.term) === norm(d.term)) === index).slice(0, 2);
-    if (decoys.length < 2) continue;
     const answer = hit[0];
+    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
+    // Decoys shaped like the answer come first: "anode" among "GWh" and "ICE" is
+    // spotted by its look, not by knowing the line.
+    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))]
+      .filter((d, index, list) => list.findIndex(o => norm(o.term) === norm(d.term)) === index)
+      .map((d, index) => ({ d, index, off: termShape(clean(d.term)) === termShape(answer) ? 0 : 1 }))
+      .sort((a, b) => a.off - b.off || a.index - b.index)
+      .map(entry => entry.d)
+      .slice(0, 2);
+    if (decoys.length < 2) continue;
     const options = shuffle([answer, ...decoys.map(d => clean(d.term))]);
     // The line goes in the context card, shown whole, so a long rule never loses its gap.
     return {

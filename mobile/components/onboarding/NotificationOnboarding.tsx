@@ -1,16 +1,6 @@
-import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  TouchableOpacity,
-  StyleSheet,
-  Animated,
-  Platform,
-  ScrollView,
-} from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as ExpoNotifications from 'expo-notifications';
-import { Feather } from '@expo/vector-icons';
 import { COLORS } from '../../lib/constants';
 import { supabase } from '../../lib/supabase';
 import { syncPushToken } from '../../lib/pushToken';
@@ -21,41 +11,52 @@ interface NotificationOnboardingProps {
   onComplete: (enabled: boolean) => void;
 }
 
-const benefits = [
-  { icon: 'clock' as keyof typeof Feather.glyphMap, title: 'Daily Reminders', description: 'Never miss a lesson with smart reminders at your preferred time', color: '#8B5CF6' },
-  { icon: 'activity' as keyof typeof Feather.glyphMap, title: 'Streak Protection', description: 'Get warned before your learning streak expires', color: '#F97316' },
-  { icon: 'file-text' as keyof typeof Feather.glyphMap, title: 'Breaking News', description: 'Stay ahead with real-time industry updates', color: '#3B82F6' },
-];
+const BELL = require('../../assets/onboarding/bell.png');
+const APP_ICON = require('../../assets/icon.png');
 
+/**
+ * One screen that asks for reminders: the app's bell, a preview of the reminder itself, one line and one
+ * button that opens the system prompt. It replaced two earlier screens
+ * that said the same thing twice.
+ */
 export function NotificationOnboarding({ visible, onComplete }: NotificationOnboardingProps) {
-  const [step, setStep] = useState(0);
   const [isEnabling, setIsEnabling] = useState(false);
-  const slideAnim = useRef(new Animated.Value(0)).current;
+  const ring = useRef(new Animated.Value(0)).current;
+  const rise = useRef(new Animated.Value(0)).current;
 
-  const goToStep2 = () => {
-    Animated.timing(slideAnim, { toValue: -300, duration: 220, useNativeDriver: true }).start(() => {
-      setStep(1);
-      slideAnim.setValue(300);
-      Animated.spring(slideAnim, { toValue: 0, damping: 22, useNativeDriver: true }).start();
+  useEffect(() => {
+    if (!visible) return;
+    let loop: Animated.CompositeAnimation | null = null;
+    let cancelled = false;
+    rise.setValue(0);
+    ring.setValue(0);
+    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then(reduce => {
+      if (cancelled) return;
+      if (reduce) { rise.setValue(1); return; }
+      // The preview slides in like a real banner, then the bell rings now and then.
+      Animated.spring(rise, { toValue: 1, damping: 16, stiffness: 140, delay: 250, useNativeDriver: true }).start();
+      const swing = (to: number) => Animated.timing(ring, { toValue: to, duration: 90, easing: Easing.inOut(Easing.quad), useNativeDriver: true });
+      loop = Animated.loop(Animated.sequence([
+        Animated.delay(500), swing(1), swing(-1), swing(0.6), swing(-0.6), swing(0), Animated.delay(2200),
+      ]));
+      loop.start();
     });
-  };
+    return () => { cancelled = true; loop?.stop(); };
+  }, [visible, ring, rise]);
 
   const handleEnable = async () => {
     setIsEnabling(true);
     try {
       const { status } = await ExpoNotifications.requestPermissionsAsync();
       const granted = status === 'granted';
-
       if (granted) {
-        // Register this device with the server right away, otherwise reminders
-        // have no address to reach and silently never arrive.
+        // Register this device with the server right away, otherwise reminders have no address to reach.
         const { data } = await supabase.auth.getUser();
         if (data?.user?.id) {
           await syncPushToken(data.user.id);
           await scheduleDailyFallbackReminders();
         }
       }
-
       onComplete(granted);
     } catch {
       onComplete(false);
@@ -63,97 +64,41 @@ export function NotificationOnboarding({ visible, onComplete }: NotificationOnbo
     setIsEnabling(false);
   };
 
+  const rotate = ring.interpolate({ inputRange: [-1, 1], outputRange: ['-14deg', '14deg'] });
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => onComplete(false)}>
-      <View style={styles.backdrop}>
+      <View style={styles.overlay}>
         <View style={styles.card}>
-          <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
-          <Animated.View style={{ transform: [{ translateX: slideAnim }] }}>
-            {step === 0 ? (
-              <>
-                {/* Hero */}
-                <View style={styles.heroWrap}>
-                  <View style={styles.heroIcon}>
-                    <Feather name="bell" size={36} color="#8B5CF6" />
-                  </View>
-                  <Text style={styles.heroTitle}>Stay on Track</Text>
-                  <Text style={styles.heroSub}>
-                    Enable notifications to get the most out of your learning journey
-                  </Text>
-                </View>
-
-                {/* Benefits */}
-                <View style={styles.benefitsList}>
-                  {benefits.map((b) => (
-                    <View key={b.title} style={styles.benefitRow}>
-                      <View style={[styles.benefitIcon, { backgroundColor: b.color + '20' }]}>
-                        <Feather name={b.icon} size={20} color={b.color} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.benefitTitle}>{b.title}</Text>
-                        <Text style={styles.benefitDesc}>{b.description}</Text>
-                      </View>
-                    </View>
-                  ))}
-                </View>
-
-                {/* CTA */}
-                <TouchableOpacity style={styles.primaryBtn} onPress={goToStep2} activeOpacity={0.85}>
-                  <Text style={styles.primaryBtnText}>Continue</Text>
-                  <Feather name="arrow-right" size={16} color="#fff" />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.skipBtn} onPress={() => onComplete(false)}>
-                  <Text style={styles.skipBtnText}>Maybe later</Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              <>
-                {/* Step 2: permission request */}
-                <View style={styles.heroWrap}>
-                  <View style={styles.heroIconRound}>
-                    <Feather name="bell" size={30} color="#8B5CF6" />
-                  </View>
-                  <Text style={styles.heroTitle}>Allow Notifications</Text>
-                  <Text style={styles.heroSub}>
-                    Tap "Allow" on the next prompt to receive personalized reminders and updates
-                  </Text>
-                </View>
-
-                <View style={styles.summaryBox}>
-                  <Text style={styles.summaryLabel}>You'll receive:</Text>
-                  {[
-                    { dot: '#8B5CF6', icon: 'clock' as keyof typeof Feather.glyphMap, text: 'Daily lesson reminders at your chosen time' },
-                    { dot: '#F97316', icon: 'activity' as keyof typeof Feather.glyphMap, text: 'Streak expiration warnings' },
-                    { dot: '#3B82F6', icon: 'file-text' as keyof typeof Feather.glyphMap, text: 'Breaking industry news (optional)' },
-                  ].map((item, i) => (
-                    <View key={i} style={styles.summaryRow}>
-                      <View style={[styles.dot, { backgroundColor: item.dot }]} />
-                      <Text style={styles.summaryText}>{item.text}</Text>
-                    </View>
-                  ))}
-                </View>
-
-                <TouchableOpacity
-                  style={styles.primaryBtn}
-                  onPress={handleEnable}
-                  disabled={isEnabling}
-                  activeOpacity={0.85}
-                >
-                  <Feather name="bell" size={16} color="#fff" style={{ marginRight: 6 }} />
-                  <Text style={styles.primaryBtnText}>
-                    {isEnabling ? 'Enabling...' : 'Enable Notifications'}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.skipBtn} onPress={() => onComplete(false)}>
-                  <Text style={styles.skipBtnText}>Skip for now</Text>
-                </TouchableOpacity>
-                <Text style={styles.privacyNote}>
-                  You can change your preferences anytime in Settings
-                </Text>
-              </>
-            )}
+          <Animated.View style={{ transform: [{ rotate }] }}>
+            <Image source={BELL} style={styles.bell} resizeMode="contain" accessibilityIgnoresInvertColors />
           </Animated.View>
-          </ScrollView>
+
+          <Animated.View
+            style={[styles.preview, { opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }] }]}
+            accessible
+            accessibilityLabel="Example reminder: Today's lesson is ready. Five minutes keeps your streak alive."
+          >
+            <Image source={APP_ICON} style={styles.previewIcon} />
+            <View style={styles.previewText}>
+              <View style={styles.previewTop}>
+                <Text style={styles.previewApp}>MarketLingo</Text>
+                <Text style={styles.previewTime}>now</Text>
+              </View>
+              <Text style={styles.previewTitle}>Today’s lesson is ready</Text>
+              <Text style={styles.previewBody} numberOfLines={2}>Five minutes keeps your streak alive.</Text>
+            </View>
+          </Animated.View>
+
+          <Text style={styles.title}>Let Leo remind you</Text>
+          <Text style={styles.body}>A nudge at your lesson time, and a heads-up before your streak runs out.</Text>
+
+          <TouchableOpacity style={[styles.primary, isEnabling && styles.primaryBusy]} onPress={handleEnable} disabled={isEnabling} accessibilityRole="button">
+            {isEnabling ? <ActivityIndicator color={COLORS.textOnAccent} /> : <Text style={styles.primaryText}>Turn on reminders</Text>}
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.secondary} onPress={() => onComplete(false)} disabled={isEnabling} accessibilityRole="button">
+            <Text style={styles.secondaryText}>Not now</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </Modal>
@@ -161,55 +106,25 @@ export function NotificationOnboarding({ visible, onComplete }: NotificationOnbo
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.45)',
-    justifyContent: 'center', alignItems: 'center', padding: 24,
+  overlay: { flex: 1, backgroundColor: 'rgba(5, 6, 10, 0.72)', justifyContent: 'center', padding: 24 },
+  card: { backgroundColor: COLORS.bg2, borderRadius: 28, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 16, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border },
+  bell: { width: 112, height: 112 },
+  preview: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', marginTop: 18,
+    backgroundColor: COLORS.bg1, borderRadius: 18, paddingVertical: 11, paddingHorizontal: 12, borderWidth: 1, borderColor: COLORS.border,
   },
-  card: {
-    backgroundColor: COLORS.bg1, borderRadius: 24, padding: 24,
-    width: '100%', maxWidth: 400, maxHeight: '88%',
-    borderWidth: 1, borderColor: COLORS.border, overflow: 'hidden',
-  },
-  heroWrap: { alignItems: 'center', marginBottom: 24 },
-  heroIcon: {
-    width: 80, height: 80, borderRadius: 20,
-    backgroundColor: 'rgba(139,92,246,0.15)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-  },
-  heroIconRound: {
-    width: 72, height: 72, borderRadius: 36,
-    backgroundColor: 'rgba(139,92,246,0.12)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-  },
-  heroTitle: { fontSize: 22, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 8, textAlign: 'center' },
-  heroSub: { fontSize: 14, color: COLORS.textMuted, textAlign: 'center', lineHeight: 20 },
-  benefitsList: { gap: 10, marginBottom: 24 },
-  benefitRow: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-    padding: 12, borderRadius: 12,
-    backgroundColor: COLORS.bg2, borderWidth: 1, borderColor: COLORS.border,
-  },
-  benefitIcon: {
-    width: 44, height: 44, borderRadius: 12,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-  },
-  benefitTitle: { fontSize: 14, fontWeight: '600', color: COLORS.textPrimary },
-  benefitDesc: { fontSize: 12, color: COLORS.textMuted, lineHeight: 17, marginTop: 2 },
-  primaryBtn: {
-    backgroundColor: COLORS.accentFill, borderRadius: 14,
-    paddingVertical: 14, alignItems: 'center', marginBottom: 10,
-    flexDirection: 'row', justifyContent: 'center',
-  },
-  primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  skipBtn: { alignItems: 'center', paddingVertical: 8 },
-  skipBtnText: { fontSize: 13, color: COLORS.textMuted },
-  summaryBox: {
-    backgroundColor: COLORS.bg2, borderRadius: 14, padding: 16,
-    borderWidth: 1, borderColor: COLORS.border, marginBottom: 24, gap: 8,
-  },
-  summaryLabel: { fontSize: 12, color: COLORS.textMuted, marginBottom: 4 },
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dot: { width: 6, height: 6, borderRadius: 3, flexShrink: 0 },
-  summaryText: { fontSize: 13, color: COLORS.textPrimary },
-  privacyNote: { fontSize: 10, color: COLORS.textMuted, textAlign: 'center', marginTop: 12 },
+  previewIcon: { width: 38, height: 38, borderRadius: 9 },
+  previewText: { flex: 1, minWidth: 0 },
+  previewTop: { flexDirection: 'row', justifyContent: 'space-between' },
+  previewApp: { fontSize: 12, fontWeight: '600', color: COLORS.textMuted },
+  previewTime: { fontSize: 12, color: COLORS.textMuted },
+  previewTitle: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary, marginTop: 1 },
+  previewBody: { fontSize: 14, color: COLORS.textSecondary },
+  title: { fontSize: 24, fontWeight: '800', color: COLORS.textPrimary, textAlign: 'center', marginTop: 22 },
+  body: { fontSize: 16, lineHeight: 22, color: COLORS.textSecondary, textAlign: 'center', marginTop: 8, maxWidth: 300 },
+  primary: { alignSelf: 'stretch', backgroundColor: COLORS.accent, borderRadius: 16, paddingVertical: 16, alignItems: 'center', marginTop: 24 },
+  primaryBusy: { opacity: 0.7 },
+  primaryText: { color: COLORS.textOnAccent, fontSize: 17, fontWeight: '800' },
+  secondary: { paddingVertical: 14, paddingHorizontal: 24 },
+  secondaryText: { color: COLORS.textSecondary, fontSize: 15, fontWeight: '600' },
 });

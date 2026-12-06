@@ -1,13 +1,14 @@
-import React, { useEffect } from "react";
+import React from "react";
+import { useEffect } from "react";
 import { router } from "expo-router";
 import { View, StyleSheet, Text, Image, ActivityIndicator } from "react-native";
-
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { trackEvent, identifyUser } from "../lib/analytics";
 import { COLORS } from "../lib/constants";
 import { log } from "../lib/logger";
 import { storage } from "../lib/storage";
+import { routeForAccountWithoutIndustry } from "../lib/onboardingFlow";
 const STARTUP_TIMEOUT_MS = 6e3;
 function withStartupTimeout(request) {
   return Promise.race([
@@ -44,7 +45,11 @@ function Index() {
           return;
         }
         if (!profile?.selected_market) {
-          safeReplace("/onboarding");
+          const [guestIndustry, guestLevel] = await Promise.all([
+            storage.getIndustry().catch(() => null),
+            storage.getFamiliarity().catch(() => null)
+          ]);
+          safeReplace(routeForAccountWithoutIndustry(guestIndustry, guestLevel));
           return;
         }
         const { data: progress, error: progressError } = await withStartupTimeout(

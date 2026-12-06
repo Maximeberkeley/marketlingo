@@ -3,6 +3,8 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { storage } from '../lib/storage';
 import { log } from '../lib/logger';
+import { localDateString } from '../lib/dayMath';
+import { clearWidgetSnapshot } from '../lib/widgetBridge';
 
 interface AuthContextType {
   user: User | null;
@@ -157,6 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     try {
       await Promise.allSettled([supabase.auth.signOut(), storage.clearAll()]);
+      clearWidgetSnapshot(localDateString());
       setUser(null);
       setSession(null);
       return { success: true, error: null };

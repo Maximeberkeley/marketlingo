@@ -175,7 +175,7 @@ LESSONS = [
         ],
         'checks': [
             {'kind': 'spotFake', 'id': 'fake', 'prompt': 'One of these is false. Tap it.',
-             'statements': ['Musk said the ramp would be fast and smooth.', 'Production began in Fremont, California.', 'Musk claimed 20,000 a week by the end of 2027.'], 'fakeIndex': 0,
+             'statements': ['Musk said the ramp would be fast and smooth.', 'Production began in Fremont, California.', 'Optimus has more than 10,000 unique parts.'], 'fakeIndex': 0,
              'explanation': 'Musk said the ramp would be slow and somewhat bumpy.'},
             {'kind': 'multipleChoice', 'id': 'mc', 'prompt': 'What weekly capacity did Musk claim for Optimus by the end of 2027?',
              'options': ['200,000 robots', '2,000 robots', '20,000 robots'], 'correctIndex': 2,

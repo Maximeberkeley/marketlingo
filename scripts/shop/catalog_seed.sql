@@ -93,10 +93,10 @@ INSERT INTO public.shop_items (id, kind, slot, rarity, name, price, acquisition,
   ('perk-case-badge', 'perk', NULL, NULL, 'A verified badge for your best case', 1500, 'purchase', '{"requires_weekly_case_submission":true}'::jsonb, '{"kicker":"Skill proof"}'::jsonb, 'coming_soon', true, false),
   ('perk-hackathon', 'perk', NULL, NULL, 'Hackathon mentoring', 3000, 'purchase', '{}'::jsonb, '{"kicker":"Events"}'::jsonb, 'coming_soon', true, false),
   ('perk-tool-credits', 'perk', NULL, NULL, 'Premium tool credits', 2500, 'purchase', '{}'::jsonb, '{"kicker":"Digital perks"}'::jsonb, 'coming_soon', true, false),
-  ('bundle-aero', 'bundle', NULL, NULL, 'Flight deck set', 1350, 'purchase', '{}'::jsonb, '{"items":["aero-helmet","aviators","flight-jacket"],"collection":"aerospace"}'::jsonb, 'live', false, false),
-  ('bundle-wallstreet', 'bundle', NULL, NULL, 'Wall Street set', 1575, 'purchase', '{}'::jsonb, '{"items":["trader-tie","monocle","top-hat"],"collection":"wallstreet"}'::jsonb, 'live', false, false),
+  ('bundle-aero', 'bundle', NULL, NULL, 'Flight deck set', 1575, 'purchase', '{}'::jsonb, '{"items":["captain-hat","aviators","flight-jacket"],"collection":"aerospace"}'::jsonb, 'live', false, false),
+  ('bundle-wallstreet', 'bundle', NULL, NULL, 'Wall Street set', 1800, 'purchase', '{}'::jsonb, '{"items":["blazer","monocle","top-hat"],"collection":"wallstreet"}'::jsonb, 'live', false, false),
   ('bundle-lab', 'bundle', NULL, NULL, 'Lab set', 1200, 'purchase', '{}'::jsonb, '{"items":["safety-goggles","lab-coat","test-tube"],"collection":"lab"}'::jsonb, 'live', false, false),
-  ('bundle-startup', 'bundle', NULL, NULL, 'Founder set', 850, 'purchase', '{}'::jsonb, '{"items":["founder-cap","startup-hoodie","coffee-cup"],"collection":"startup"}'::jsonb, 'live', false, false),
+  ('bundle-startup', 'bundle', NULL, NULL, 'Founder set', 850, 'purchase', '{}'::jsonb, '{"items":["beanie-startup","startup-hoodie","coffee-cup"],"collection":"startup"}'::jsonb, 'live', false, false),
   ('bundle-christmas', 'bundle', NULL, NULL, 'Christmas set', 680, 'purchase', '{}'::jsonb, '{"items":["holiday-antlers","holiday-collar","reindeer-nose"],"collection":"seasonal"}'::jsonb, 'live', true, false),
   ('bundle-angel', 'bundle', NULL, NULL, 'Angel of my Dreams', 1500, 'purchase', '{}'::jsonb, '{"items":["angel-wings","halo","sun-diamond-necklace"],"collection":"seasonal"}'::jsonb, 'live', true, false)
 ON CONFLICT (id) DO UPDATE SET

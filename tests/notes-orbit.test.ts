@@ -20,7 +20,7 @@ function render(notes: boolean, otherDone = false) {
     TouchableOpacity: 'TouchableOpacity', Coin: 'Coin', SectionHeader: 'Header',
     MovingLessonTitle: 'Title', LeoCharacter: 'Leo', lessonDayLabel: () => 'Day 1',
     LeoAnimated: 'AnimatedLeo', useHomeLeo: () => ({ clip: 'leo-sleep-loop', onTap: () => {}, onEnd: () => {} }),
-    DAILY_CASES, nextHomeStep,
+    DAILY_CASES, nextHomeStep, LESSON_MINUTES: 5,
   };
   runInNewContext(transformed, context);
   return context.SectionCluster({ section: { unlocked: true }, activeSection: true,
