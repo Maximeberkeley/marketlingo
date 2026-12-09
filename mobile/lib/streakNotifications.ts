@@ -1,13 +1,16 @@
 import { cancelRollingLeoNudges, scheduleRollingLeoNudges } from './leoNudges';
+import { rememberStreak } from './streakGoal';
 
 /**
  * Schedule streak-at-risk push notifications.
  * Called after each session or when app opens.
  */
 export async function scheduleStreakNotifications(
-  _currentStreak: number,
+  currentStreak: number,
   lessonCompletedToday: boolean,
 ) {
+  // The reminders mention the streak goal, so they need the latest streak.
+  await rememberStreak(currentStreak);
   await scheduleRollingLeoNudges(lessonCompletedToday);
 }
 
