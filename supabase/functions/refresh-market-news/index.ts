@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { MIN_STORIES_TO_REPLACE, imageOf, pickStories } from '../_shared/news.ts';
+import { FIRECRAWL_SEARCH_URL, MIN_STORIES_TO_REPLACE, imageOf, pickStories, searchHits } from '../_shared/news.ts';
 
 /**
  * refresh-market-news
@@ -217,7 +217,7 @@ async function fetchAndPersistMarket(
   // only: the story's picture comes from the page metadata, and a full html copy only made each search slower.
   await Promise.all(config.queries.map(async (query) => {
     try {
-      const res = await fetch('https://api.firecrawl.dev/v1/search', {
+      const res = await fetch(FIRECRAWL_SEARCH_URL, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${firecrawlKey}`,
@@ -237,7 +237,7 @@ async function fetchAndPersistMarket(
         return;
       }
       const data = await res.json();
-      if (data.data) allResults.push(...data.data);
+      allResults.push(...searchHits(data));
     } catch (e) {
       errors.push(`Firecrawl fetch error: ${(e as Error).message}`);
     }

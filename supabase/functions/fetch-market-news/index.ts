@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { MIN_STORIES_TO_REPLACE, imageOf, pickStories } from '../_shared/news.ts';
+import { FIRECRAWL_SEARCH_URL, MIN_STORIES_TO_REPLACE, imageOf, pickStories, searchHits } from '../_shared/news.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -248,7 +248,7 @@ Deno.serve(async (req) => {
     // Fetch from each configured source — increased limit per query
     for (const query of config.queries) {
       try {
-        const response = await fetch('https://api.firecrawl.dev/v1/search', {
+        const response = await fetch(FIRECRAWL_SEARCH_URL, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${firecrawlKey}`,
@@ -256,16 +256,15 @@ Deno.serve(async (req) => {
           },
           body: JSON.stringify({
             query,
-            limit: 5,
+            limit: 4,
             tbs: 'qdr:d',
-            scrapeOptions: { formats: ['markdown', 'html'] },
+            scrapeOptions: { formats: ['markdown'] },
           }),
         });
 
         const data = await response.json();
-        if (response.ok && data.data) {
-          allResults.push(...data.data);
-        }
+        if (response.ok) allResults.push(...searchHits(data));
+        else console.error(`Firecrawl ${query}: ${response.status} ${JSON.stringify(data).slice(0, 160)}`);
       } catch (e) {
         console.error(`Error fetching from ${query}:`, e);
       }
