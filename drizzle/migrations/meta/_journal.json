@@ -540,6 +540,34 @@
       "when": 1796500000078,
       "tag": "0078b_shop_sets_drawn_pieces_data",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796500000079,
+      "tag": "0079a_shop_set_completion_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796500000080,
+      "tag": "0079b_shop_set_refunds_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796500000081,
+      "tag": "0080a_advent_calendar_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796500000082,
+      "tag": "0080b_advent_calendar_data",
+      "breakpoints": true
     }
   ]
 }
