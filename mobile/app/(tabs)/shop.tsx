@@ -57,6 +57,7 @@ export default function ShopScreen() {
     trackEvent('shop_view', { balance: shop.balance.balance });
     AsyncStorage.setItem(SHOP_SEEN_KEY, '1').catch(() => {});
     void shop.refresh().then(() => shop.checkRewards());
+    void advent.refresh();
     return () => setFocused(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
@@ -128,7 +129,7 @@ export default function ShopScreen() {
 
         {adventVisible(today) && (
           <Rise index={1} style={{ paddingHorizontal: 20, marginTop: 16 }}>
-            <AdventCard today={today} isOpened={advent.isOpened} onPress={() => { trackEvent('advent_opened_from_shop'); open('/advent'); }} />
+            <AdventCard today={today} isOpened={advent.isOpened} lessonToday={advent.lessonToday} onPress={() => { trackEvent('advent_opened_from_shop'); open('/advent'); }} />
           </Rise>
         )}
 

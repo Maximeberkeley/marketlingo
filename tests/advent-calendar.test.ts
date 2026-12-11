@@ -149,3 +149,40 @@ describe('Advent calendar: the Christmas dressing', () => {
   });
 });
 
+describe('Advent calendar: a door needs today\'s lesson', () => {
+  it('opens a door on the server only on a day with a finished lesson, in any industry', () => {
+    expect(schema).toContain('shop_advent_open(p_calendar text, p_day date, p_today date)');
+    expect(schema).toContain('DROP FUNCTION IF EXISTS public.shop_advent_open(text, date);');
+    expect(schema).toContain("WHERE dc.user_id = v_user AND dc.completion_date = p_today AND dc.lesson_completed");
+    expect(schema).toContain("'error', 'lesson_first'");
+    // The phone's "today" must exist somewhere on Earth right now, and cannot be before the door's day.
+    expect(schema).toContain("p_today < (now() AT TIME ZONE 'Etc/GMT+12')::date OR p_today > (now() AT TIME ZONE 'Etc/GMT-14')::date");
+    expect(schema).toContain('p_day > p_today');
+  });
+
+  it('sends the phone\'s own date and reads whether today\'s lesson is done', () => {
+    const hook = read('mobile/hooks/useAdvent.ts');
+    expect(hook).toContain("p_today: localDateString()");
+    expect(hook).toContain(".eq('completion_date', today).eq('lesson_completed', true)");
+  });
+
+  it('asks for the lesson before a ready door opens', () => {
+    expect(adventLine('2026-12-12', 0, 1, false)).toBe("Finish today's lesson to open today's door");
+    expect(adventLine('2026-12-15', 1, 3, false)).toBe("Finish today's lesson to open 3 doors");
+    expect(adventLine('2026-12-15', 1, 3, true)).toBe('3 doors to open');
+    expect(adventLine('2026-12-06', 0, 0, false)).toBe('First door opens in 6 days');
+    const screen = read('mobile/app/advent.tsx');
+    expect(screen).toContain("if (s === 'ready' && !advent.lessonToday)");
+    expect(screen).toContain("Today's lesson opens your door");
+  });
+
+  it('reminds learners on the mornings of December 12 and 24, and stops when reminders are off', async () => {
+    const nudges = read('mobile/lib/leoNudges.ts');
+    expect(nudges).toContain("{ day: '2026-12-12', title: 'Door 12 is open'");
+    expect(nudges).toContain("{ day: '2026-12-24', title: 'The big door is open'");
+    expect(nudges).toContain("data: { type: 'advent', route: '/advent'");
+    expect(nudges).toContain("item.content.data?.type === 'daily_fallback' || item.content.data?.type === 'advent'");
+    expect(read('mobile/app/_layout.tsx')).toContain('<Stack.Screen name="advent"');
+  });
+});
+

@@ -34,11 +34,12 @@ function daysUntilStart(today) {
   const [sy, sm, sd] = ADVENT.starts.split("-").map(Number);
   return Math.max(0, Math.round((Date.UTC(sy, sm - 1, sd) - Date.UTC(y, m - 1, d)) / 864e5));
 }
-function adventLine(today, openedCount, readyCount) {
+function adventLine(today, openedCount, readyCount, lessonToday = true) {
   if (!adventRunning(today)) {
     const n = daysUntilStart(today);
     return n === 1 ? "First door opens tomorrow" : `First door opens in ${n} days`;
   }
+  if (readyCount > 0 && !lessonToday) return readyCount > 1 ? `Finish today's lesson to open ${readyCount} doors` : "Finish today's lesson to open today's door";
   if (readyCount > 1) return `${readyCount} doors to open`;
   if (readyCount === 1) return "Today's door is ready";
   return openedCount >= ADVENT.doors.length ? "Every door opened" : "Come back tomorrow for the next door";

@@ -8,11 +8,13 @@ import { supabase } from '../lib/supabase';
 import { log } from '../lib/logger';
 import { trackEvent } from '../lib/analytics';
 import { ADVENT, AdventGot, gotFromJson } from '../lib/advent';
+import { localDateString } from '../lib/dayMath';
 import { useAuth } from './useAuth';
 import { refreshShop } from './useShop';
 
-export interface AdventState { ready: boolean; available: boolean; opened: Record<string, AdventGot> }
-const EMPTY: AdventState = { ready: false, available: false, opened: {} };
+/** `lessonDay` is the local day on which a finished lesson was last seen (doors open only on such a day). */
+export interface AdventState { ready: boolean; available: boolean; opened: Record<string, AdventGot>; lessonDay: string | null }
+const EMPTY: AdventState = { ready: false, available: false, opened: {}, lessonDay: null };
 
 let state: AdventState = EMPTY;
 let storeUser: string | null = null;
@@ -22,7 +24,16 @@ const emit = (next: Partial<AdventState>) => {
   listeners.forEach(fn => fn(state));
 };
 
+/** Whether a lesson is finished today, in any industry (the same row the streak reads). */
+async function loadLesson(userId: string): Promise<void> {
+  const today = localDateString();
+  const { data, error } = await supabase.from('daily_completions').select('id')
+    .eq('user_id', userId).eq('completion_date', today).eq('lesson_completed', true).limit(1);
+  if (!error) emit({ lessonDay: Array.isArray(data) && data.length > 0 ? today : null });
+}
+
 async function load(): Promise<void> {
+  if (storeUser) void loadLesson(storeUser);
   const { data, error } = await supabase.rpc('shop_advent_state', { p_calendar: ADVENT.id });
   if (error) {
     if (!/does not exist|Could not find/i.test(error.message || '') && error.code !== 'PGRST202') log.warn('[Advent] Doors could not load:', error.message);
@@ -56,10 +67,14 @@ export function useAdvent() {
   /** Opens a door. The server decides whether its day has come and gives each door once. */
   const open = useCallback(async (day: string): Promise<OpenResult> => {
     if (!user) return { ok: false, error: 'signed_out' };
-    const { data, error } = await supabase.rpc('shop_advent_open', { p_calendar: ADVENT.id, p_day: day });
+    const { data, error } = await supabase.rpc('shop_advent_open', { p_calendar: ADVENT.id, p_day: day, p_today: localDateString() });
     if (error) return { ok: false, error: /does not exist|Could not find/i.test(error.message || '') || error.code === 'PGRST202' ? 'unavailable' : error.message };
     const r = (data ?? {}) as { ok?: boolean; opened?: boolean; got?: unknown; error?: string };
-    if (!r.ok) return { ok: false, error: r.error ?? 'unavailable' };
+    if (!r.ok) {
+      // The server saw no lesson today: forget a stale "done" so the screen asks for the lesson again.
+      if (r.error === 'lesson_first') emit({ lessonDay: null });
+      return { ok: false, error: r.error ?? 'unavailable' };
+    }
     const got = gotFromJson(r.got);
     emit({ available: true, opened: { ...state.opened, [day]: got } });
     if (r.opened) {
@@ -69,5 +84,5 @@ export function useAdvent() {
     return { ok: true, got, first: !!r.opened };
   }, [user]);
 
-  return { ...snap, refresh, open, isOpened: (day: string) => !!snap.opened[day] };
+  return { ...snap, refresh, open, isOpened: (day: string) => !!snap.opened[day], lessonToday: snap.lessonDay === localDateString() };
 }

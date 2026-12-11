@@ -1,7 +1,7 @@
 /**
  * The Shop's Advent calendar: one door a day from December 12 to 24, 2026. A door gives XP to spend or an item;
  * the last door gives the Angel wings and the Sun diamond necklace. A missed door can be opened on any later
- * day until the calendar closes after December 24.
+ * day until the calendar closes after December 24. Doors open only once today's lesson is done.
  * The server rows (0080b_advent_calendar_data.sql) are the truth; this list draws the doors and keeps the tests
  * in agreement with the migration.
  */
@@ -59,12 +59,13 @@ export function daysUntilStart(today: string): number {
   return Math.max(0, Math.round((Date.UTC(sy, sm - 1, sd) - Date.UTC(y, m - 1, d)) / 86400000));
 }
 
-/** One line for the Shop card. */
-export function adventLine(today: string, openedCount: number, readyCount: number): string {
+/** One line for the Shop card and the calendar. `lessonToday` is false until today's lesson is finished. */
+export function adventLine(today: string, openedCount: number, readyCount: number, lessonToday = true): string {
   if (!adventRunning(today)) {
     const n = daysUntilStart(today);
     return n === 1 ? 'First door opens tomorrow' : `First door opens in ${n} days`;
   }
+  if (readyCount > 0 && !lessonToday) return readyCount > 1 ? `Finish today's lesson to open ${readyCount} doors` : "Finish today's lesson to open today's door";
   if (readyCount > 1) return `${readyCount} doors to open`;
   if (readyCount === 1) return "Today's door is ready";
   return openedCount >= ADVENT.doors.length ? 'Every door opened' : 'Come back tomorrow for the next door';

@@ -64,6 +64,7 @@ function ShopScreen() {
     AsyncStorage.setItem(SHOP_SEEN_KEY, "1").catch(() => {
     });
     void shop.refresh().then(() => shop.checkRewards());
+    void advent.refresh();
     return () => setFocused(false);
   }, []));
   const onRefresh = async () => {
@@ -94,7 +95,7 @@ function ShopScreen() {
       refreshControl: /* @__PURE__ */ React.createElement(RefreshControl, { refreshing, onRefresh, tintColor: COLORS.accent })
     },
     feature && /* @__PURE__ */ React.createElement(Rise, { index: 0, style: styles.pad }, /* @__PURE__ */ React.createElement(PromoCard, { feature, owned: feature.kind === "item" ? shop.owns(feature.item.id) : feature.bundle.items.every(shop.owns), look: shop.look, owns: shop.owns })),
-    adventVisible(today) && /* @__PURE__ */ React.createElement(Rise, { index: 1, style: { paddingHorizontal: 20, marginTop: 16 } }, /* @__PURE__ */ React.createElement(AdventCard, { today, isOpened: advent.isOpened, onPress: () => {
+    adventVisible(today) && /* @__PURE__ */ React.createElement(Rise, { index: 1, style: { paddingHorizontal: 20, marginTop: 16 } }, /* @__PURE__ */ React.createElement(AdventCard, { today, isOpened: advent.isOpened, lessonToday: advent.lessonToday, onPress: () => {
       trackEvent("advent_opened_from_shop");
       open("/advent");
     } })),

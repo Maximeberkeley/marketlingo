@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { triggerCelebration, triggerHaptic } from "../lib/haptics";
 import { localDateString } from "../lib/dayMath";
+import { trackEvent } from "../lib/analytics";
 import { ADVENT, adventLine, adventRunning, doorNumber, doorState, doorsReady, isLastDoor } from "../lib/advent";
 import { STREAK_FREEZE_ID, cosmetic } from "../lib/shopCatalog";
 import { useAdvent } from "../hooks/useAdvent";
@@ -20,6 +21,7 @@ import { ChunkyButton } from "../components/social/ChunkyButton";
 const fmt = (n) => n.toLocaleString("en-US");
 const ERRORS = {
   not_yet: "That door opens on its day.",
+  lesson_first: "Finish today's lesson first, then come back for your door.",
   ended: "The calendar has closed for this year.",
   unavailable: "The calendar is not open yet. Try again soon."
 };
@@ -35,7 +37,7 @@ function Prize({ door, size }) {
   const item = cosmetic(door.items[0]);
   return item ? /* @__PURE__ */ React.createElement(ItemArt, { item, size: size * 0.86, showTag: false }) : null;
 }
-function Door({ door, state, width, height, onPress }) {
+function Door({ door, state, width, height, onPress, canOpen = true }) {
   const last = isLastDoor(door.day);
   const n = doorNumber(door.day);
   const label = state === "opened" ? `Door ${n}, opened` : state === "ready" ? `Door ${n}, ready to open` : `Door ${n}, opens December ${n}`;
@@ -43,7 +45,7 @@ function Door({ door, state, width, height, onPress }) {
     const c = doorColors(n, last);
     return /* @__PURE__ */ React.createElement(PressScale, { onPress, accessibilityLabel: label }, /* @__PURE__ */ React.createElement(View, { style: [styles.opened, { width, height }] }, /* @__PURE__ */ React.createElement(LinearGradient, { colors: ["rgba(255,243,196,0.16)", "rgba(255,243,196,0.03)"], style: StyleSheet.absoluteFill }), /* @__PURE__ */ React.createElement(View, { style: [styles.scrap, { backgroundColor: c.face, left: -10, top: -10, transform: [{ rotate: "40deg" }] }] }), /* @__PURE__ */ React.createElement(View, { style: [styles.scrap, { backgroundColor: c.face, right: -12, bottom: -12, transform: [{ rotate: "25deg" }] }] }), /* @__PURE__ */ React.createElement(Prize, { door, size: Math.min(width, height) }), /* @__PURE__ */ React.createElement(View, { style: styles.dayChip }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.1, style: styles.dayChipText }, n))));
   }
-  const gift = /* @__PURE__ */ React.createElement(GiftFace, { w: width, h: height, n, last, dim: state === "locked", open: state === "ready", note: last ? state === "ready" ? "OPEN THE BIG ONE" : "THE BIG ONE" : void 0 });
+  const gift = /* @__PURE__ */ React.createElement(GiftFace, { w: width, h: height, n, last, dim: state === "locked", open: state === "ready" && canOpen, note: last ? state === "ready" && canOpen ? "OPEN THE BIG ONE" : "THE BIG ONE" : void 0 });
   return /* @__PURE__ */ React.createElement(PressScale, { onPress, accessibilityLabel: label }, state === "ready" ? /* @__PURE__ */ React.createElement(View, null, /* @__PURE__ */ React.createElement(ReadyGlow, { w: width, h: height }), /* @__PURE__ */ React.createElement(Wiggle, { phase: n % 4 * 260 }, gift), /* @__PURE__ */ React.createElement(Sparkles, { w: width, h: height })) : last ? /* @__PURE__ */ React.createElement(View, null, gift, /* @__PURE__ */ React.createElement(Sparkles, { w: width, h: height, spots: [[0.08, 0.25, 12], [0.93, 0.35, 14], [0.8, 0.85, 10]] })) : gift);
 }
 function Opening({ door, got, busy, error, onDone, onWear }) {
@@ -115,9 +117,9 @@ function AdventScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [note, setNote] = useState(null);
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     void advent.refresh();
-  }, []);
+  }, [advent.refresh]));
   useEffect(() => {
     const t = setInterval(() => setToday(localDateString()), 3e4);
     return () => clearInterval(t);
@@ -133,6 +135,11 @@ function AdventScreen() {
     if (s === "locked") {
       triggerHaptic("warning");
       setNote(adventRunning(today) ? `Door ${doorNumber(door.day)} opens on December ${doorNumber(door.day)}.` : "The first door opens on December 12.");
+      return;
+    }
+    if (s === "ready" && !advent.lessonToday) {
+      triggerHaptic("warning");
+      setNote("Finish today's lesson first, then your door opens.");
       return;
     }
     setNote(null);
@@ -157,11 +164,14 @@ function AdventScreen() {
     setActive(null);
     setNote("Looking good. Leo is wearing it.");
   };
-  return /* @__PURE__ */ React.createElement(View, { style: styles.root }, /* @__PURE__ */ React.createElement(LinearGradient, { colors: XMAS.night, style: StyleSheet.absoluteFill }), /* @__PURE__ */ React.createElement(Twinkles, { w: width, h: 420, color: "#FDE68A", points: STARS }), /* @__PURE__ */ React.createElement(View, { style: [styles.header, { paddingTop: insets.top + 8 }] }, /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => router.back(), hitSlop: 12, style: styles.close, accessibilityRole: "button", accessibilityLabel: "Close" }, /* @__PURE__ */ React.createElement(Feather, { name: "x", size: 22, color: "#FFFFFF" })), /* @__PURE__ */ React.createElement(View, { style: styles.count, accessibilityLabel: `${openedCount} of ${ADVENT.doors.length} doors opened` }, /* @__PURE__ */ React.createElement(ShopIcon, { id: "gift-box", size: 18 }), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.countText }, `${openedCount} / ${ADVENT.doors.length}`))), /* @__PURE__ */ React.createElement(View, { pointerEvents: "none", style: [styles.moon, { top: insets.top + 62 }] }, /* @__PURE__ */ React.createElement(Moon, { size: 38 })), /* @__PURE__ */ React.createElement(LightString, { w: width }), /* @__PURE__ */ React.createElement(ScrollView, { contentContainerStyle: { paddingHorizontal: 20 }, showsVerticalScrollIndicator: false }, /* @__PURE__ */ React.createElement(Rise, { index: 0, style: styles.hero }, /* @__PURE__ */ React.createElement(Float, { distance: 5 }, /* @__PURE__ */ React.createElement(LeoAvatar, { look: REINDEER, size: 104, bg: "transparent" })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.kicker }, "DEC 12 TO 24"), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.title }, "Advent calendar"), /* @__PURE__ */ React.createElement(View, { style: styles.ornaments }, /* @__PURE__ */ React.createElement(OrnamentRow, { states: ADVENT.doors.map((d) => doorState(d.day, today, advent.isOpened)), colors: ADVENT.doors.map((d) => doorColors(doorNumber(d.day), isLastDoor(d.day)).face) })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.sub }, note ?? adventLine(today, openedCount, ready.length))), /* @__PURE__ */ React.createElement(View, { style: [styles.grid, { gap, rowGap: gap + 10 }] }, small.map((d, i) => /* @__PURE__ */ React.createElement(Rise, { key: d.day, index: 1 + Math.floor(i / 3) }, /* @__PURE__ */ React.createElement(Door, { door: d, state: doorState(d.day, today, advent.isOpened), width: cell, height: cell, onPress: () => {
+  return /* @__PURE__ */ React.createElement(View, { style: styles.root }, /* @__PURE__ */ React.createElement(LinearGradient, { colors: XMAS.night, style: StyleSheet.absoluteFill }), /* @__PURE__ */ React.createElement(Twinkles, { w: width, h: 420, color: "#FDE68A", points: STARS }), /* @__PURE__ */ React.createElement(View, { style: [styles.header, { paddingTop: insets.top + 8 }] }, /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => router.back(), hitSlop: 12, style: styles.close, accessibilityRole: "button", accessibilityLabel: "Close" }, /* @__PURE__ */ React.createElement(Feather, { name: "x", size: 22, color: "#FFFFFF" })), /* @__PURE__ */ React.createElement(View, { style: styles.count, accessibilityLabel: `${openedCount} of ${ADVENT.doors.length} doors opened` }, /* @__PURE__ */ React.createElement(ShopIcon, { id: "gift-box", size: 18 }), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.countText }, `${openedCount} / ${ADVENT.doors.length}`))), /* @__PURE__ */ React.createElement(View, { pointerEvents: "none", style: [styles.moon, { top: insets.top + 62 }] }, /* @__PURE__ */ React.createElement(Moon, { size: 38 })), /* @__PURE__ */ React.createElement(LightString, { w: width }), /* @__PURE__ */ React.createElement(ScrollView, { contentContainerStyle: { paddingHorizontal: 20 }, showsVerticalScrollIndicator: false }, /* @__PURE__ */ React.createElement(Rise, { index: 0, style: styles.hero }, /* @__PURE__ */ React.createElement(Float, { distance: 5 }, /* @__PURE__ */ React.createElement(LeoAvatar, { look: REINDEER, size: 104, bg: "transparent" })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.kicker }, "DEC 12 TO 24"), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.title }, "Advent calendar"), /* @__PURE__ */ React.createElement(View, { style: styles.ornaments }, /* @__PURE__ */ React.createElement(OrnamentRow, { states: ADVENT.doors.map((d) => doorState(d.day, today, advent.isOpened)), colors: ADVENT.doors.map((d) => doorColors(doorNumber(d.day), isLastDoor(d.day)).face) })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.sub }, note ?? adventLine(today, openedCount, ready.length, advent.lessonToday)), ready.length > 0 && !advent.lessonToday && /* @__PURE__ */ React.createElement(View, { style: styles.lessonCard }, /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.lessonTitle }, "Today's lesson opens your door"), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.lessonBody }, "About five minutes. Come back and unwrap it.")), /* @__PURE__ */ React.createElement(ChunkyButton, { label: "Start", tone: "gold", height: 46, onPress: () => {
+    trackEvent("advent_lesson_cta");
+    router.navigate("/(tabs)/home");
+  }, haptic: true }))), /* @__PURE__ */ React.createElement(View, { style: [styles.grid, { gap, rowGap: gap + 10 }] }, small.map((d, i) => /* @__PURE__ */ React.createElement(Rise, { key: d.day, index: 1 + Math.floor(i / 3) }, /* @__PURE__ */ React.createElement(Door, { door: d, state: doorState(d.day, today, advent.isOpened), width: cell, height: cell, canOpen: advent.lessonToday, onPress: () => {
     void press(d);
-  } })))), /* @__PURE__ */ React.createElement(Rise, { index: 5, style: { marginTop: gap + 14 } }, /* @__PURE__ */ React.createElement(Door, { door: last, state: doorState(last.day, today, advent.isOpened), width: width - 40, height: Math.round(cell * 1.35), onPress: () => {
+  } })))), /* @__PURE__ */ React.createElement(Rise, { index: 5, style: { marginTop: gap + 14 } }, /* @__PURE__ */ React.createElement(Door, { door: last, state: doorState(last.day, today, advent.isOpened), width: width - 40, height: Math.round(cell * 1.35), canOpen: advent.lessonToday, onPress: () => {
     void press(last);
-  } })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.rule }, "One door a day. Missed one? Open it any day until December 24. Door 24 holds the Angel wings and the Sun diamond necklace."), /* @__PURE__ */ React.createElement(View, { style: { marginHorizontal: -20, marginTop: 6 } }, /* @__PURE__ */ React.createElement(SnowDrift, { w: width }), /* @__PURE__ */ React.createElement(View, { style: { height: insets.bottom + 10, backgroundColor: XMAS.snow } }))), /* @__PURE__ */ React.createElement(Snowfall, { w: width, h: height, count: 24 }), /* @__PURE__ */ React.createElement(Modal, { visible: !!active, transparent: true, animationType: "fade", onRequestClose: () => setActive(null) }, active && /* @__PURE__ */ React.createElement(
+  } })), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.rule }, "One door for each day you do a lesson. Missed one? Open it any day you do a lesson until December 24. Door 24 holds the Angel wings and the Sun diamond necklace."), /* @__PURE__ */ React.createElement(View, { style: { marginHorizontal: -20, marginTop: 6 } }, /* @__PURE__ */ React.createElement(SnowDrift, { w: width }), /* @__PURE__ */ React.createElement(View, { style: { height: insets.bottom + 10, backgroundColor: XMAS.snow } }))), /* @__PURE__ */ React.createElement(Snowfall, { w: width, h: height, count: 24 }), /* @__PURE__ */ React.createElement(Modal, { visible: !!active, transparent: true, animationType: "fade", onRequestClose: () => setActive(null) }, active && /* @__PURE__ */ React.createElement(
     Opening,
     {
       key: active.day,
@@ -202,7 +212,10 @@ const styles = StyleSheet.create({
   frame: { position: "absolute", borderRadius: 28, backgroundColor: "#12296B", borderWidth: 3, borderColor: XMAS.gold, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   gotTitle: { fontSize: 26, fontWeight: "900", color: "#FFFFFF", textAlign: "center", marginTop: 4 },
   gotSub: { fontSize: 15, fontWeight: "700", color: "rgba(255,255,255,0.88)", textAlign: "center", marginTop: 6 },
-  gotButtons: { alignSelf: "stretch", gap: 10, marginTop: 26 }
+  gotButtons: { alignSelf: "stretch", gap: 10, marginTop: 26 },
+  lessonCard: { flexDirection: "row", alignItems: "center", gap: 12, alignSelf: "stretch", marginTop: -10, marginBottom: 24, padding: 14, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.10)", borderWidth: 1.5, borderColor: "rgba(251,191,36,0.6)" },
+  lessonTitle: { fontSize: 15, fontWeight: "900", color: "#FFFFFF" },
+  lessonBody: { fontSize: 13, fontWeight: "600", color: "rgba(255,255,255,0.8)", marginTop: 2 }
 });
 export {
   AdventScreen as default

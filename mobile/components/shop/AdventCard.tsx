@@ -16,14 +16,14 @@ const REINDEER = { hat: 'holiday-antlers', glasses: 'reindeer-nose', outfit: 'ho
  * The Advent calendar's card in the Shop: the gift box, how many doors wait, and a strip of the next doors
  * (the one that is ready bobs). Tapping it opens the calendar.
  */
-export function AdventCard({ today, isOpened, onPress }: { today: string; isOpened: (day: string) => boolean; onPress: () => void }) {
+export function AdventCard({ today, isOpened, onPress, lessonToday = true }: { today: string; isOpened: (day: string) => boolean; onPress: () => void; lessonToday?: boolean }) {
   const ready = doorsReady(today, isOpened);
   const openedCount = ADVENT.doors.filter(d => isOpened(d.day)).length;
   // The strip shows five doors around the first one still shut.
   const firstShut = Math.max(0, ADVENT.doors.findIndex(d => !isOpened(d.day)));
   const from = Math.min(Math.max(0, firstShut - 1), ADVENT.doors.length - 5);
   const strip = ADVENT.doors.slice(from, from + 5);
-  const line = adventLine(today, openedCount, ready.length);
+  const line = adventLine(today, openedCount, ready.length, lessonToday);
 
   return (
     <PressScale onPress={onPress} accessibilityLabel={`Advent calendar. ${line}. ${openedCount} of ${ADVENT.doors.length} doors opened.`}>

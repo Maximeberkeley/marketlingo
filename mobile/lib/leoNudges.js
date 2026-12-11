@@ -230,6 +230,34 @@ async function scheduleDailyFallbacks() {
     log.warn("[LeoNudges] Could not schedule daily fallbacks:", error);
   }
   await scheduleLapseNudges();
+  await scheduleAdventReminders();
+}
+const ADVENT_REMINDERS = [
+  { day: "2026-12-12", title: "Door 12 is open", body: "{name}, the Advent calendar starts today. Do your lesson and unwrap your first gift." },
+  { day: "2026-12-24", title: "The big door is open", body: "{name}, door 24 holds the Angel wings and the Sun diamond necklace. One lesson to unwrap them." }
+];
+async function scheduleAdventReminders() {
+  try {
+    const Notifications = await loadNotifications();
+    if (!Notifications) return;
+    if ((await Notifications.getPermissionsAsync()).status !== "granted") return;
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    await Promise.all(scheduled.filter((item) => item.content.data?.type === "advent").map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier).catch(() => {
+    })));
+    const displayName = normalizeDisplayName(await storage.getDisplayName());
+    const now = /* @__PURE__ */ new Date();
+    for (const r of ADVENT_REMINDERS) {
+      const [y, m, d] = r.day.split("-").map(Number);
+      const fireAt = new Date(y, m - 1, d, 9, 0, 0, 0);
+      if (fireAt <= now) continue;
+      await Notifications.scheduleNotificationAsync({
+        content: { title: r.title, body: personalized(r.body, displayName), sound: true, data: { type: "advent", route: "/advent", localDate: r.day } },
+        trigger: dateTrigger(fireAt)
+      });
+    }
+  } catch (error) {
+    log.warn("[LeoNudges] Could not schedule Advent reminders:", error);
+  }
 }
 const LAPSE_DAYS = [2, 3, 5, 7, 14, 30];
 function lapseNudge(days, industry, displayName) {
@@ -281,13 +309,14 @@ async function cancelDailyFallbackReminders() {
     const Notifications = await loadNotifications();
     if (!Notifications) return;
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-    await Promise.all(scheduled.filter((item) => item.content.data?.type === "daily_fallback").map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier).catch(() => {
+    await Promise.all(scheduled.filter((item) => item.content.data?.type === "daily_fallback" || item.content.data?.type === "advent").map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier).catch(() => {
     })));
   } catch (error) {
     log.warn("[LeoNudges] Could not cancel daily fallbacks:", error);
   }
 }
 export {
+  ADVENT_REMINDERS,
   LAPSE_DAYS,
   cancelDailyFallbackReminders,
   cancelRollingLeoNudges,

@@ -10,13 +10,13 @@ import { LightString, Snowfall, Wiggle, XMAS, doorColors } from "./Festive";
 import { LeoAvatar } from "./LeoAvatar";
 const ADVENT_GOLD = XMAS.gold;
 const REINDEER = { hat: "holiday-antlers", glasses: "reindeer-nose", outfit: "holiday-collar" };
-function AdventCard({ today, isOpened, onPress }) {
+function AdventCard({ today, isOpened, onPress, lessonToday = true }) {
   const ready = doorsReady(today, isOpened);
   const openedCount = ADVENT.doors.filter((d) => isOpened(d.day)).length;
   const firstShut = Math.max(0, ADVENT.doors.findIndex((d) => !isOpened(d.day)));
   const from = Math.min(Math.max(0, firstShut - 1), ADVENT.doors.length - 5);
   const strip = ADVENT.doors.slice(from, from + 5);
-  const line = adventLine(today, openedCount, ready.length);
+  const line = adventLine(today, openedCount, ready.length, lessonToday);
   return /* @__PURE__ */ React.createElement(PressScale, { onPress, accessibilityLabel: `Advent calendar. ${line}. ${openedCount} of ${ADVENT.doors.length} doors opened.` }, /* @__PURE__ */ React.createElement(LinearGradient, { colors: XMAS.night, start: { x: 0, y: 0 }, end: { x: 1, y: 1 }, style: styles.card }, /* @__PURE__ */ React.createElement(Twinkles, { w: 340, h: 150, color: "#FDE68A" }), /* @__PURE__ */ React.createElement(Snowfall, { w: 360, h: 190, count: 9 }), /* @__PURE__ */ React.createElement(Sheen, { width: 380, every: 5200 }), /* @__PURE__ */ React.createElement(View, { style: styles.lights }, /* @__PURE__ */ React.createElement(LightString, { w: 360, sag: 9, every: 30 })), /* @__PURE__ */ React.createElement(View, { style: styles.top }, /* @__PURE__ */ React.createElement(Float, { distance: 4 }, /* @__PURE__ */ React.createElement(LeoAvatar, { look: REINDEER, size: 64, bg: "transparent" }), /* @__PURE__ */ React.createElement(View, { style: styles.gift }, /* @__PURE__ */ React.createElement(ShopIcon, { id: "gift-box", size: 26 }))), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.kicker }, "DEC 12 TO 24"), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.2, style: styles.title }, "Advent calendar"), /* @__PURE__ */ React.createElement(Text, { maxFontSizeMultiplier: 1.3, style: styles.line, numberOfLines: 1 }, line)), /* @__PURE__ */ React.createElement(Feather, { name: "chevron-right", size: 22, color: "#FFFFFF" })), /* @__PURE__ */ React.createElement(View, { style: styles.strip }, strip.map((d, i) => {
     const s = doorState(d.day, today, isOpened);
     const c = doorColors(doorNumber(d.day), d.day === ADVENT.ends);

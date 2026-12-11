@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { triggerCelebration, triggerHaptic } from '../lib/haptics';
 import { localDateString } from '../lib/dayMath';
+import { trackEvent } from '../lib/analytics';
 import { ADVENT, AdventDoor, AdventGot, DoorState, adventLine, adventRunning, doorNumber, doorState, doorsReady, isLastDoor } from '../lib/advent';
 import { STREAK_FREEZE_ID, cosmetic } from '../lib/shopCatalog';
 import { useAdvent } from '../hooks/useAdvent';
@@ -21,6 +22,7 @@ import { ChunkyButton } from '../components/social/ChunkyButton';
 const fmt = (n: number) => n.toLocaleString('en-US');
 const ERRORS: Record<string, string> = {
   not_yet: 'That door opens on its day.',
+  lesson_first: "Finish today's lesson first, then come back for your door.",
   ended: 'The calendar has closed for this year.',
   unavailable: 'The calendar is not open yet. Try again soon.',
 };
@@ -45,7 +47,7 @@ function Prize({ door, size }: { door: AdventDoor; size: number }) {
 }
 
 /** One door on the calendar: a wrapped gift, dim before its day, glowing and rocking when it can be opened, unwrapped after. */
-function Door({ door, state, width, height, onPress }: { door: AdventDoor; state: DoorState; width: number; height: number; onPress: () => void }) {
+function Door({ door, state, width, height, onPress, canOpen = true }: { door: AdventDoor; state: DoorState; width: number; height: number; onPress: () => void; canOpen?: boolean }) {
   const last = isLastDoor(door.day);
   const n = doorNumber(door.day);
   const label = state === 'opened' ? `Door ${n}, opened` : state === 'ready' ? `Door ${n}, ready to open` : `Door ${n}, opens December ${n}`;
@@ -64,7 +66,7 @@ function Door({ door, state, width, height, onPress }: { door: AdventDoor; state
       </PressScale>
     );
   }
-  const gift = <GiftFace w={width} h={height} n={n} last={last} dim={state === 'locked'} open={state === 'ready'} note={last ? (state === 'ready' ? 'OPEN THE BIG ONE' : 'THE BIG ONE') : undefined} />;
+  const gift = <GiftFace w={width} h={height} n={n} last={last} dim={state === 'locked'} open={state === 'ready' && canOpen} note={last ? (state === 'ready' && canOpen ? 'OPEN THE BIG ONE' : 'THE BIG ONE') : undefined} />;
   return (
     <PressScale onPress={onPress} accessibilityLabel={label}>
       {state === 'ready' ? (
@@ -181,7 +183,8 @@ export default function AdventScreen() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
-  useEffect(() => { void advent.refresh(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Back from a lesson: read again whether today's lesson is done.
+  useFocusEffect(useCallback(() => { void advent.refresh(); }, [advent.refresh]));
   // A calendar left open past midnight unlocks the next door without a restart.
   useEffect(() => {
     const t = setInterval(() => setToday(localDateString()), 30000);
@@ -200,6 +203,11 @@ export default function AdventScreen() {
     if (s === 'locked') {
       triggerHaptic('warning');
       setNote(adventRunning(today) ? `Door ${doorNumber(door.day)} opens on December ${doorNumber(door.day)}.` : 'The first door opens on December 12.');
+      return;
+    }
+    if (s === 'ready' && !advent.lessonToday) {
+      triggerHaptic('warning');
+      setNote("Finish today's lesson first, then your door opens.");
       return;
     }
     setNote(null); setError(null); setActive(door);
@@ -242,20 +250,29 @@ export default function AdventScreen() {
           <View style={styles.ornaments}>
             <OrnamentRow states={ADVENT.doors.map(d => doorState(d.day, today, advent.isOpened))} colors={ADVENT.doors.map(d => doorColors(doorNumber(d.day), isLastDoor(d.day)).face)} />
           </View>
-          <Text maxFontSizeMultiplier={1.3} style={styles.sub}>{note ?? adventLine(today, openedCount, ready.length)}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={styles.sub}>{note ?? adventLine(today, openedCount, ready.length, advent.lessonToday)}</Text>
+          {ready.length > 0 && !advent.lessonToday && (
+            <View style={styles.lessonCard}>
+              <View style={{ flex: 1 }}>
+                <Text maxFontSizeMultiplier={1.2} style={styles.lessonTitle}>Today's lesson opens your door</Text>
+                <Text maxFontSizeMultiplier={1.3} style={styles.lessonBody}>About five minutes. Come back and unwrap it.</Text>
+              </View>
+              <ChunkyButton label="Start" tone="gold" height={46} onPress={() => { trackEvent('advent_lesson_cta'); router.navigate('/(tabs)/home'); }} haptic />
+            </View>
+          )}
         </Rise>
         <View style={[styles.grid, { gap, rowGap: gap + 10 }]}>
           {small.map((d, i) => (
             <Rise key={d.day} index={1 + Math.floor(i / 3)}>
-              <Door door={d} state={doorState(d.day, today, advent.isOpened)} width={cell} height={cell} onPress={() => { void press(d); }} />
+              <Door door={d} state={doorState(d.day, today, advent.isOpened)} width={cell} height={cell} canOpen={advent.lessonToday} onPress={() => { void press(d); }} />
             </Rise>
           ))}
         </View>
         <Rise index={5} style={{ marginTop: gap + 14 }}>
-          <Door door={last} state={doorState(last.day, today, advent.isOpened)} width={width - 40} height={Math.round(cell * 1.35)} onPress={() => { void press(last); }} />
+          <Door door={last} state={doorState(last.day, today, advent.isOpened)} width={width - 40} height={Math.round(cell * 1.35)} canOpen={advent.lessonToday} onPress={() => { void press(last); }} />
         </Rise>
         <Text maxFontSizeMultiplier={1.3} style={styles.rule}>
-          One door a day. Missed one? Open it any day until December 24. Door 24 holds the Angel wings and the Sun diamond necklace.
+          One door for each day you do a lesson. Missed one? Open it any day you do a lesson until December 24. Door 24 holds the Angel wings and the Sun diamond necklace.
         </Text>
         <View style={{ marginHorizontal: -20, marginTop: 6 }}>
           <SnowDrift w={width} />
@@ -306,4 +323,7 @@ const styles = StyleSheet.create({
   gotTitle: { fontSize: 26, fontWeight: '900', color: '#FFFFFF', textAlign: 'center', marginTop: 4 },
   gotSub: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.88)', textAlign: 'center', marginTop: 6 },
   gotButtons: { alignSelf: 'stretch', gap: 10, marginTop: 26 },
+  lessonCard: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch', marginTop: -10, marginBottom: 24, padding: 14, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1.5, borderColor: 'rgba(251,191,36,0.6)' },
+  lessonTitle: { fontSize: 15, fontWeight: '900', color: '#FFFFFF' },
+  lessonBody: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.8)', marginTop: 2 },
 });
