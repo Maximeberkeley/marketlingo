@@ -32,3 +32,34 @@ describe('the news refresh fits in one run', () => {
     expect(tags[tags.length - 1]).toBe('0082_news_refresh_every_two_hours');
   });
 });
+
+describe('news searches use Firecrawl version 2', () => {
+  it('calls /v2/search everywhere, never the retired /v1/search', async () => {
+    for (const f of ['refresh-market-news', 'fetch-market-news', 'fetch-aerospace-news']) {
+      const src = read(`supabase/functions/${f}/index.ts`);
+      expect(src, f).toContain('FIRECRAWL_SEARCH_URL');
+      expect(src, f).toContain('searchHits(');
+      expect(src, f).not.toContain('v1/search');
+    }
+    const { FIRECRAWL_SEARCH_URL } = await import('../supabase/functions/_shared/news');
+    expect(FIRECRAWL_SEARCH_URL).toBe('https://api.firecrawl.dev/v2/search');
+  });
+
+  it('reads results grouped by source (v2) and as a plain list (v1)', async () => {
+    const { searchHits } = await import('../supabase/functions/_shared/news');
+    const a = { url: 'https://a.test/x-y-z', title: 'A' };
+    const b = { url: 'https://b.test/x-y-z', title: 'B' };
+    expect(searchHits({ success: true, data: { web: [a], news: [b] } })).toEqual([a, b]);
+    expect(searchHits({ data: [a] })).toEqual([a]);
+    expect(searchHits({ success: false, error: 'x' })).toEqual([]);
+    expect(searchHits(null)).toEqual([]);
+  });
+
+  it('dates 0082 after Lovable\'s 0081 record, so the migration runner does not skip it', () => {
+    const entries = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[];
+    const e81 = entries.find(e => e.tag === '0081_run_pending_shop_set_and_advent')!;
+    const e82 = entries.find(e => e.tag === '0082_news_refresh_every_two_hours')!;
+    expect(e82.when).toBe(1797000000082);
+    expect(e82.when).toBeGreaterThan(e81.when);
+  });
+});

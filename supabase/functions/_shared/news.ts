@@ -72,3 +72,19 @@ export function pickStories<T extends { url?: string; title?: string }>(results:
 
 /** Fewer good stories than this and the saved set is kept: a thin search must not empty Intel. */
 export const MIN_STORIES_TO_REPLACE = 3;
+
+/** Firecrawl's search address. Version 1 stopped answering (Dec 2026), which emptied every news run. */
+export const FIRECRAWL_SEARCH_URL = 'https://api.firecrawl.dev/v2/search';
+
+/**
+ * The results of a Firecrawl search answer. Version 2 groups them by source ({ data: { web: [...] } });
+ * version 1 sent a plain list. Both are read, so a change on their side cannot silently empty a run again.
+ */
+// deno-lint-ignore no-explicit-any
+export function searchHits(json: any): any[] {
+  const d = json?.data;
+  if (Array.isArray(d)) return d;
+  if (d && typeof d === 'object') return [...(Array.isArray(d.web) ? d.web : []), ...(Array.isArray(d.news) ? d.news : [])];
+  return [];
+}
+

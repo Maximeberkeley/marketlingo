@@ -1,3 +1,4 @@
+import { FIRECRAWL_SEARCH_URL, searchHits } from '../_shared/news.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -45,7 +46,7 @@ Deno.serve(async (req) => {
     // Fetch from each source
     for (const query of searchQueries) {
       try {
-        const response = await fetch('https://api.firecrawl.dev/v1/search', {
+        const response = await fetch(FIRECRAWL_SEARCH_URL, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${firecrawlKey}`,
@@ -63,9 +64,7 @@ Deno.serve(async (req) => {
 
         const data = await response.json();
         
-        if (response.ok && data.data) {
-          allResults.push(...data.data);
-        }
+        if (response.ok) allResults.push(...searchHits(data));
       } catch (e) {
         console.error(`Error fetching from ${query}:`, e);
       }
