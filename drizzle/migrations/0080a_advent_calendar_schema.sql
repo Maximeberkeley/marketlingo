@@ -1,6 +1,7 @@
 -- Advent calendar in the Shop (founder Dec 6): one door a day from December 12 to 24, 2026. A door gives XP to
 -- spend, or an item; the last door gives the Angel wings and the Sun diamond necklace. A missed door can still
--- be opened on any later day until the calendar closes after December 24.
+-- be opened on any later day until the calendar closes after December 24. Doors open only on a day the learner
+-- has finished a lesson (founder Dec 10): the calendar rewards the daily habit, not just opening the app.
 -- Schema half of 0080 (run first, then 0080b_advent_calendar_data.sql). Safe to run again.
 
 -- ── Doors and what each learner has opened ───────────────────────────────────
@@ -80,7 +81,10 @@ REVOKE ALL ON FUNCTION public.shop_unmet_requirement(uuid, jsonb) FROM anon, aut
 -- door can be caught up. Each door opens once per learner.
 -- An item the learner already owns turns into its shop price in XP (a third Streak Freeze into the price of
 -- one), so nobody loses a door to something they bought earlier.
-CREATE OR REPLACE FUNCTION public.shop_advent_open(p_calendar text, p_day date)
+-- p_today is the learner's own calendar day (the phone's date, as daily_completions stores it). It must be a
+-- date that exists somewhere on Earth right now, and a lesson must be finished on it, in any industry.
+DROP FUNCTION IF EXISTS public.shop_advent_open(text, date);
+CREATE OR REPLACE FUNCTION public.shop_advent_open(p_calendar text, p_day date, p_today date)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
 DECLARE
   v_user uuid := auth.uid();
@@ -106,10 +110,18 @@ BEGIN
   IF now() >= ((v_last + 1)::timestamp AT TIME ZONE 'Etc/GMT+12') THEN
     RETURN jsonb_build_object('ok', false, 'error', 'ended');
   END IF;
+  IF p_today IS NULL OR p_day > p_today
+     OR p_today < (now() AT TIME ZONE 'Etc/GMT+12')::date OR p_today > (now() AT TIME ZONE 'Etc/GMT-14')::date THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'not_yet', 'day', p_day);
+  END IF;
 
   PERFORM pg_advisory_xact_lock(hashtext('shop:' || v_user::text));
   SELECT got INTO v_got FROM public.advent_opened WHERE user_id = v_user AND calendar = p_calendar AND day = p_day;
   IF FOUND THEN RETURN jsonb_build_object('ok', true, 'opened', false, 'day', p_day, 'got', v_got); END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.daily_completions dc
+                 WHERE dc.user_id = v_user AND dc.completion_date = p_today AND dc.lesson_completed) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'lesson_first', 'day', p_day);
+  END IF;
 
   v_xp := v_door.xp;
   FOREACH v_id IN ARRAY v_door.items LOOP
@@ -143,8 +155,8 @@ BEGIN
   INSERT INTO public.advent_opened (user_id, calendar, day, got) VALUES (v_user, p_calendar, p_day, v_got);
   RETURN jsonb_build_object('ok', true, 'opened', true, 'day', p_day, 'got', v_got);
 END $$;
-REVOKE ALL ON FUNCTION public.shop_advent_open(text, date) FROM anon, public;
-GRANT EXECUTE ON FUNCTION public.shop_advent_open(text, date) TO authenticated;
+REVOKE ALL ON FUNCTION public.shop_advent_open(text, date, date) FROM anon, public;
+GRANT EXECUTE ON FUNCTION public.shop_advent_open(text, date, date) TO authenticated;
 
 -- The doors this learner has opened, oldest first.
 CREATE OR REPLACE FUNCTION public.shop_advent_state(p_calendar text)
