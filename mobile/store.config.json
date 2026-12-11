@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "MarketLingo: Industry Learning",
+        "subtitle": "Business Lessons & Interview P",
+        "description": "Learn the language of any industry in a few minutes a day.\n\nMarketLingo turns complex business topics into one focused lesson a day, about five minutes each. Pick your industry, tell us your goal and experience level, and the content adapts to you.\n\nPractice what you learn\nTest yourself with timed drills, games built from lessons you have completed, and an Arena quiz. Questions you miss come back for review, so the ideas stick.\n\nThink like a pro\nTackle a new business case every Monday and get scored feedback, with friends' results alongside yours. Step into the Interview Lab, choose your interviewer, and answer out loud or by typing. You get a verdict and the words a pro would use.\n\nGo deeper into investing\nThe Investment Lab covers valuation and due diligence through cases where you state how confident you are in your call. Build a practice portfolio, follow a watchlist, and ask Sophia when you are stuck. Score 80% in all four modules to earn a certificate.\n\nStay motivated\nBuild a daily streak, earn XP, collect achievements, race friends for the week's top XP, and dress Leo, your guide, with items you earn. Streak Freeze and Streak Repair help you keep going after a missed day.\n\nKeep your own notebook, collect passport stamps as you progress, and share your certificate when you finish.",
+        "keywords": [
+          "finance",
+          "investing",
+          "career",
+          "quiz",
+          "drills",
+          "streak",
+          "learn",
+          "study",
+          "portfolio",
+          "case",
+          "certificate"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "MarketLingo: Industry Learning",
+        "shortDescription": "Daily five-minute lessons, drills, cases and interview practice for any industry",
+        "fullDescription": "MarketLingo helps you learn the language of the industry you want to work in. Choose your field, set your learning goal and experience level, and get one focused lesson a day that takes about five minutes.\n\nStudy, then practice. Timed drills and games are built from the lessons you have finished, while the Arena quiz tests what you remember. Any question you miss returns in a review queue so the concepts stick.\n\nBuild real judgment with a new business case every Monday. You receive a score, notes on your strongest move and what to sharpen, and a look at how friends performed. The Interview Lab lets you pick an interviewer, answer out loud or in writing, and receive a verdict along with the vocabulary a professional would use.\n\nInterested in investing? The Investment Lab walks through valuation and due diligence cases, and asks how firmly you would defend each call, because confidence changes the grade. Build a practice portfolio, track companies on a watchlist, read the regulatory hub, and ask Sophia for help when a decision feels hard. Score 80% in all four modules to earn a shareable certificate.\n\nProgress stays fun. Keep a daily streak, earn XP, unlock achievements, collect stamps in your industry passport, and race friends to see who earns the most XP in a week. Streak Freeze and Streak Repair protect your momentum when life gets busy. Reminders and streak alerts can be switched on in settings.\n\nA personal notebook lets you save your own notes, and a daily call with Leo, your guide, keeps the habit going. Whether you are preparing for interviews, changing careers, or simply curious, this app turns business jargon into skills you can use."
+      }
+    }
+  }
+}
