@@ -73,7 +73,7 @@ describe('the server keeps articles and their pictures', () => {
   it('saves the picture from the scheduled refresh too, and never replaces stories with a thin result', () => {
     const scheduled = read('supabase/functions/refresh-market-news/index.ts');
     expect(scheduled).toContain('image_url: imageOf(item)');
-    expect(scheduled).toContain("formats: ['markdown', 'html']");
+    expect(scheduled).toContain("scrapeOptions: { formats: ['markdown'] }");
     expect(scheduled).toContain('if (top.length < MIN_STORIES_TO_REPLACE)');
     const asked = read('supabase/functions/fetch-market-news/index.ts');
     expect(asked).toContain('pickStories(allResults, 15)');

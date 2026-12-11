@@ -21,6 +21,25 @@ const corsHeaders = {
 
 // ─── Market search configs ──────────────────────────────────────────────────
 
+/** Results per search query. Each one is a scraped page, so it costs Firecrawl credits and time. */
+const SEARCH_LIMIT = 4;
+/** Markets refreshed by one scheduled run (every two hours; see 0082_news_refresh_every_two_hours.sql). */
+const MARKETS_PER_RUN = 4;
+
+/** The markets whose newest saved story is oldest; markets with no stories come first. */
+// deno-lint-ignore no-explicit-any
+async function oldestMarkets(supabase: any, count: number): Promise<string[]> {
+  const all = Object.keys(marketSearchConfig);
+  const { data, error } = await supabase.from('news_items').select('market_id, published_at');
+  if (error || !Array.isArray(data)) return all.slice(0, count);
+  const newest: Record<string, number> = {};
+  for (const r of data as { market_id: string; published_at: string | null }[]) {
+    const t = r.published_at ? Date.parse(r.published_at) : 0;
+    if (!(r.market_id in newest) || t > newest[r.market_id]) newest[r.market_id] = t;
+  }
+  return [...all].sort((a, b) => (newest[a] ?? 0) - (newest[b] ?? 0)).slice(0, count);
+}
+
 const marketSearchConfig: Record<string, { queries: string[]; categories: string[]; label: string }> = {
   aerospace: {
     queries: ['site:aviationweek.com aerospace', 'site:spacenews.com', 'site:flightglobal.com aviation'],
@@ -194,8 +213,9 @@ async function fetchAndPersistMarket(
   const allResults: any[] = [];
   const errors: string[] = [];
 
-  // Pull up to 3 results per query (last 24h)
-  for (const query of config.queries) {
+  // The day's results for each query, all queries at once (one after another took minutes per run). Markdown
+  // only: the story's picture comes from the page metadata, and a full html copy only made each search slower.
+  await Promise.all(config.queries.map(async (query) => {
     try {
       const res = await fetch('https://api.firecrawl.dev/v1/search', {
         method: 'POST',
@@ -205,22 +225,23 @@ async function fetchAndPersistMarket(
         },
         body: JSON.stringify({
           query,
-          limit: 5,
+          limit: SEARCH_LIMIT,
           tbs: 'qdr:d',
-          scrapeOptions: { formats: ['markdown', 'html'] },
+          scrapeOptions: { formats: ['markdown'] },
         }),
       });
 
       if (!res.ok) {
-        errors.push(`Firecrawl ${query}: ${res.status}`);
-        continue;
+        // 402 means the Firecrawl credits are used up; 429 means too many requests.
+        errors.push(`Firecrawl ${query}: ${res.status} ${(await res.text().catch(() => '')).slice(0, 160)}`);
+        return;
       }
       const data = await res.json();
       if (data.data) allResults.push(...data.data);
     } catch (e) {
       errors.push(`Firecrawl fetch error: ${(e as Error).message}`);
     }
-  }
+  }));
 
   // Real articles only (no tag pages, forums or bot checks), the ones with a picture first. A thin result
   // keeps the saved set instead of replacing it.
@@ -355,14 +376,19 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, serviceKey);
 
-    // Determine which markets to refresh
-    let marketsToRefresh: string[] = Object.keys(marketSearchConfig);
+    // Which markets: the one asked for, or else the few whose stories are oldest. A run over all fifteen took
+    // longer than a function may run and was cut off before it could finish; the schedule now runs every two
+    // hours and each run takes the next few, so every market is refreshed several times a day.
+    let marketsToRefresh: string[] = [];
     try {
       const body = await req.json().catch(() => ({}));
       if (body?.marketId && typeof body.marketId === 'string') {
         marketsToRefresh = [body.marketId];
+      } else if (Number.isInteger(body?.count) && body.count > 0) {
+        marketsToRefresh = await oldestMarkets(supabase, Math.min(body.count, 15));
       }
-    } catch (_) { /* no body – refresh all */ }
+    } catch (_) { /* no body: the default batch */ }
+    if (!marketsToRefresh.length) marketsToRefresh = await oldestMarkets(supabase, MARKETS_PER_RUN);
 
     console.log(`[refresh-market-news] Refreshing ${marketsToRefresh.length} markets`);
 
@@ -370,6 +396,8 @@ Deno.serve(async (req) => {
 
     for (const marketId of marketsToRefresh) {
       results[marketId] = await fetchAndPersistMarket(supabase, firecrawlKey, lovableKey, marketId);
+      // Every market's outcome in the logs, so a failing run says why (credits, rate limit, no articles).
+      console.log(`[refresh-market-news] ${marketId}: inserted ${results[marketId].inserted}${results[marketId].errors.length ? `; ${results[marketId].errors.join(' | ')}` : ''}`);
       // Brief pause to respect Firecrawl rate limits
       await new Promise((r) => setTimeout(r, 500));
     }

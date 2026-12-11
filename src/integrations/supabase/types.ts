@@ -14,6 +14,53 @@ export type Database = {
   }
   public: {
     Tables: {
+      advent_doors: {
+        Row: {
+          calendar: string
+          day: string
+          items: string[]
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          calendar: string
+          day: string
+          items?: string[]
+          xp?: number
+        }
+        Update: {
+          calendar?: string
+          day?: string
+          items?: string[]
+          xp?: number
+        }
+        Relationships: []
+      }
+      advent_opened: {
+        Row: {
+          calendar: string
+          day: string
+          got: NonNullable<Json>
+          opened_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          calendar: string
+          day: string
+          got?: NonNullable<Json>
+          opened_at?: string
+          user_id: string
+        }
+        Update: {
+          calendar?: string
+          day?: string
+          got?: NonNullable<Json>
+          opened_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           created_at: string
@@ -4072,6 +4119,17 @@ export type Database = {
         Args: { p_collectible_id: string }
         Returns: undefined
       }
+      shop_advent_open: {
+        Args: { p_calendar: string; p_day: string; p_today: string }
+        Returns: Json
+      }
+      shop_advent_state: {
+        Args: { p_calendar: string }
+        Returns: {
+          day: string
+          got: Json
+        }[]
+      }
       shop_balance: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4127,6 +4185,11 @@ export type Database = {
       shop_repair_streak: {
         Args: { p_idem_key: string; p_market_id: string; p_today: string }
         Returns: Json
+      }
+      shop_set_price: { Args: { p_item_id: string }; Returns: number }
+      shop_set_price_for: {
+        Args: { p_item_id: string; p_user: string }
+        Returns: number
       }
       shop_unmet_requirement: {
         Args: { p_req: Json; p_user: string }
