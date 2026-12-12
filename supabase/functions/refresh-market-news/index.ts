@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { FIRECRAWL_SEARCH_URL, MIN_STORIES_TO_REPLACE, imageOf, pickStories, searchHits } from '../_shared/news.ts';
+import { FIRECRAWL_SEARCH_URL, SEARCH_SOURCES, MIN_STORIES_TO_REPLACE, imageOf, pickStories, searchHits } from '../_shared/news.ts';
 
 /**
  * refresh-market-news
@@ -227,6 +227,7 @@ async function fetchAndPersistMarket(
           query,
           limit: SEARCH_LIMIT,
           tbs: 'qdr:d',
+          sources: SEARCH_SOURCES,
           scrapeOptions: { formats: ['markdown'] },
         }),
       });
@@ -272,7 +273,7 @@ async function fetchAndPersistMarket(
       sourceName = sourceName.charAt(0).toUpperCase() + sourceName.slice(1);
     } catch (_) { /* ok */ }
 
-    let summary = item.description || '';
+    let summary = item.description || item.snippet || '';
     if (item.markdown && item.markdown.length > summary.length) {
       const paragraphs = item.markdown.split('\n').filter((p: string) => p.trim().length > 50);
       summary = paragraphs[0]?.substring(0, 250) || summary;

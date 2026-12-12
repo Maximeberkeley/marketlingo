@@ -1,4 +1,4 @@
-import { FIRECRAWL_SEARCH_URL, searchHits } from '../_shared/news.ts';
+import { FIRECRAWL_SEARCH_URL, SEARCH_SOURCES, searchHits } from '../_shared/news.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -55,7 +55,8 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             query,
             limit: 4,
-            tbs: 'qdr:d', // Last 24 hours
+            tbs: 'qdr:d',
+          sources: SEARCH_SOURCES, // Last 24 hours
             scrapeOptions: {
               formats: ['markdown'],
             },
@@ -128,7 +129,7 @@ Deno.serve(async (req) => {
       }
 
       // Create a brief summary from content
-      let summary = item.description || '';
+      let summary = item.description || item.snippet || '';
       if (item.markdown && item.markdown.length > summary.length) {
         // Extract first meaningful paragraph
         const paragraphs = item.markdown.split('\n').filter((p: string) => p.trim().length > 50);

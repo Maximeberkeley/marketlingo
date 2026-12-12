@@ -63,3 +63,19 @@ describe('news searches use Firecrawl version 2', () => {
     expect(e82.when).toBeGreaterThan(e81.when);
   });
 });
+
+describe('stories get a picture', () => {
+  it('searches web and news together in every news function', () => {
+    for (const f of ['refresh-market-news', 'fetch-market-news', 'fetch-aerospace-news']) {
+      expect(read(`supabase/functions/${f}/index.ts`), f).toContain('sources: SEARCH_SOURCES,');
+    }
+  });
+
+  it("takes a news result's own picture when the page has none", async () => {
+    const { SEARCH_SOURCES, imageOf } = await import('../supabase/functions/_shared/news');
+    expect(SEARCH_SOURCES).toEqual(['web', 'news']);
+    expect(imageOf({ imageUrl: 'https://img.test/story.jpg' })).toBe('https://img.test/story.jpg');
+    expect(imageOf({ metadata: { ogImage: 'https://img.test/og.jpg' }, imageUrl: 'https://img.test/small.jpg' })).toBe('https://img.test/og.jpg');
+    expect(imageOf({ imageUrl: 'https://img.test/site-logo.png' })).toBeNull();
+  });
+});
