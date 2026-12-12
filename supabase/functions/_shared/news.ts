@@ -40,7 +40,8 @@ const okImage = (u: unknown): u is string => typeof u === 'string' && /^https?:\
 // deno-lint-ignore no-explicit-any
 export function imageOf(item: any): string | null {
   const meta = item?.metadata ?? {};
-  for (const c of [meta.ogImage, meta['og:image'], meta.image, meta['twitter:image'], meta.twitterImage]) {
+  // News results (sources "news") carry their own picture as imageUrl; scraped pages carry it in their metadata.
+  for (const c of [meta.ogImage, meta['og:image'], meta.image, meta['twitter:image'], meta.twitterImage, item?.imageUrl, item?.image]) {
     const one = Array.isArray(c) ? c[0] : c;
     if (okImage(one)) return one;
   }
@@ -75,6 +76,11 @@ export const MIN_STORIES_TO_REPLACE = 3;
 
 /** Firecrawl's search address. Version 1 stopped answering (Dec 2026), which emptied every news run. */
 export const FIRECRAWL_SEARCH_URL = 'https://api.firecrawl.dev/v2/search';
+/**
+ * Search the web and Google News together. Web results are scraped pages; news results are dated articles
+ * that come with their own picture (imageUrl), so a story has a picture even when its page hides one.
+ */
+export const SEARCH_SOURCES = ['web', 'news'];
 
 /**
  * The results of a Firecrawl search answer. Version 2 groups them by source ({ data: { web: [...] } });
