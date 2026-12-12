@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { FIRECRAWL_SEARCH_URL, SEARCH_SOURCES, MIN_STORIES_TO_REPLACE, imageOf, pickStories, searchHits } from '../_shared/news.ts';
+import { FIRECRAWL_SEARCH_URL, SEARCH_SOURCES, addStories, imageOf, pickStories, savedUrls, searchHits } from '../_shared/news.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -369,9 +369,11 @@ Respond with a JSON array of insight strings only.`;
 
     console.log(`Processed ${newsItems.length} news items for ${marketId}`);
 
-    // Persist to DB for caching. A thin result keeps the saved set: better yesterday's stories than two.
-    if (newsItems.length >= MIN_STORIES_TO_REPLACE) {
-      const dbRows = newsItems.map((item) => ({
+    // Add the stories this industry has not saved yet; the feed keeps the newest 20 of the week.
+    const seen = await savedUrls(supabase, marketId);
+    const fresh = newsItems.filter(item => !seen.has(item.sourceUrl));
+    {
+      const dbRows = fresh.map((item) => ({
         title: item.title,
         source_name: item.sourceName,
         source_url: item.sourceUrl,
@@ -382,12 +384,11 @@ Respond with a JSON array of insight strings only.`;
         published_at: new Date().toISOString(),
       }));
 
-      await supabase.from('news_items').delete().eq('market_id', marketId);
-      const { error: insertError } = await supabase.from('news_items').insert(dbRows);
+      const insertError = await addStories(supabase, marketId, dbRows);
       if (insertError) {
         console.error('Error persisting news to DB:', insertError);
       } else {
-        console.log(`Persisted ${dbRows.length} news items to DB for ${marketId}`);
+        console.log(`Added ${dbRows.length} new news items to DB for ${marketId}`);
       }
     }
 

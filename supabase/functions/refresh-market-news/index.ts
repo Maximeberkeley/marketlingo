@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { FIRECRAWL_SEARCH_URL, SEARCH_SOURCES, MIN_STORIES_TO_REPLACE, imageOf, pickStories, searchHits } from '../_shared/news.ts';
+import { FIRECRAWL_SEARCH_URL, SEARCH_SOURCES, addStories, imageOf, pickStories, savedUrls, searchHits } from '../_shared/news.ts';
 
 /**
  * refresh-market-news
@@ -246,9 +246,11 @@ async function fetchAndPersistMarket(
 
   // Real articles only (no tag pages, forums or bot checks), the ones with a picture first. A thin result
   // keeps the saved set instead of replacing it.
-  const top = pickStories(allResults, 12);
-  if (top.length < MIN_STORIES_TO_REPLACE) {
-    errors.push(`Only ${top.length} articles of ${allResults.length} results; kept the saved stories`);
+  // Only stories this industry has not saved yet: the feed grows, and nobody is alerted twice.
+  const seen = await savedUrls(supabase, marketId);
+  const top = pickStories(allResults, 12).filter(r => !seen.has(r.url ?? ''));
+  if (top.length === 0) {
+    errors.push(`No new articles in ${allResults.length} results; kept the saved stories`);
     return { inserted: 0, notified: 0, errors };
   }
 
@@ -338,11 +340,10 @@ Respond with a JSON array of insight strings only, no other text.`;
     }
   }
 
-  // Delete old items for this market and insert fresh ones
-  await supabase.from('news_items').delete().eq('market_id', marketId);
-  const { error: insertError } = await supabase.from('news_items').insert(newsRows);
+  // Add the new stories to the feed (the newest 20 of the week stay).
+  const insertError = await addStories(supabase, marketId, newsRows);
   if (insertError) {
-    errors.push(`DB insert error: ${insertError.message}`);
+    errors.push(`DB insert error: ${insertError}`);
     return { inserted: 0, notified: 0, errors };
   }
 

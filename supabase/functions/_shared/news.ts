@@ -94,3 +94,34 @@ export function searchHits(json: any): any[] {
   return [];
 }
 
+/** How many stories an industry keeps, and for how long. New finds are added; nothing is wiped. */
+export const KEEP_STORIES = 20;
+export const KEEP_DAYS = 7;
+
+/** The addresses already saved for an industry, so a run only adds stories it has not seen. */
+// deno-lint-ignore no-explicit-any
+export async function savedUrls(supabase: any, marketId: string): Promise<Set<string>> {
+  const { data } = await supabase.from('news_items').select('source_url').eq('market_id', marketId);
+  return new Set(((data ?? []) as { source_url: string | null }[]).map(r => r.source_url ?? '').filter(Boolean));
+}
+
+/**
+ * Adds an industry's new stories and keeps its feed to the newest KEEP_STORIES of the last KEEP_DAYS.
+ * Every run used to delete the industry's stories and save only the last day's dozen, so Intel stayed thin;
+ * now each run adds to the feed. Returns the error message, or null.
+ */
+// deno-lint-ignore no-explicit-any
+export async function addStories(supabase: any, marketId: string, rows: { source_url: string }[]): Promise<string | null> {
+  if (rows.length) {
+    const { error } = await supabase.from('news_items').insert(rows);
+    if (error) return error.message;
+  }
+  const cutoff = new Date(Date.now() - KEEP_DAYS * 86400000).toISOString();
+  await supabase.from('news_items').delete().eq('market_id', marketId).lt('published_at', cutoff);
+  const { data } = await supabase.from('news_items').select('id').eq('market_id', marketId)
+    .order('published_at', { ascending: false });
+  const extra = ((data ?? []) as { id: string }[]).slice(KEEP_STORIES).map(r => r.id);
+  if (extra.length) await supabase.from('news_items').delete().in('id', extra);
+  return null;
+}
+

@@ -79,3 +79,59 @@ describe('stories get a picture', () => {
     expect(imageOf({ imageUrl: 'https://img.test/site-logo.png' })).toBeNull();
   });
 });
+
+describe('the feed grows instead of being wiped', () => {
+  // A tiny stand-in for the database client: records what each call does to the news_items rows.
+  function fakeDb(rows: { id: string; market_id: string; source_url: string; published_at: string }[]) {
+    const db = { rows: [...rows], inserted: [] as unknown[] };
+    const from = () => {
+      let filters: ((r: typeof rows[number]) => boolean)[] = [];
+      let op: 'select' | 'delete' = 'select';
+      let desc = false;
+      const q: Record<string, unknown> = {
+        select: () => { op = 'select'; return q; },
+        delete: () => { op = 'delete'; return q; },
+        insert: (r: typeof rows) => { db.inserted.push(...r); db.rows.push(...r.map((x, i) => ({ id: `n${db.rows.length + i}`, published_at: new Date().toISOString(), ...x }))); return Promise.resolve({ error: null }); },
+        eq: (k: string, v: string) => { filters.push(r => (r as Record<string, string>)[k] === v); return q; },
+        lt: (k: string, v: string) => { filters.push(r => (r as Record<string, string>)[k] < v); return q; },
+        in: (k: string, v: string[]) => { filters.push(r => v.includes((r as Record<string, string>)[k])); return q; },
+        order: (_k: string, o: { ascending: boolean }) => { desc = !o.ascending; return q; },
+        then: (res: (v: unknown) => void) => {
+          const hit = db.rows.filter(r => filters.every(f => f(r)));
+          if (op === 'delete') { db.rows = db.rows.filter(r => !hit.includes(r)); filters = []; return res({ error: null }); }
+          const sorted = [...hit].sort((a, b) => (desc ? b.published_at.localeCompare(a.published_at) : a.published_at.localeCompare(b.published_at)));
+          filters = []; return res({ data: sorted, error: null });
+        },
+      };
+      return q;
+    };
+    return { db, client: { from } };
+  }
+  const day = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
+
+  it('adds new stories, drops those older than a week, and keeps the newest 20', async () => {
+    const { addStories, savedUrls, KEEP_STORIES } = await import('../supabase/functions/_shared/news');
+    const old = Array.from({ length: 19 }, (_, i) => ({ id: `o${i}`, market_id: 'aerospace', source_url: `https://a.test/s-${i}-x`, published_at: day(1 + i * 0.1) }));
+    const stale = { id: 'stale', market_id: 'aerospace', source_url: 'https://a.test/old-old-x', published_at: day(9) };
+    const other = { id: 'cy', market_id: 'cybersecurity', source_url: 'https://c.test/c-c-x', published_at: day(1) };
+    const { db, client } = fakeDb([...old, stale, other]);
+    expect((await savedUrls(client, 'aerospace')).has('https://a.test/s-0-x')).toBe(true);
+    const err = await addStories(client, 'aerospace', [1, 2, 3].map(n => ({ market_id: 'aerospace', source_url: `https://a.test/new-${n}-x` })));
+    expect(err).toBeNull();
+    const aero = db.rows.filter(r => r.market_id === 'aerospace');
+    expect(aero).toHaveLength(KEEP_STORIES);
+    expect(aero.some(r => r.id === 'stale')).toBe(false);
+    expect(aero.filter(r => r.source_url.includes('/new-'))).toHaveLength(3);
+    expect(db.rows.some(r => r.id === 'cy')).toBe(true);
+  });
+
+  it('only saves and alerts for stories not seen before, in both news functions', () => {
+    const scheduled = read('supabase/functions/refresh-market-news/index.ts');
+    expect(scheduled).toContain(".filter(r => !seen.has(r.url ?? ''))");
+    expect(scheduled).toContain('await addStories(supabase, marketId, newsRows)');
+    expect(scheduled).not.toContain(".from('news_items').delete().eq('market_id', marketId);\n  const { error: insertError }");
+    const asked = read('supabase/functions/fetch-market-news/index.ts');
+    expect(asked).toContain('newsItems.filter(item => !seen.has(item.sourceUrl))');
+    expect(asked).toContain('await addStories(supabase, marketId, dbRows)');
+  });
+});
