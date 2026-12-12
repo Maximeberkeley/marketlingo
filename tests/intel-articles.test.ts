@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isArticle } from '../mobile/lib/newsFilter';
-import { MIN_STORIES_TO_REPLACE, imageOf, isArticle as serverIsArticle, pickStories } from '../supabase/functions/_shared/news';
+import { imageOf, isArticle as serverIsArticle, pickStories } from '../supabase/functions/_shared/news';
 
 const read = (p: string) => readFileSync(path.resolve(__dirname, '..', p), 'utf8');
 
@@ -70,14 +70,13 @@ describe('the server keeps articles and their pictures', () => {
     expect(imageOf({ markdown: 'no picture here' })).toBeNull();
   });
 
-  it('saves the picture from the scheduled refresh too, and never replaces stories with a thin result', () => {
+  it('saves the picture from the scheduled refresh too, and never wipes the saved stories', () => {
     const scheduled = read('supabase/functions/refresh-market-news/index.ts');
     expect(scheduled).toContain('image_url: imageOf(item)');
     expect(scheduled).toContain("scrapeOptions: { formats: ['markdown'] }");
-    expect(scheduled).toContain('if (top.length < MIN_STORIES_TO_REPLACE)');
+    expect(scheduled).toContain('if (top.length === 0)');
     const asked = read('supabase/functions/fetch-market-news/index.ts');
     expect(asked).toContain('pickStories(allResults, 15)');
-    expect(asked).toContain('if (newsItems.length >= MIN_STORIES_TO_REPLACE)');
-    expect(MIN_STORIES_TO_REPLACE).toBe(3);
+    expect(asked).toContain('await addStories(supabase, marketId, dbRows)');
   });
 });

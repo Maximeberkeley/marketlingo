@@ -748,7 +748,7 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
       if (!forceRefresh) {
         const { data, error: dbError } = await supabase
           .from('news_items').select('*').eq('market_id', marketId)
-          .order('published_at', { ascending: false }).limit(15);
+          .order('published_at', { ascending: false }).limit(20);
 
         // Tag pages, forum threads and bot-check pages saved by an older search are not stories.
         const stories = (data ?? []).filter(realStory);
@@ -763,7 +763,7 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
             supabase.functions.invoke('fetch-market-news', { body: { marketId } }).then(async () => {
               const { data: freshData } = await supabase
                 .from('news_items').select('*').eq('market_id', marketId)
-                .order('published_at', { ascending: false }).limit(15);
+                .order('published_at', { ascending: false }).limit(20);
               const fresh = (freshData ?? []).filter(realStory);
               if (fresh.length > 0) {
                 setNews(fresh.map(mapDbItem));
@@ -796,7 +796,7 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
       } else {
         const { data: fallback } = await supabase
           .from('news_items').select('*').eq('market_id', marketId)
-          .order('published_at', { ascending: false }).limit(15);
+          .order('published_at', { ascending: false }).limit(20);
 
         const saved = (fallback ?? []).filter(realStory);
         if (saved.length > 0) {

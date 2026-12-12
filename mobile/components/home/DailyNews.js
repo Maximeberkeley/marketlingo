@@ -424,7 +424,7 @@ function DailyNews({ marketId, learningGoal, autoOpen = false }) {
     setError(null);
     try {
       if (!forceRefresh) {
-        const { data, error: dbError } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(15);
+        const { data, error: dbError } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(20);
         const stories = (data ?? []).filter(realStory);
         if (!dbError && stories.length > 0) {
           setNews(stories.map(mapDbItem));
@@ -433,7 +433,7 @@ function DailyNews({ marketId, learningGoal, autoOpen = false }) {
           setIsRefreshing(false);
           if ((stories.length < 4 || storiesAreStale(stories.map((item) => item.published_at))) && await claimSearchSlot(marketId)) {
             supabase.functions.invoke("fetch-market-news", { body: { marketId } }).then(async () => {
-              const { data: freshData } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(15);
+              const { data: freshData } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(20);
               const fresh = (freshData ?? []).filter(realStory);
               if (fresh.length > 0) {
                 setNews(fresh.map(mapDbItem));
@@ -462,7 +462,7 @@ function DailyNews({ marketId, learningGoal, autoOpen = false }) {
         })));
         setLastFetched(/* @__PURE__ */ new Date());
       } else {
-        const { data: fallback } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(15);
+        const { data: fallback } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(20);
         const saved = (fallback ?? []).filter(realStory);
         if (saved.length > 0) {
           setNews(saved.map(mapDbItem));
