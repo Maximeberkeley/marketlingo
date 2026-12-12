@@ -10,7 +10,10 @@
       "url": "https://u.expo.dev/d71827be-8e4e-4959-baa8-94a363c4ff4f",
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -30,7 +33,7 @@
       "supportsTablet": false,
       "appleTeamId": "PM32G4952G",
       "bundleIdentifier": "app.marketlingo.aerospace",
-      "buildNumber": "165",
+      "buildNumber": "179",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSMicrophoneUsageDescription": "MarketLingo needs microphone access to record your interview responses in the Mock Lab for AI feedback.",
@@ -39,7 +42,12 @@
       "associatedDomains": [
         "applinks:market-verse.com",
         "applinks:www.market-verse.com"
-      ]
+      ],
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.app.marketlingo.aerospace"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -83,8 +91,10 @@
       ],
       "expo-web-browser",
       "expo-font",
+      "@bacons/apple-targets",
       "./plugins/withIosReleaseVersion",
-      "./plugins/withFmtXcodeFix"
+      "./plugins/withFmtXcodeFix",
+      "./plugins/withHermesIncludesFix"
     ],
     "owner": "maxime020707"
   }

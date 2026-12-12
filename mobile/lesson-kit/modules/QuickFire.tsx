@@ -97,6 +97,7 @@ export function QuickFire({ exercise, phase, onChange }: ExerciseProps<QuickFire
             {lastRight ? 'Right' : `It's ${card.isTrue ? 'true' : 'false'}`}
           </Text>
         )}
+        {exercise.terms?.length ? <Text style={styles.terms} numberOfLines={2}>Lesson terms: {exercise.terms.join(', ')}</Text> : null}
         <ColorText text={card.text} style={styles.cardText} maxSentences={2} maxLength={150} />
       </View>
       <View style={styles.buttons}>
@@ -138,6 +139,8 @@ const styles = StyleSheet.create({
   },
   cardGood: { borderColor: tokens.color.correct, backgroundColor: tokens.color.correctSoft },
   cardBad: { borderColor: tokens.color.incorrect, backgroundColor: tokens.color.incorrectSoft },
+  // A quiet reminder of the lesson's subject, above the line to judge.
+  terms: { fontSize: tokens.font.caption, lineHeight: 18, fontWeight: '600', color: tokens.color.textMuted },
   verdict: { fontSize: 12, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
   cardText: { fontSize: tokens.font.prompt - 1, lineHeight: 26, fontWeight: '700', color: tokens.color.text },
   buttons: { flexDirection: 'row', gap: tokens.space.md, marginTop: tokens.space.lg },

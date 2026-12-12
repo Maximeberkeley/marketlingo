@@ -9,6 +9,7 @@ function shuffle(arr) {
   }
   return a;
 }
+const DANGLING_PRONOUN = /\b(it|its|they|them|their)\b/i;
 function playableTerm(term) {
   const definition = clean(term.definition || "");
   return isRealTerm(term.term) && definition.length >= 15 && definition.length <= 110;
@@ -41,7 +42,7 @@ function quickFireFrom(input, id) {
   for (const fake of input.spotFakes ?? []) {
     fake.statements.forEach((statement, index) => {
       const text = clean(statement);
-      if (text.length > 150) return;
+      if (text.length > 150 || DANGLING_PRONOUN.test(text)) return;
       cards.push(index === fake.fakeIndex ? { text, isTrue: false, ...fake.explanation ? { why: clean(fake.explanation) } : {} } : { text, isTrue: true });
     });
   }
@@ -58,7 +59,7 @@ function quickFireFrom(input, id) {
   });
   for (const line of input.truths ?? []) {
     const text = clean(line || "");
-    if (cards.length >= 4 || !text || text.length > 150 || cards.some((card) => norm(card.text) === norm(text))) continue;
+    if (cards.length >= 4 || !text || text.length > 150 || DANGLING_PRONOUN.test(text) || cards.some((card) => norm(card.text) === norm(text))) continue;
     cards.push({ text, isTrue: true });
   }
   const chosen = cards.slice(0, 5);
@@ -70,6 +71,10 @@ function quickFireFrom(input, id) {
     cards: shuffle(chosen)
   };
 }
+function termShape(text) {
+  const t = text.trim();
+  return !/\s/.test(t) && t.length <= 8 && (t.match(/[A-Z]/g) ?? []).length >= 2 ? "acronym" : "words";
+}
 function fillBlankFrom(line, terms, decoyTerms, id, label = "rule") {
   const sentence = clean(line || "");
   if (sentence.length < 30 || sentence.length > 240) return null;
@@ -79,10 +84,10 @@ function fillBlankFrom(line, terms, decoyTerms, id, label = "rule") {
     const hit = pattern.exec(sentence);
     if (!hit) continue;
     const fits = (d) => norm(d.term) !== norm(name) && !pattern.test(d.term) && !new RegExp(`\\b${clean(d.term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(sentence);
-    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
-    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))].filter((d, index, list) => list.findIndex((o) => norm(o.term) === norm(d.term)) === index).slice(0, 2);
-    if (decoys.length < 2) continue;
     const answer = hit[0];
+    const sameLesson = shuffle(distinctTerms(terms).filter(fits));
+    const decoys = [...sameLesson, ...shuffle(distinctTerms(decoyTerms).filter(fits))].filter((d, index, list) => list.findIndex((o) => norm(o.term) === norm(d.term)) === index).map((d, index) => ({ d, index, off: termShape(clean(d.term)) === termShape(answer) ? 0 : 1 })).sort((a, b) => a.off - b.off || a.index - b.index).map((entry) => entry.d).slice(0, 2);
+    if (decoys.length < 2) continue;
     const options = shuffle([answer, ...decoys.map((d) => clean(d.term))]);
     return {
       kind: "multipleChoice",
@@ -117,10 +122,12 @@ function oddOneOutFrom(sort, id) {
   return null;
 }
 export {
+  DANGLING_PRONOUN,
   distinctTerms,
   fillBlankFrom,
   matchPairsFrom,
   oddOneOutFrom,
   playableTerm,
-  quickFireFrom
+  quickFireFrom,
+  termShape
 };

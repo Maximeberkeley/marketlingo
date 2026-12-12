@@ -11,7 +11,6 @@ import {
   Animated,
   Alert,
 } from 'react-native';
-import { AchievementPopup } from '../../components/achievements/AchievementPopup';
 import { HomeSkeleton, LoadingLeoHost } from '../../components/home/HomeSkeleton';
 import { FriendNudgeBanner } from '../../components/home/FriendNudgeBanner';
 import { FriendStandingChip } from '../../components/home/FriendStandingChip';
@@ -81,6 +80,9 @@ import { claimLeoNudge, currentLeoNudgeWindow, getLeoNudge } from '../../lib/leo
 import { contextualLeoLine } from '../../lib/leoLines';
 import { useLessonTabsHidden } from '../../lib/lessonNavigation';
 import { casesDoneToday } from '../../lib/homeSteps';
+import { useWidgetSync } from '../../hooks/useWidgetSync';
+import { takePendingLessonCredit } from '../../lib/onboardingLesson';
+import { TourOffer } from '../../components/home/TourOffer';
 
 
 const MARKET_ILLUSTRATIONS: Record<string, any> = {
@@ -181,6 +183,17 @@ function HomeScreenContent() {
     streakRiskHours, socialNudge, tomorrowLesson,
     loading, refreshing, currentDay, learningGoal, fetchData, onRefresh,
   } = homeData;
+  // Home-screen widgets mirror the streak and today's path shown here.
+  useWidgetSync({
+    ready: !loading && !authLoading && !progressLoading && !xpLoading,
+    userId: user?.id,
+    marketId: selectedMarketLocal,
+    streak,
+    lessonDone: Boolean(lessonCompletedToday),
+    completionDay: dailyCompletion?.completion_date,
+    drillsCompleted: dailyCompletion?.drills_completed,
+    gamesCompleted: dailyCompletion?.games_completed,
+  });
   const { evaluateRewards } = useCollectibles(selectedMarket || undefined);
 
   const { canFreeze, freezesUsedThisWeek, maxFreezes, useFreeze } = useStreakFreeze(
@@ -205,6 +218,26 @@ function HomeScreenContent() {
     completionReady && lessonStack?.id && currentDay > 0
   );
 
+  // The Day 1 lesson played in onboarding (before the account existed) counts as today's lesson,
+  // through the same writes as finishing it here: stack, today's credit and XP, then the streak.
+  const onboardingCreditTried = useRef(false);
+  useEffect(() => {
+    if (!bootReady || !selectedMarket || onboardingCreditTried.current) return;
+    onboardingCreditTried.current = true;
+    void (async () => {
+      const credit = await takePendingLessonCredit(selectedMarket);
+      if (!credit || isLessonCompletedToday()) return;
+      try {
+        await completeStack(credit.stackId);
+        await completeLessonForToday(credit.stackId, credit.xp);
+        await updateStreak();
+        await Promise.all([refetchProgress(), refetchXP()]);
+      } catch (error) {
+        log.warn('[Home] Could not credit the onboarding lesson:', error);
+      }
+    })();
+  }, [bootReady, selectedMarket]);
+
   const { dueCount } = useSpacedRepetition(selectedMarketLocal || undefined);
   const deliverable = useDeliverable(selectedMarketLocal || undefined, learningGoal);
   const focusTopic = useFocusTopic(selectedMarketLocal || undefined, currentDay || 1);
@@ -217,7 +250,7 @@ function HomeScreenContent() {
   }, [currentDay, selectedMarket]);
 
 
-  const { checkAndUnlockAchievements, newUnlocks, clearNewUnlocks } = useAchievements();
+  const { checkAndUnlockAchievements } = useAchievements();
 
   // Check achievements after session data changes
   useEffect(() => {
@@ -234,16 +267,6 @@ function HomeScreenContent() {
     });
   }, [xpData?.total_xp, progress?.current_streak, progress?.completed_stacks?.length]);
 
-  // Achievement popup state
-  const [achievementPopup, setAchievementPopup] = useState<typeof newUnlocks[0] | null>(null);
-
-  // Show achievement unlock popup
-  useEffect(() => {
-    if (newUnlocks.length > 0) {
-      setAchievementPopup(newUnlocks[0]);
-      clearNewUnlocks();
-    }
-  }, [newUnlocks]);
 
   const session = useSessionFlow({
     user, selectedMarket, lessonStack, progress, xpData,
@@ -335,6 +358,7 @@ function HomeScreenContent() {
 
   const [showSocialNudge, setShowSocialNudge] = useState(true);
   const [showLeoChat, setShowLeoChat] = useState(false);
+  const [tourOfferActive, setTourOfferActive] = useState(false);
   const [courseFocused, setCourseFocused] = useState(true);
   const [clockNow, setClockNow] = useState(() => new Date());
   const refreshStreakData = useRef({ refetchXP, refetchProgress });
@@ -618,7 +642,14 @@ function HomeScreenContent() {
     <View style={styles.container}>
       {/* Pro interstitial ad */}
       {/* Leo popup overlay */}
-      <LeoPopup message={leoPopups.currentMessage} onDismiss={leoPopups.dismiss} />
+      {/* A learner who just signed up hears the tour offer first; Leo's popups wait until it is answered. */}
+      <LeoPopup message={tourOfferActive ? null : leoPopups.currentMessage} onDismiss={leoPopups.dismiss} />
+      <TourOffer
+        blocked={activeLessonScreen || returnVisit.isReturningVisit || showLeoChat}
+        marketId={selectedMarket}
+        goal={learningGoal}
+        onActiveChange={setTourOfferActive}
+      />
       <XPSheet visible={xpSheetOpen} onClose={() => setXpSheetOpen(false)} />
 
       <WelcomeBackModal
@@ -663,6 +694,7 @@ function HomeScreenContent() {
           day={introDay}
           dayLabel={introDay < currentDay && !completedOnClockDay ? lessonDayLabel(introDay, currentDay, false) : undefined}
           isBite={session.activeBiteIndex !== null}
+          durationMinutes={(session.activeStack as any).duration_minutes}
           onStart={session.beginLesson}
           onBack={session.closeReader}
         />
@@ -698,6 +730,7 @@ function HomeScreenContent() {
           })()}
           isProUser={isProUser}
           streakDays={streak}
+          doneToday={Boolean(lessonCompletedToday)}
           dayNumber={stackDayNumber(session.activeStack) || currentDay}
           metadata={(session.activeStack as any).metadata}
           authoredLesson={(session.activeStack as any).authored_lesson}
@@ -772,11 +805,6 @@ function HomeScreenContent() {
         <HomeSkeleton />
       )}
 
-      <AchievementPopup
-        visible={!!achievementPopup && !leoPopups.currentMessage}
-        achievement={achievementPopup}
-        onDismiss={() => setAchievementPopup(null)}
-      />
 
     </View>
   );

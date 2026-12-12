@@ -83,6 +83,12 @@ export interface LessonScreenProps {
   onSaveLeoAnswer?: (text: string, exerciseIndex: number, exercise?: Exercise) => void;
   /** Analytics: the lesson stack being played. */
   stackId?: string;
+  /** Onboarding shows its own reward screen: hand the result back as soon as the lesson ends. */
+  skipSummary?: boolean;
+  /** Replaying a lesson already completed: it banks no XP, so the finish screen shows none. */
+  isReview?: boolean;
+  /** Today's lesson is already done: this one is extra practice (no streak at stake, small XP). */
+  doneToday?: boolean;
 }
 
 export function LessonScreen({
@@ -97,6 +103,9 @@ export function LessonScreen({
   marketId,
   onSaveLeoAnswer,
   stackId,
+  skipSummary = false,
+  isReview = false,
+  doneToday = false,
 }: LessonScreenProps) {
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState<Exercise[]>(lesson.exercises);
@@ -367,6 +376,16 @@ export function LessonScreen({
   const lessonSlides = useMemo(() => readingSlides(lesson.exercises), [lesson.exercises]);
   const review = exercise ? exercise.review ?? reviewCardFor(lessonSlides, exercise) : undefined;
 
+  if ((finished || !exercise) && skipSummary) {
+    return <SkipSummary onReady={() => onFinish({
+      correct: correctCount,
+      total: gradedCount,
+      xp: answerXp,
+      timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1000),
+      missed: missed.filter(e => !/-retry\d+$/.test(e.id)),
+    })} />;
+  }
+
   if (finished || !exercise) {
     const timeSpentSeconds = Math.round((Date.now() - startedAt.current) / 1000);
     return (
@@ -384,12 +403,16 @@ export function LessonScreen({
         lessonTitle={lesson.title}
         takeaway={lessonTakeaway(lesson.exercises)}
         leoQuestions={leoMessages.filter(m => m.role === 'user').length}
+        review={isReview}
+        doneToday={doneToday}
         onDone={xp =>
           onFinish({
             correct: correctCount,
             total: gradedCount,
             xp,
-            timeSpentSeconds,
+            // Measured at the tap: a value frozen when this screen opened kept a refused
+            // "too fast" save refused on every later tap, and this screen has no other way out.
+            timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1000),
             // First-time misses only; the "retry what I missed" copies are not new misses.
             missed: missed.filter(e => !/-retry\d+$/.test(e.id)),
           })
@@ -415,7 +438,9 @@ export function LessonScreen({
 
       {!!pop && (
         <Animated.View
-          key={exercise.id}
+          // Not the bare exercise id: the feedback footer below is a sibling keyed by it, and
+          // duplicate sibling keys left stale "+XP" pops stuck on screen for the rest of the lesson.
+          key={`xp-pop-${exercise.id}`}
           pointerEvents="none"
           style={[
             styles.pop,
@@ -509,7 +534,7 @@ export function LessonScreen({
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>Leave now?</Text>
             <Text style={styles.sheetBody}>
-              You'll lose your progress in this lesson{typeof streakDays === 'number' && streakDays > 0
+              You'll lose your progress in this lesson{!doneToday && typeof streakDays === 'number' && streakDays > 0
                 ? ` and put your ${streakDays}-day streak at risk`
                 : ''}.
             </Text>
@@ -660,3 +685,14 @@ const styles = StyleSheet.create({
   ghost: { alignItems: 'center', paddingVertical: tokens.space.md },
   ghostText: { fontSize: tokens.font.body, fontWeight: '700', color: tokens.color.textMuted },
 });
+
+/** Hands the result back once, after the lesson's last answer, instead of the summary screen. */
+function SkipSummary({ onReady }: { onReady: () => void }) {
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    onReady();
+  }, [onReady]);
+  return <View style={{ flex: 1 }} />;
+}

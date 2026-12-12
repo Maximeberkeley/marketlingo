@@ -77,6 +77,9 @@ export type AnalyticsEvent =
   | 'shop_not_enough'
   | 'shop_goal_set'
   | 'shop_gift_claimed'
+  | 'advent_door_opened'
+  | 'advent_opened_from_shop'
+  | 'advent_lesson_cta'
   | 'shop_waitlist_join';
 
 

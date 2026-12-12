@@ -26,6 +26,8 @@ import { ImmersiveNewsOverlay } from "./ImmersiveNewsOverlay";
 import { triggerHaptic } from "../../lib/haptics";
 import { log } from "../../lib/logger";
 import { useIntelHabit } from "../../hooks/useIntelHabit";
+import { claimSearchSlot, storiesAreStale, withTimeout } from "../../lib/intelRefresh";
+import { isArticle } from "../../lib/newsFilter";
 const GRADIENT_SETS = [
   ["#6366F1", "#8B5CF6"],
   ["#3B82F6", "#6366F1"],
@@ -36,32 +38,6 @@ function featuredCardWidth(windowWidth) {
   return Math.max(240, Math.min(windowWidth - 32, 720));
 }
 const SHEET_MAX_WIDTH = 680;
-function buildFallbackQuiz(article) {
-  return [
-    {
-      question: `What is the clearest takeaway from "${article.title}"?`,
-      options: [
-        "It highlights a meaningful new development in the industry.",
-        "It is mostly unrelated background noise.",
-        "It only covers consumer entertainment trends.",
-        "It is purely a historical recap with no current relevance."
-      ],
-      correctIndex: 0,
-      explanation: "The article was surfaced because it points to a relevant development professionals should pay attention to."
-    },
-    {
-      question: `Why could this story matter for people following the ${article.categoryTag || "industry"} space?`,
-      options: [
-        "It can influence how people interpret market direction and competitive moves.",
-        "It has no practical impact beyond trivia.",
-        "It only matters to people outside the industry.",
-        "It is important only because of the headline wording."
-      ],
-      correctIndex: 0,
-      explanation: "Good news analysis connects the article to broader market direction, execution, or strategic implications."
-    }
-  ];
-}
 function normalizeQuizQuestions(payload) {
   const questionList = Array.isArray(payload) ? payload : payload && typeof payload === "object" && Array.isArray(payload.questions) ? payload.questions : null;
   if (!questionList) return null;
@@ -73,12 +49,8 @@ function normalizeQuizQuestions(payload) {
     const explanation = typeof candidate.explanation === "string" && candidate.explanation.trim().length > 0 ? candidate.explanation.trim() : "Review the article again to reinforce the main takeaway.";
     const rawCorrectIndex = typeof candidate.correctIndex === "number" ? candidate.correctIndex : Number(candidate.correctIndex);
     if (!question || options.length < 2) return null;
-    return {
-      question,
-      options,
-      correctIndex: Number.isInteger(rawCorrectIndex) && rawCorrectIndex >= 0 && rawCorrectIndex < options.length ? rawCorrectIndex : 0,
-      explanation
-    };
+    if (!Number.isInteger(rawCorrectIndex) || rawCorrectIndex < 0 || rawCorrectIndex >= options.length) return null;
+    return { question, options, correctIndex: rawCorrectIndex, explanation };
   }).filter((item) => item !== null).slice(0, 2);
   return normalized.length > 0 ? normalized : null;
 }
@@ -94,7 +66,7 @@ function getImpactFromContent(title, summary) {
   if (mediumSignals.some((s2) => text.includes(s2))) return "medium";
   return "low";
 }
-function FeaturedCarousel({ items, onSelect }) {
+function FeaturedCarousel({ items, onSelect, onImageError }) {
   const scrollX = useRef(new Animated.Value(0)).current;
   const FEATURED_CARD_WIDTH = featuredCardWidth(useWindowDimensions().width);
   if (items.length === 0) return null;
@@ -113,7 +85,7 @@ function FeaturedCarousel({ items, onSelect }) {
       const inputRange = [(i - 1) * (FEATURED_CARD_WIDTH + 12), i * (FEATURED_CARD_WIDTH + 12), (i + 1) * (FEATURED_CARD_WIDTH + 12)];
       const scale = scrollX.interpolate({ inputRange, outputRange: [0.95, 1, 0.95], extrapolate: "clamp" });
       const opacity = scrollX.interpolate({ inputRange, outputRange: [0.7, 1, 0.7], extrapolate: "clamp" });
-      return /* @__PURE__ */ React.createElement(Animated.View, { key: item.id, style: { transform: [{ scale }], opacity, width: FEATURED_CARD_WIDTH } }, /* @__PURE__ */ React.createElement(TouchableOpacity, { activeOpacity: 0.85, onPress: () => onSelect(item), style: s.featuredCard }, item?.imageUrl ? /* @__PURE__ */ React.createElement(Image, { source: { uri: item.imageUrl }, style: s.featuredImage, resizeMode: "cover" }) : /* @__PURE__ */ React.createElement(View, { style: [s.featuredImage, { backgroundColor: GRADIENT_SETS[i % GRADIENT_SETS.length][0] }] }), /* @__PURE__ */ React.createElement(View, { style: s.featuredOverlay }), /* @__PURE__ */ React.createElement(View, { style: s.featuredContent }, /* @__PURE__ */ React.createElement(View, { style: s.featuredTopRow }, /* @__PURE__ */ React.createElement(View, { style: s.featuredBadge }, /* @__PURE__ */ React.createElement(Text, { style: s.featuredBadgeText }, (item?.categoryTag || "Industry").toUpperCase()))), /* @__PURE__ */ React.createElement(Text, { style: s.featuredTitle, numberOfLines: 2 }, item?.title || "Untitled Story"), item?.summary ? /* @__PURE__ */ React.createElement(Text, { style: s.featuredSummary, numberOfLines: 1 }, item.summary) : null, /* @__PURE__ */ React.createElement(View, { style: s.featuredMeta }, /* @__PURE__ */ React.createElement(Text, { style: s.featuredSource }, item?.sourceName || "Industry News"), /* @__PURE__ */ React.createElement(Text, { style: s.featuredDate }, item?.publishedAt || "Recent")))));
+      return /* @__PURE__ */ React.createElement(Animated.View, { key: item.id, style: { transform: [{ scale }], opacity, width: FEATURED_CARD_WIDTH } }, /* @__PURE__ */ React.createElement(TouchableOpacity, { activeOpacity: 0.85, onPress: () => onSelect(item), style: s.featuredCard }, item?.imageUrl ? /* @__PURE__ */ React.createElement(Image, { source: { uri: item.imageUrl }, style: s.featuredImage, resizeMode: "cover", onError: () => onImageError?.(item.id) }) : /* @__PURE__ */ React.createElement(View, { style: [s.featuredImage, { backgroundColor: GRADIENT_SETS[i % GRADIENT_SETS.length][0] }] }), /* @__PURE__ */ React.createElement(View, { style: s.featuredOverlay }), /* @__PURE__ */ React.createElement(View, { style: s.featuredContent }, /* @__PURE__ */ React.createElement(View, { style: s.featuredTopRow }, /* @__PURE__ */ React.createElement(View, { style: s.featuredBadge }, /* @__PURE__ */ React.createElement(Text, { style: s.featuredBadgeText }, (item?.categoryTag || "Industry").toUpperCase()))), /* @__PURE__ */ React.createElement(Text, { style: s.featuredTitle, numberOfLines: 2 }, item?.title || "Untitled Story"), item?.summary ? /* @__PURE__ */ React.createElement(Text, { style: s.featuredSummary, numberOfLines: 1 }, item.summary) : null, /* @__PURE__ */ React.createElement(View, { style: s.featuredMeta }, /* @__PURE__ */ React.createElement(Text, { style: s.featuredSource }, item?.sourceName || "Industry News"), /* @__PURE__ */ React.createElement(Text, { style: s.featuredDate }, item?.publishedAt || "Recent")))));
     })
   ), /* @__PURE__ */ React.createElement(View, { style: s.dotsRow }, items.map((_, i) => {
     const dotWidth = scrollX.interpolate({
@@ -132,7 +104,8 @@ function FeaturedCarousel({ items, onSelect }) {
 function NewsFeedCard({
   item,
   index,
-  onSelect
+  onSelect,
+  onImageError
 }) {
   const slideAnim = useRef(new Animated.Value(24)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
@@ -142,7 +115,7 @@ function NewsFeedCard({
       Animated.timing(opacityAnim, { toValue: 1, duration: 300, delay: index * 50, useNativeDriver: true })
     ]).start();
   }, []);
-  return /* @__PURE__ */ React.createElement(Animated.View, { style: { transform: [{ translateY: slideAnim }], opacity: opacityAnim } }, /* @__PURE__ */ React.createElement(TouchableOpacity, { activeOpacity: 0.8, onPress: () => onSelect(item), style: s.feedCard }, /* @__PURE__ */ React.createElement(View, { style: s.feedCardText }, /* @__PURE__ */ React.createElement(Text, { style: s.feedSource, numberOfLines: 1 }, item?.sourceName || "Industry News"), /* @__PURE__ */ React.createElement(Text, { style: s.feedTitle, numberOfLines: 3 }, item?.title || "Untitled Story"), /* @__PURE__ */ React.createElement(View, { style: s.feedFooter }, /* @__PURE__ */ React.createElement(Text, { style: s.feedDate }, item?.publishedAt || "Recent"), /* @__PURE__ */ React.createElement(Feather, { name: "more-horizontal", size: 19, color: COLORS.intelMuted }))), /* @__PURE__ */ React.createElement(View, { style: s.feedThumb }, item.imageUrl ? /* @__PURE__ */ React.createElement(Image, { source: { uri: item.imageUrl }, style: s.feedThumbImage, resizeMode: "cover" }) : /* @__PURE__ */ React.createElement(View, { style: [s.feedThumbImage, { alignItems: "center", justifyContent: "center", backgroundColor: COLORS.accentSoft }] }, /* @__PURE__ */ React.createElement(Feather, { name: "file-text", size: 20, color: COLORS.accent, style: { opacity: 0.5 } })))));
+  return /* @__PURE__ */ React.createElement(Animated.View, { style: { transform: [{ translateY: slideAnim }], opacity: opacityAnim } }, /* @__PURE__ */ React.createElement(TouchableOpacity, { activeOpacity: 0.8, onPress: () => onSelect(item), style: s.feedCard }, /* @__PURE__ */ React.createElement(View, { style: s.feedCardText }, /* @__PURE__ */ React.createElement(Text, { style: s.feedSource, numberOfLines: 1 }, item?.sourceName || "Industry News"), /* @__PURE__ */ React.createElement(Text, { style: s.feedTitle, numberOfLines: 3 }, item?.title || "Untitled Story"), /* @__PURE__ */ React.createElement(View, { style: s.feedFooter }, /* @__PURE__ */ React.createElement(Text, { style: s.feedDate }, item?.publishedAt || "Recent"), /* @__PURE__ */ React.createElement(Feather, { name: "more-horizontal", size: 19, color: COLORS.intelMuted }))), item.imageUrl ? /* @__PURE__ */ React.createElement(View, { style: s.feedThumb }, /* @__PURE__ */ React.createElement(Image, { source: { uri: item.imageUrl }, style: s.feedThumbImage, resizeMode: "cover", onError: () => onImageError?.(item.id) })) : null));
 }
 function QuizModal({
   article,
@@ -155,6 +128,7 @@ function QuizModal({
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [score, setScore] = useState(0);
+  const [failed, setFailed] = useState(false);
   const completedArticle = useRef(null);
   useEffect(() => {
     if (!article) {
@@ -173,6 +147,8 @@ function QuizModal({
   const generateQuiz = async () => {
     if (!article) return;
     setLoading(true);
+    setFailed(false);
+    setQuestions([]);
     setCurrentQ(0);
     setSelectedAnswer(null);
     setScore(0);
@@ -212,10 +188,12 @@ No other text, just the JSON array.`
           log.warn("Failed to parse news quiz response:", parseError);
         }
       }
-      setQuestions(parsedQuestions || buildFallbackQuiz(article));
+      setQuestions(parsedQuestions || []);
+      setFailed(!parsedQuestions);
     } catch (quizError) {
       log.warn("Failed to generate news quiz:", quizError);
-      setQuestions(buildFallbackQuiz(article));
+      setQuestions([]);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -223,7 +201,7 @@ No other text, just the JSON array.`
   if (!article) return null;
   const q = questions[currentQ];
   const isComplete = currentQ >= questions.length && questions.length > 0;
-  return /* @__PURE__ */ React.createElement(Modal, { visible: !!article, transparent: true, animationType: "slide", onRequestClose: onClose }, /* @__PURE__ */ React.createElement(View, { style: qz.backdrop }, /* @__PURE__ */ React.createElement(View, { style: qz.sheet }, /* @__PURE__ */ React.createElement(View, { style: qz.handleRow }, /* @__PURE__ */ React.createElement(View, { style: qz.handle })), /* @__PURE__ */ React.createElement(View, { style: qz.header }, /* @__PURE__ */ React.createElement(View, { style: qz.headerIcon }, /* @__PURE__ */ React.createElement(Feather, { name: "help-circle", size: 16, color: COLORS.accent })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: qz.headerTitle }, "News quiz"), /* @__PURE__ */ React.createElement(Text, { style: qz.headerSub, numberOfLines: 1 }, article.title)), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose }, /* @__PURE__ */ React.createElement(Feather, { name: "x", size: 20, color: COLORS.textMuted }))), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(Modal, { visible: !!article, transparent: true, animationType: "slide", onRequestClose: onClose }, /* @__PURE__ */ React.createElement(View, { style: qz.backdrop }, /* @__PURE__ */ React.createElement(View, { style: qz.sheet }, /* @__PURE__ */ React.createElement(View, { style: qz.handleRow }, /* @__PURE__ */ React.createElement(View, { style: qz.handle })), /* @__PURE__ */ React.createElement(View, { style: qz.header }, /* @__PURE__ */ React.createElement(View, { style: qz.headerIcon }, /* @__PURE__ */ React.createElement(Feather, { name: "help-circle", size: 16, color: COLORS.accent })), /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Text, { style: qz.headerTitle }, "News quiz"), /* @__PURE__ */ React.createElement(Text, { style: qz.headerSub, numberOfLines: 1 }, article.title)), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose, hitSlop: 12, accessibilityRole: "button", accessibilityLabel: "Close quiz" }, /* @__PURE__ */ React.createElement(Feather, { name: "x", size: 20, color: COLORS.textMuted }))), /* @__PURE__ */ React.createElement(
     ScrollView,
     {
       style: qz.bodyScroll,
@@ -231,7 +209,7 @@ No other text, just the JSON array.`
       showsVerticalScrollIndicator: false,
       bounces: false
     },
-    loading ? /* @__PURE__ */ React.createElement(View, { style: qz.loadingBox }, /* @__PURE__ */ React.createElement(ActivityIndicator, { size: "small", color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: qz.loadingText }, "Generating quiz from this article...")) : isComplete ? /* @__PURE__ */ React.createElement(View, { style: qz.completeBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.completeEmoji }, score === questions.length ? "\u{1F389}" : score > 0 ? "\u{1F44F}" : "\u{1F4D6}"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeTitle }, score === questions.length ? "Perfect!" : score > 0 ? "Nice work!" : "Keep learning!"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeScore }, score, "/", questions.length, " correct"), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose, style: qz.doneBtn }, /* @__PURE__ */ React.createElement(Text, { style: qz.doneBtnText }, "Done"))) : q ? /* @__PURE__ */ React.createElement(View, { style: qz.questionBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.qNumber }, "Question ", currentQ + 1, " of ", questions.length), /* @__PURE__ */ React.createElement(Text, { style: qz.qText }, q.question), q.options.map((opt, i) => {
+    loading ? /* @__PURE__ */ React.createElement(View, { style: qz.loadingBox }, /* @__PURE__ */ React.createElement(ActivityIndicator, { size: "small", color: COLORS.accent }), /* @__PURE__ */ React.createElement(Text, { style: qz.loadingText }, "Generating quiz from this article...")) : failed ? /* @__PURE__ */ React.createElement(View, { style: qz.loadingBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.loadingText }, "Couldn't write a quiz for this story right now."), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: generateQuiz, style: qz.doneBtn, accessibilityRole: "button" }, /* @__PURE__ */ React.createElement(Text, { style: qz.doneBtnText }, "Try again"))) : isComplete ? /* @__PURE__ */ React.createElement(View, { style: qz.completeBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.completeEmoji }, score === questions.length ? "\u{1F389}" : score > 0 ? "\u{1F44F}" : "\u{1F4D6}"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeTitle }, score === questions.length ? "Perfect!" : score > 0 ? "Nice work!" : "Keep learning!"), /* @__PURE__ */ React.createElement(Text, { style: qz.completeScore }, score, "/", questions.length, " correct"), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: onClose, style: qz.doneBtn }, /* @__PURE__ */ React.createElement(Text, { style: qz.doneBtnText }, "Done"))) : q ? /* @__PURE__ */ React.createElement(View, { style: qz.questionBox }, /* @__PURE__ */ React.createElement(Text, { style: qz.qNumber }, "Question ", currentQ + 1, " of ", questions.length), /* @__PURE__ */ React.createElement(Text, { style: qz.qText }, q.question), q.options.map((opt, i) => {
       const isSelected = selectedAnswer === i;
       const isCorrect = i === q.correctIndex;
       const showResult = selectedAnswer !== null;
@@ -394,6 +372,8 @@ function ArticleDetailSheet({
 }
 function DailyNews({ marketId, learningGoal, autoOpen = false }) {
   const [news, setNews] = useState([]);
+  const [failedImages, setFailedImages] = useState(() => /* @__PURE__ */ new Set());
+  const markImageFailed = useCallback((id) => setFailedImages((prev) => prev.has(id) ? prev : new Set(prev).add(id)), []);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -437,24 +417,26 @@ function DailyNews({ marketId, learningGoal, autoOpen = false }) {
       impact: getImpactFromContent(title, item?.summary)
     };
   };
+  const realStory = (row) => isArticle(row?.title, row?.source_url);
   const fetchNews = async (forceRefresh = false) => {
     if (forceRefresh) setIsRefreshing(true);
     else setIsLoading(true);
     setError(null);
     try {
       if (!forceRefresh) {
-        const { data, error: dbError } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(15);
-        if (!dbError && data && data.length > 0) {
-          setNews(data.map(mapDbItem));
+        const { data, error: dbError } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(20);
+        const stories = (data ?? []).filter(realStory);
+        if (!dbError && stories.length > 0) {
+          setNews(stories.map(mapDbItem));
           setLastFetched(/* @__PURE__ */ new Date());
           setIsLoading(false);
           setIsRefreshing(false);
-          const hasAnyMissingImages = data.some((item) => !item.image_url);
-          if (hasAnyMissingImages) {
+          if ((stories.length < 4 || storiesAreStale(stories.map((item) => item.published_at))) && await claimSearchSlot(marketId)) {
             supabase.functions.invoke("fetch-market-news", { body: { marketId } }).then(async () => {
-              const { data: freshData } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(15);
-              if (freshData && freshData.length > 0) {
-                setNews(freshData.map(mapDbItem));
+              const { data: freshData } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(20);
+              const fresh = (freshData ?? []).filter(realStory);
+              if (fresh.length > 0) {
+                setNews(fresh.map(mapDbItem));
               }
             }).catch(() => {
             });
@@ -462,9 +444,12 @@ function DailyNews({ marketId, learningGoal, autoOpen = false }) {
           return;
         }
       }
-      const { data: liveData, error: fnError } = await supabase.functions.invoke("fetch-market-news", { body: { marketId } });
-      if (!fnError && liveData?.success && liveData.data?.length > 0) {
-        setNews(liveData.data.map((item) => ({
+      const live = await withTimeout(supabase.functions.invoke("fetch-market-news", { body: { marketId } }));
+      const liveData = live?.data;
+      const fnError = live ? live.error : new Error("timed out");
+      const liveStories = (liveData?.success ? liveData.data ?? [] : []).filter((item) => isArticle(item?.title, item?.sourceUrl));
+      if (!fnError && liveStories.length > 0) {
+        setNews(liveStories.map((item) => ({
           id: item?.id ?? `news-${Math.random().toString(36).slice(2)}`,
           title: item?.title || "Untitled Story",
           sourceName: item?.sourceName || "Industry News",
@@ -477,9 +462,10 @@ function DailyNews({ marketId, learningGoal, autoOpen = false }) {
         })));
         setLastFetched(/* @__PURE__ */ new Date());
       } else {
-        const { data: fallback } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(15);
-        if (fallback && fallback.length > 0) {
-          setNews(fallback.map(mapDbItem));
+        const { data: fallback } = await supabase.from("news_items").select("*").eq("market_id", marketId).order("published_at", { ascending: false }).limit(20);
+        const saved = (fallback ?? []).filter(realStory);
+        if (saved.length > 0) {
+          setNews(saved.map(mapDbItem));
           setLastFetched(/* @__PURE__ */ new Date());
         } else {
           setNews([]);
@@ -519,27 +505,31 @@ Help them understand the key implications.`,
     setChatContext(contextMap[action]);
     setChatNewsItem(item);
   };
-  const featured = news.slice(0, Math.min(5, news.length));
-  const feed = news.slice(featured.length);
+  const shown = failedImages.size ? news.map((n) => failedImages.has(n.id) ? { ...n, imageUrl: void 0 } : n) : news;
+  const featured = shown.filter((item) => Boolean(item.imageUrl)).slice(0, 5);
+  const featuredIds = new Set(featured.map((item) => item.id));
+  const feed = shown.filter((item) => !featuredIds.has(item.id));
   const midStories = feed.slice(2).filter((item) => Boolean(item.imageUrl)).slice(0, 3);
   const midStoryIds = new Set(midStories.length >= 2 ? midStories.map((item) => item.id) : []);
   const remainingFeed = feed.slice(2).filter((item) => !midStoryIds.has(item.id));
-  const selectStory = (item) => openStory(news, news.findIndex((n) => n.id === item.id));
-  return /* @__PURE__ */ React.createElement(View, { style: s.container }, isLoading && /* @__PURE__ */ React.createElement(View, { style: s.loadingContainer }, [1, 2, 3].map((i) => /* @__PURE__ */ React.createElement(View, { key: i, style: s.skeletonCard }, /* @__PURE__ */ React.createElement(View, { style: s.skeletonLine }), /* @__PURE__ */ React.createElement(View, { style: [s.skeletonLine, { width: "75%" }] }), /* @__PURE__ */ React.createElement(View, { style: [s.skeletonLine, { width: "40%", height: 10 }] })))), !isLoading && error && /* @__PURE__ */ React.createElement(View, { style: s.emptyCard }, /* @__PURE__ */ React.createElement(Text, { style: s.emptyText }, error), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => fetchNews(true), style: s.retryBtn }, /* @__PURE__ */ React.createElement(Text, { style: s.retryText }, "Try Again"))), !isLoading && !error && news.length > 0 && /* @__PURE__ */ React.createElement(View, null, featured.length > 0 && /* @__PURE__ */ React.createElement(FeaturedCarousel, { items: featured, onSelect: selectStory }), feed.length > 0 && featured.length > 0 && /* @__PURE__ */ React.createElement(View, { style: s.feedSectionHeader }, /* @__PURE__ */ React.createElement(View, { style: s.feedSectionLine }), /* @__PURE__ */ React.createElement(Text, { style: s.feedSectionLabel }, "LATEST"), /* @__PURE__ */ React.createElement(View, { style: s.feedSectionLine })), /* @__PURE__ */ React.createElement(View, { style: s.feedList }, feed.slice(0, 2).map((item, index) => /* @__PURE__ */ React.createElement(
+  const selectStory = (item) => openStory(shown, shown.findIndex((n) => n.id === item.id));
+  return /* @__PURE__ */ React.createElement(View, { style: s.container }, isLoading && /* @__PURE__ */ React.createElement(View, { style: s.loadingContainer }, [1, 2, 3].map((i) => /* @__PURE__ */ React.createElement(View, { key: i, style: s.skeletonCard }, /* @__PURE__ */ React.createElement(View, { style: s.skeletonLine }), /* @__PURE__ */ React.createElement(View, { style: [s.skeletonLine, { width: "75%" }] }), /* @__PURE__ */ React.createElement(View, { style: [s.skeletonLine, { width: "40%", height: 10 }] })))), !isLoading && error && /* @__PURE__ */ React.createElement(View, { style: s.emptyCard }, /* @__PURE__ */ React.createElement(Text, { style: s.emptyText }, error), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => fetchNews(true), style: s.retryBtn }, /* @__PURE__ */ React.createElement(Text, { style: s.retryText }, "Try Again"))), !isLoading && !error && news.length > 0 && /* @__PURE__ */ React.createElement(View, null, featured.length > 0 && /* @__PURE__ */ React.createElement(FeaturedCarousel, { items: featured, onSelect: selectStory, onImageError: markImageFailed }), feed.length > 0 && featured.length > 0 && /* @__PURE__ */ React.createElement(View, { style: s.feedSectionHeader }, /* @__PURE__ */ React.createElement(View, { style: s.feedSectionLine }), /* @__PURE__ */ React.createElement(Text, { style: s.feedSectionLabel }, "LATEST"), /* @__PURE__ */ React.createElement(View, { style: s.feedSectionLine })), /* @__PURE__ */ React.createElement(View, { style: s.feedList }, feed.slice(0, 2).map((item, index) => /* @__PURE__ */ React.createElement(
     NewsFeedCard,
     {
       key: item.id,
       item,
       index,
-      onSelect: selectStory
+      onSelect: selectStory,
+      onImageError: markImageFailed
     }
-  )), midStoryIds.size >= 2 ? /* @__PURE__ */ React.createElement(View, { style: s.midFeedCarousel }, /* @__PURE__ */ React.createElement(FeaturedCarousel, { items: midStories, onSelect: selectStory })) : null, remainingFeed.map((item, index) => /* @__PURE__ */ React.createElement(
+  )), midStoryIds.size >= 2 ? /* @__PURE__ */ React.createElement(View, { style: s.midFeedCarousel }, /* @__PURE__ */ React.createElement(FeaturedCarousel, { items: midStories, onSelect: selectStory, onImageError: markImageFailed })) : null, remainingFeed.map((item, index) => /* @__PURE__ */ React.createElement(
     NewsFeedCard,
     {
       key: item.id,
       item,
       index: index + 2,
-      onSelect: selectStory
+      onSelect: selectStory,
+      onImageError: markImageFailed
     }
   )))), !isLoading && !error && news.length === 0 && /* @__PURE__ */ React.createElement(View, { style: s.emptyCard }, /* @__PURE__ */ React.createElement(Feather, { name: "inbox", size: 28, color: COLORS.textMuted, style: { marginBottom: 8 } }), /* @__PURE__ */ React.createElement(Text, { style: s.emptyText }, "No news available right now"), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => fetchNews(true), style: s.retryBtn }, /* @__PURE__ */ React.createElement(Text, { style: s.retryText }, "Fetch News"))), lastFetched && !isLoading && news.length > 0 && /* @__PURE__ */ React.createElement(Text, { style: s.lastUpdated }, "Updated ", lastFetched.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), /* @__PURE__ */ React.createElement(
     ImmersiveNewsOverlay,
@@ -816,5 +806,6 @@ const qz = StyleSheet.create({
 });
 export {
   DailyNews,
-  featuredCardWidth
+  featuredCardWidth,
+  normalizeQuizQuestions
 };

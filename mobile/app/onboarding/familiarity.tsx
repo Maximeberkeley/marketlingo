@@ -26,6 +26,7 @@ import { SpeechBubble } from '../../components/ui/SpeechBubble';
 import { triggerHaptic } from '../../lib/haptics';
 import { log } from '../../lib/logger';
 import { FeatureTour } from '../../components/onboarding/FeatureTour';
+import { setTourOfferPending } from '../../lib/tourOffer';
 import type { LearningGoal } from './goal';
 
 const STEP_LABELS = ['Industry', 'Goal', 'Level'];
@@ -43,6 +44,8 @@ export default function FamiliarityScreen() {
   const [selectedLevel, setSelectedLevel] = useState<FamiliarityLevel | null>(null);
   const [showNotifOnboarding, setShowNotifOnboarding] = useState(false);
   const [showFeatureTour, setShowFeatureTour] = useState(false);
+  // After sign-up with no level saved yet, the level question is shown here as before.
+  const [resumeAskLevel, setResumeAskLevel] = useState(false);
   const [selectedMarket, setSelectedMarket] = useState<string | null>(null);
   const [learningGoal, setLearningGoal] = useState<LearningGoal>('curiosity');
   const [focused, setFocused] = useState(false);
@@ -104,7 +107,7 @@ export default function FamiliarityScreen() {
         log.warn('[Familiarity] resume sync failed:', e);
       }
       if (!goal) { router.replace('/onboarding/goal' as any); return; }
-      if (!level) return; // let them pick the level here
+      if (!level) { setResumeAskLevel(true); return; } // let them pick the level here
       setSelectedLevel(level);
       setShowNotifOnboarding(true);
     })();
@@ -198,13 +201,16 @@ export default function FamiliarityScreen() {
 
         if (profile?.selected_market) {
           setSelectedMarket(profile.selected_market);
-          const demoXP = profile.demo_onboarding_status === 'completed'
+          // The first-open lesson finished as a guest is recorded on this device (the account's
+          // status is only set by the claim itself), so either one lets the reward be claimed.
+          const localDemo = await storage.getDemoStatus().catch(() => null);
+          const demoXP = profile.demo_onboarding_status === 'completed' || localDemo === 'completed'
             ? await applyDemoXP(user.id, profile.selected_market)
             : 0;
           if (demoXP > 0) {
             Alert.alert(
               'Welcome bonus!',
-              `Your ${demoXP} XP from the demo lesson has been credited to your account. Keep that momentum going!`,
+              `Your ${demoXP} XP from your first lesson has been credited to your account. Keep that momentum going!`,
             );
           }
         }
@@ -212,8 +218,12 @@ export default function FamiliarityScreen() {
         // Non-critical
       }
     }
+    // Land on Home; a couple of seconds later Leo offers the tour (components/home/TourOffer), with a Skip.
     if (seenTour) router.replace('/daily-leo');
-    else setShowFeatureTour(true);
+    else {
+      await setTourOfferPending();
+      router.replace('/(tabs)/home');
+    }
   };
 
   const handleTourComplete = async () => {
@@ -225,6 +235,17 @@ export default function FamiliarityScreen() {
   const handleBack = () => {
     router.back();
   };
+
+  // Straight after sign-up: a clean screen behind the notifications prompt, not the old level screen.
+  if (params.resume === '1' && !resumeAskLevel) {
+    return (
+      <View style={[styles.container, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }]}>
+        <LeoAnimated clip="leo-wave-loop" size={170} fallback="waving" paused={showNotifOnboarding} />
+        <Text style={styles.resumeTitle}>Setting up your plan…</Text>
+        <NotificationOnboarding visible={showNotifOnboarding} onComplete={handleNotifComplete} />
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -335,6 +356,7 @@ export default function FamiliarityScreen() {
 }
 
 const styles = StyleSheet.create({
+  resumeTitle: { marginTop: 16, fontSize: 18, fontWeight: '800', color: COLORS.textSecondary, textAlign: 'center' },
   container: {
     flex: 1,
     backgroundColor: COLORS.bg0,

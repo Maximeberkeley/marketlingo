@@ -27,6 +27,8 @@ import { ImmersiveNewsOverlay } from './ImmersiveNewsOverlay';
 import { triggerHaptic } from '../../lib/haptics';
 import { log } from '../../lib/logger';
 import { useIntelHabit } from '../../hooks/useIntelHabit';
+import { claimSearchSlot, storiesAreStale, withTimeout } from '../../lib/intelRefresh';
+import { isArticle } from '../../lib/newsFilter';
 
 // ── Types ──
 interface NewsItem {
@@ -72,34 +74,8 @@ type NewsQuizQuestion = {
   explanation: string;
 };
 
-function buildFallbackQuiz(article: NewsItem): NewsQuizQuestion[] {
-  return [
-    {
-      question: `What is the clearest takeaway from "${article.title}"?`,
-      options: [
-        'It highlights a meaningful new development in the industry.',
-        'It is mostly unrelated background noise.',
-        'It only covers consumer entertainment trends.',
-        'It is purely a historical recap with no current relevance.',
-      ],
-      correctIndex: 0,
-      explanation: 'The article was surfaced because it points to a relevant development professionals should pay attention to.',
-    },
-    {
-      question: `Why could this story matter for people following the ${article.categoryTag || 'industry'} space?`,
-      options: [
-        'It can influence how people interpret market direction and competitive moves.',
-        'It has no practical impact beyond trivia.',
-        'It only matters to people outside the industry.',
-        'It is important only because of the headline wording.',
-      ],
-      correctIndex: 0,
-      explanation: 'Good news analysis connects the article to broader market direction, execution, or strategic implications.',
-    },
-  ];
-}
-
-function normalizeQuizQuestions(payload: unknown): NewsQuizQuestion[] | null {
+/** Keeps the generated questions that are whole: a question, two or more options and a valid answer. */
+export function normalizeQuizQuestions(payload: unknown): NewsQuizQuestion[] | null {
   const questionList = Array.isArray(payload)
     ? payload
     : payload && typeof payload === 'object' && Array.isArray((payload as { questions?: unknown[] }).questions)
@@ -130,14 +106,11 @@ function normalizeQuizQuestions(payload: unknown): NewsQuizQuestion[] | null {
         ? candidate.correctIndex
         : Number(candidate.correctIndex);
 
+      // A question without a valid answer is dropped, never graded against the first option.
       if (!question || options.length < 2) return null;
+      if (!Number.isInteger(rawCorrectIndex) || rawCorrectIndex < 0 || rawCorrectIndex >= options.length) return null;
 
-      return {
-        question,
-        options,
-        correctIndex: Number.isInteger(rawCorrectIndex) && rawCorrectIndex >= 0 && rawCorrectIndex < options.length ? rawCorrectIndex : 0,
-        explanation,
-      };
+      return { question, options, correctIndex: rawCorrectIndex, explanation };
     })
     .filter((item): item is NewsQuizQuestion => item !== null)
     .slice(0, 2);
@@ -168,7 +141,7 @@ function getImpactFromContent(title: string, summary?: string): 'high' | 'medium
 }
 
 // ── Featured Carousel ──
-function FeaturedCarousel({ items, onSelect }: { items: NewsItem[]; onSelect: (item: NewsItem) => void }) {
+function FeaturedCarousel({ items, onSelect, onImageError }: { items: NewsItem[]; onSelect: (item: NewsItem) => void; onImageError?: (id: string) => void }) {
   const scrollX = useRef(new Animated.Value(0)).current;
   // Live width: iPad rotation and Split View resize the window after launch.
   const FEATURED_CARD_WIDTH = featuredCardWidth(useWindowDimensions().width);
@@ -194,7 +167,7 @@ function FeaturedCarousel({ items, onSelect }: { items: NewsItem[]; onSelect: (i
             <Animated.View key={item.id} style={{ transform: [{ scale }], opacity, width: FEATURED_CARD_WIDTH }}>
               <TouchableOpacity activeOpacity={0.85} onPress={() => onSelect(item)} style={s.featuredCard}>
                 {item?.imageUrl ? (
-                  <Image source={{ uri: item.imageUrl }} style={s.featuredImage} resizeMode="cover" />
+                  <Image source={{ uri: item.imageUrl }} style={s.featuredImage} resizeMode="cover" onError={() => onImageError?.(item.id)} />
                 ) : (
                   <View style={[s.featuredImage, { backgroundColor: GRADIENT_SETS[i % GRADIENT_SETS.length][0] }]} />
                 )}
@@ -245,10 +218,12 @@ function NewsFeedCard({
   item,
   index,
   onSelect,
+  onImageError,
 }: {
   item: NewsItem;
   index: number;
   onSelect: (item: NewsItem) => void;
+  onImageError?: (id: string) => void;
 }) {
   const slideAnim = useRef(new Animated.Value(24)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
@@ -273,16 +248,12 @@ function NewsFeedCard({
           </View>
         </View>
 
-        {/* Image thumbnail on right */}
-        <View style={s.feedThumb}>
-          {item.imageUrl ? (
-            <Image source={{ uri: item.imageUrl }} style={s.feedThumbImage} resizeMode="cover" />
-          ) : (
-            <View style={[s.feedThumbImage, { alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.accentSoft }]}>
-              <Feather name="file-text" size={20} color={COLORS.accent} style={{ opacity: 0.5 }} />
-            </View>
-          )}
-        </View>
+        {/* Picture on the right; a story without one is text only, not an empty box that looks unloaded. */}
+        {item.imageUrl ? (
+          <View style={s.feedThumb}>
+            <Image source={{ uri: item.imageUrl }} style={s.feedThumbImage} resizeMode="cover" onError={() => onImageError?.(item.id)} />
+          </View>
+        ) : null}
       </TouchableOpacity>
 
     </Animated.View>
@@ -306,6 +277,8 @@ function QuizModal({
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  // No usable questions came back: say so instead of filling in with generic ones.
+  const [failed, setFailed] = useState(false);
   const completedArticle = useRef<string | null>(null);
 
   useEffect(() => {
@@ -324,6 +297,8 @@ function QuizModal({
   const generateQuiz = async () => {
     if (!article) return;
     setLoading(true);
+    setFailed(false);
+    setQuestions([]);
     setCurrentQ(0);
     setSelectedAnswer(null);
     setScore(0);
@@ -372,10 +347,12 @@ No other text, just the JSON array.`,
         }
       }
 
-      setQuestions(parsedQuestions || buildFallbackQuiz(article));
+      setQuestions(parsedQuestions || []);
+      setFailed(!parsedQuestions);
     } catch (quizError) {
       log.warn('Failed to generate news quiz:', quizError);
-      setQuestions(buildFallbackQuiz(article));
+      setQuestions([]);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -403,7 +380,7 @@ No other text, just the JSON array.`,
               <Text style={qz.headerTitle}>News quiz</Text>
               <Text style={qz.headerSub} numberOfLines={1}>{article.title}</Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close quiz">
               <Feather name="x" size={20} color={COLORS.textMuted} />
             </TouchableOpacity>
           </View>
@@ -418,6 +395,13 @@ No other text, just the JSON array.`,
               <View style={qz.loadingBox}>
                 <ActivityIndicator size="small" color={COLORS.accent} />
                 <Text style={qz.loadingText}>Generating quiz from this article...</Text>
+              </View>
+            ) : failed ? (
+              <View style={qz.loadingBox}>
+                <Text style={qz.loadingText}>Couldn't write a quiz for this story right now.</Text>
+                <TouchableOpacity onPress={generateQuiz} style={qz.doneBtn} accessibilityRole="button">
+                  <Text style={qz.doneBtnText}>Try again</Text>
+                </TouchableOpacity>
               </View>
             ) : isComplete ? (
               <View style={qz.completeBox}>
@@ -706,6 +690,8 @@ function ArticleDetailSheet({
 // ── Main Component ──
 export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNewsProps) {
   const [news, setNews] = useState<NewsItem[]>([]);
+  const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
+  const markImageFailed = useCallback((id: string) => setFailedImages(prev => (prev.has(id) ? prev : new Set(prev).add(id))), []);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -751,6 +737,8 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
     };
   };
 
+  const realStory = (row: any) => isArticle(row?.title, row?.source_url);
+
   const fetchNews = async (forceRefresh = false) => {
     if (forceRefresh) setIsRefreshing(true);
     else setIsLoading(true);
@@ -760,22 +748,25 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
       if (!forceRefresh) {
         const { data, error: dbError } = await supabase
           .from('news_items').select('*').eq('market_id', marketId)
-          .order('published_at', { ascending: false }).limit(15);
+          .order('published_at', { ascending: false }).limit(20);
 
-        if (!dbError && data && data.length > 0) {
-          setNews(data.map(mapDbItem));
+        // Tag pages, forum threads and bot-check pages saved by an older search are not stories.
+        const stories = (data ?? []).filter(realStory);
+        if (!dbError && stories.length > 0) {
+          setNews(stories.map(mapDbItem));
           setLastFetched(new Date());
           setIsLoading(false);
           setIsRefreshing(false);
 
-          const hasAnyMissingImages = data.some((item: any) => !item.image_url);
-          if (hasAnyMissingImages) {
+          // Ask the server for a new set only when the saved one is old, and not on every open.
+          if ((stories.length < 4 || storiesAreStale(stories.map((item: any) => item.published_at))) && await claimSearchSlot(marketId)) {
             supabase.functions.invoke('fetch-market-news', { body: { marketId } }).then(async () => {
               const { data: freshData } = await supabase
                 .from('news_items').select('*').eq('market_id', marketId)
-                .order('published_at', { ascending: false }).limit(15);
-              if (freshData && freshData.length > 0) {
-                setNews(freshData.map(mapDbItem));
+                .order('published_at', { ascending: false }).limit(20);
+              const fresh = (freshData ?? []).filter(realStory);
+              if (fresh.length > 0) {
+                setNews(fresh.map(mapDbItem));
               }
             }).catch(() => {});
           }
@@ -783,10 +774,14 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
         }
       }
 
-      const { data: liveData, error: fnError } = await supabase.functions.invoke('fetch-market-news', { body: { marketId } });
+      // Nothing saved yet (or a pull to refresh): wait for the search, but not forever.
+      const live = await withTimeout(supabase.functions.invoke('fetch-market-news', { body: { marketId } }));
+      const liveData = live?.data;
+      const fnError = live ? live.error : new Error('timed out');
 
-      if (!fnError && liveData?.success && liveData.data?.length > 0) {
-        setNews(liveData.data.map((item: any) => ({
+      const liveStories = (liveData?.success ? liveData.data ?? [] : []).filter((item: any) => isArticle(item?.title, item?.sourceUrl));
+      if (!fnError && liveStories.length > 0) {
+        setNews(liveStories.map((item: any) => ({
           id: item?.id ?? `news-${Math.random().toString(36).slice(2)}`,
           title: item?.title || 'Untitled Story',
           sourceName: item?.sourceName || 'Industry News',
@@ -801,10 +796,11 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
       } else {
         const { data: fallback } = await supabase
           .from('news_items').select('*').eq('market_id', marketId)
-          .order('published_at', { ascending: false }).limit(15);
+          .order('published_at', { ascending: false }).limit(20);
 
-        if (fallback && fallback.length > 0) {
-          setNews(fallback.map(mapDbItem));
+        const saved = (fallback ?? []).filter(realStory);
+        if (saved.length > 0) {
+          setNews(saved.map(mapDbItem));
           setLastFetched(new Date());
         } else { setNews([]); }
       }
@@ -840,13 +836,18 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
     setChatNewsItem(item);
   };
 
-  const featured = news.slice(0, Math.min(5, news.length));
-  const feed = news.slice(featured.length);
+  // A picture that fails to load counts as no picture, here and in the story view.
+  const shown = failedImages.size ? news.map(n => (failedImages.has(n.id) ? { ...n, imageUrl: undefined } : n)) : news;
+  // The carousel shows stories with pictures; without any, the page is just the list
+  // (a row of blank coloured cards looked like a page that never loaded).
+  const featured = shown.filter(item => Boolean(item.imageUrl)).slice(0, 5);
+  const featuredIds = new Set(featured.map(item => item.id));
+  const feed = shown.filter(item => !featuredIds.has(item.id));
   // Give the list one visual pause without repeating stories or surfacing stories without imagery.
   const midStories = feed.slice(2).filter(item => Boolean(item.imageUrl)).slice(0, 3);
   const midStoryIds = new Set(midStories.length >= 2 ? midStories.map(item => item.id) : []);
   const remainingFeed = feed.slice(2).filter(item => !midStoryIds.has(item.id));
-  const selectStory = (item: NewsItem) => openStory(news, news.findIndex(n => n.id === item.id));
+  const selectStory = (item: NewsItem) => openStory(shown, shown.findIndex(n => n.id === item.id));
 
   return (
     <View style={s.container}>
@@ -878,7 +879,7 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
         <View>
           {/* Featured horizontal carousel */}
           {featured.length > 0 && (
-            <FeaturedCarousel items={featured} onSelect={selectStory} />
+            <FeaturedCarousel items={featured} onSelect={selectStory} onImageError={markImageFailed} />
           )}
 
           {/* Feed section label */}
@@ -898,11 +899,12 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
                 item={item}
                 index={index}
                 onSelect={selectStory}
+                onImageError={markImageFailed}
               />
             ))}
             {midStoryIds.size >= 2 ? (
               <View style={s.midFeedCarousel}>
-                <FeaturedCarousel items={midStories} onSelect={selectStory} />
+                <FeaturedCarousel items={midStories} onSelect={selectStory} onImageError={markImageFailed} />
               </View>
             ) : null}
             {remainingFeed.map((item, index) => (
@@ -911,6 +913,7 @@ export function DailyNews({ marketId, learningGoal, autoOpen = false }: DailyNew
                 item={item}
                 index={index + 2}
                 onSelect={selectStory}
+                onImageError={markImageFailed}
               />
             ))}
           </View>

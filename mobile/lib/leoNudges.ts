@@ -61,6 +61,22 @@ const SCRIPTS: Record<LeoNudgeWindow, Array<{ title: string; body: string }>> = 
   ],
 };
 
+/**
+ * The learner's streak goal and latest streak, for the goal lines in the evening reminders.
+ * Loaded lazily and never allowed to fail: without it the usual reminders go out unchanged.
+ */
+async function goalContext(): Promise<{ goal: import('./streakGoal').StreakGoal | null; streak: number; line: typeof import('./streakGoal').streakGoalReminder } | null> {
+  try {
+    const mod = await import('./streakGoal');
+    if (!mod?.getStreakGoal) return null;
+    const userId = typeof storage.getUserId === 'function' ? await storage.getUserId() : null;
+    const [goal, streak] = await Promise.all([mod.getStreakGoal(userId), mod.lastKnownStreak()]);
+    return { goal, streak, line: mod.streakGoalReminder };
+  } catch {
+    return null;
+  }
+}
+
 interface NudgeState {
   date: string;
   scheduledIds: string[];
@@ -165,12 +181,15 @@ async function scheduleRolling(lessonCompletedToday: boolean): Promise<void> {
       { key: 'urgent', hour: 22, minute: 10 },
     ];
     const ids: string[] = [];
+    // The evening and last-call reminders speak to the learner's streak goal when there is one.
+    const goalCtx = await goalContext();
 
     for (const window of windows) {
       const fireAt = new Date(now);
       fireAt.setHours(window.hour, window.minute, 0, 0);
       if (fireAt <= now) continue;
-      const script = getLeoNudge(window.key, displayName);
+      const goalLine = goalCtx && (window.key === 'evening' || window.key === 'urgent') ? goalCtx.line(window.key, goalCtx.streak, goalCtx.goal) : null;
+      const script = goalLine ? { title: goalLine.title, body: personalized(goalLine.body, displayName) } : getLeoNudge(window.key, displayName);
       const id = await Notifications.scheduleNotificationAsync({
         content: {
           title: script.title,
@@ -245,6 +264,10 @@ async function scheduleDailyFallbacks(): Promise<void> {
       log.warn('[LeoNudges] Could not verify today’s lesson:', error);
     }
 
+    const goalCtx = await goalContext();
+    const goal = goalCtx?.goal ?? null;
+    const goalOpen = !!goal && (goalCtx?.streak ?? 0) < goal.days;
+
     for (let day = 0; day < 7; day += 1) {
       if (day === 0 && !todayUnfinished) continue;
       for (const slot of DAILY_FALLBACKS) {
@@ -255,7 +278,9 @@ async function scheduleDailyFallbacks(): Promise<void> {
       await Notifications.scheduleNotificationAsync({
         content: {
           title: slot.title,
-          body: personalized(slot.body, displayName),
+          body: personalized(slot.key === 'evening' && goalOpen && goal
+            ? `{name}, one lesson keeps your ${goal.days}-day streak goal on track.`
+            : slot.body, displayName),
           sound: true,
           data: { type: 'daily_fallback', route: '/(tabs)/home', slot: slot.key, localDate: localDateString(fireAt) },
         },
@@ -267,6 +292,41 @@ async function scheduleDailyFallbacks(): Promise<void> {
     log.warn('[LeoNudges] Could not schedule daily fallbacks:', error);
   }
   await scheduleLapseNudges();
+  await scheduleAdventReminders();
+}
+
+/**
+ * The Advent calendar's two mornings: the first door (Dec 12) and the big one (Dec 24), at 9:00 local time.
+ * Re-armed with the daily reminders, so each fires once and never after its day.
+ */
+export const ADVENT_REMINDERS = [
+  { day: '2026-12-12', title: 'Door 12 is open', body: '{name}, the Advent calendar starts today. Do your lesson and unwrap your first gift.' },
+  { day: '2026-12-24', title: 'The big door is open', body: '{name}, door 24 holds the Angel wings and the Sun diamond necklace. One lesson to unwrap them.' },
+] as const;
+
+async function scheduleAdventReminders(): Promise<void> {
+  try {
+    const Notifications = await loadNotifications();
+    if (!Notifications) return;
+    if ((await Notifications.getPermissionsAsync()).status !== 'granted') return;
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    await Promise.all(scheduled
+      .filter(item => item.content.data?.type === 'advent')
+      .map(item => Notifications.cancelScheduledNotificationAsync(item.identifier).catch(() => {})));
+    const displayName = normalizeDisplayName(await storage.getDisplayName());
+    const now = new Date();
+    for (const r of ADVENT_REMINDERS) {
+      const [y, m, d] = r.day.split('-').map(Number);
+      const fireAt = new Date(y, m - 1, d, 9, 0, 0, 0);
+      if (fireAt <= now) continue;
+      await Notifications.scheduleNotificationAsync({
+        content: { title: r.title, body: personalized(r.body, displayName), sound: true, data: { type: 'advent', route: '/advent', localDate: r.day } },
+        trigger: dateTrigger(fireAt),
+      });
+    }
+  } catch (error) {
+    log.warn('[LeoNudges] Could not schedule Advent reminders:', error);
+  }
 }
 
 /**
@@ -330,7 +390,7 @@ export async function cancelDailyFallbackReminders(): Promise<void> {
     if (!Notifications) return;
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     await Promise.all(scheduled
-      .filter(item => item.content.data?.type === 'daily_fallback')
+      .filter(item => (item.content.data?.type === 'daily_fallback' || item.content.data?.type === 'advent'))
       .map(item => Notifications.cancelScheduledNotificationAsync(item.identifier).catch(() => {})));
   } catch (error) {
     log.warn('[LeoNudges] Could not cancel daily fallbacks:', error);

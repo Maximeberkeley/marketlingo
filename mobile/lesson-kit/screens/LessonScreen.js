@@ -64,7 +64,10 @@ function LessonScreen({
   confirmExit = true,
   marketId,
   onSaveLeoAnswer,
-  stackId
+  stackId,
+  skipSummary = false,
+  isReview = false,
+  doneToday = false
 }) {
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState(lesson.exercises);
@@ -322,6 +325,15 @@ function LessonScreen({
   const feedback = exercise ? feedbackCopy(exercise, state.isCorrect, state.selectedIndex) : null;
   const lessonSlides = useMemo(() => readingSlides(lesson.exercises), [lesson.exercises]);
   const review = exercise ? exercise.review ?? reviewCardFor(lessonSlides, exercise) : void 0;
+  if ((finished || !exercise) && skipSummary) {
+    return /* @__PURE__ */ React.createElement(SkipSummary, { onReady: () => onFinish({
+      correct: correctCount,
+      total: gradedCount,
+      xp: answerXp,
+      timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1e3),
+      missed: missed.filter((e) => !/-retry\d+$/.test(e.id))
+    }) });
+  }
   if (finished || !exercise) {
     const timeSpentSeconds = Math.round((Date.now() - startedAt.current) / 1e3);
     return /* @__PURE__ */ React.createElement(
@@ -340,11 +352,15 @@ function LessonScreen({
         lessonTitle: lesson.title,
         takeaway: lessonTakeaway(lesson.exercises),
         leoQuestions: leoMessages.filter((m) => m.role === "user").length,
+        review: isReview,
+        doneToday,
         onDone: (xp) => onFinish({
           correct: correctCount,
           total: gradedCount,
           xp,
-          timeSpentSeconds,
+          // Measured at the tap: a value frozen when this screen opened kept a refused
+          // "too fast" save refused on every later tap, and this screen has no other way out.
+          timeSpentSeconds: Math.round((Date.now() - startedAt.current) / 1e3),
           // First-time misses only; the "retry what I missed" copies are not new misses.
           missed: missed.filter((e) => !/-retry\d+$/.test(e.id))
         })
@@ -371,7 +387,7 @@ function LessonScreen({
   } }), !!pop && /* @__PURE__ */ React.createElement(
     Animated.View,
     {
-      key: exercise.id,
+      key: `xp-pop-${exercise.id}`,
       pointerEvents: "none",
       style: [
         styles.pop,
@@ -431,7 +447,7 @@ function LessonScreen({
       accessibilityLabel: "Back to the previous card"
     },
     /* @__PURE__ */ React.createElement(Text, { style: styles.backLinkText }, "Back")
-  )), /* @__PURE__ */ React.createElement(Modal, { visible: showActions, transparent: true, animationType: "fade", onRequestClose: () => setShowActions(false) }, /* @__PURE__ */ React.createElement(View, { style: styles.menuLayer }, /* @__PURE__ */ React.createElement(TouchableOpacity, { style: StyleSheet.absoluteFillObject, activeOpacity: 1, onPress: () => setShowActions(false), accessibilityRole: "button", accessibilityLabel: "Dismiss lesson actions" }), /* @__PURE__ */ React.createElement(View, { style: [styles.actionsMenu, { marginTop: insets.top + 64 }] }, renderExtraActions?.(actionIndex, () => setShowActions(false), exercise)))), /* @__PURE__ */ React.createElement(Modal, { visible: showExitPrompt, transparent: true, animationType: "fade", onRequestClose: () => setShowExitPrompt(false) }, /* @__PURE__ */ React.createElement(View, { style: styles.backdrop }, /* @__PURE__ */ React.createElement(View, { style: styles.sheet }, /* @__PURE__ */ React.createElement(Text, { style: styles.sheetTitle }, "Leave now?"), /* @__PURE__ */ React.createElement(Text, { style: styles.sheetBody }, "You'll lose your progress in this lesson", typeof streakDays === "number" && streakDays > 0 ? ` and put your ${streakDays}-day streak at risk` : "", "."), /* @__PURE__ */ React.createElement(PrimaryButton, { label: "Keep learning", onPress: () => setShowExitPrompt(false) }), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => {
+  )), /* @__PURE__ */ React.createElement(Modal, { visible: showActions, transparent: true, animationType: "fade", onRequestClose: () => setShowActions(false) }, /* @__PURE__ */ React.createElement(View, { style: styles.menuLayer }, /* @__PURE__ */ React.createElement(TouchableOpacity, { style: StyleSheet.absoluteFillObject, activeOpacity: 1, onPress: () => setShowActions(false), accessibilityRole: "button", accessibilityLabel: "Dismiss lesson actions" }), /* @__PURE__ */ React.createElement(View, { style: [styles.actionsMenu, { marginTop: insets.top + 64 }] }, renderExtraActions?.(actionIndex, () => setShowActions(false), exercise)))), /* @__PURE__ */ React.createElement(Modal, { visible: showExitPrompt, transparent: true, animationType: "fade", onRequestClose: () => setShowExitPrompt(false) }, /* @__PURE__ */ React.createElement(View, { style: styles.backdrop }, /* @__PURE__ */ React.createElement(View, { style: styles.sheet }, /* @__PURE__ */ React.createElement(Text, { style: styles.sheetTitle }, "Leave now?"), /* @__PURE__ */ React.createElement(Text, { style: styles.sheetBody }, "You'll lose your progress in this lesson", !doneToday && typeof streakDays === "number" && streakDays > 0 ? ` and put your ${streakDays}-day streak at risk` : "", "."), /* @__PURE__ */ React.createElement(PrimaryButton, { label: "Keep learning", onPress: () => setShowExitPrompt(false) }), /* @__PURE__ */ React.createElement(TouchableOpacity, { onPress: () => {
     setShowExitPrompt(false);
     exitLesson();
   }, style: styles.ghost }, /* @__PURE__ */ React.createElement(Text, { style: styles.ghostText }, "Leave anyway"))))), /* @__PURE__ */ React.createElement(Modal, { visible: livesEnabled && showHeartsPrompt, transparent: true, animationType: "fade", onRequestClose: () => setShowHeartsPrompt(false) }, /* @__PURE__ */ React.createElement(View, { style: styles.backdrop }, /* @__PURE__ */ React.createElement(View, { style: styles.sheet }, /* @__PURE__ */ React.createElement(Text, { style: styles.sheetTitle }, "Out of hearts"), /* @__PURE__ */ React.createElement(Text, { style: styles.sheetBody }, "No problem \u2014 nothing is locked. Redo the questions you missed to lock the ideas in."), /* @__PURE__ */ React.createElement(PrimaryButton, { label: "Retry what I missed", onPress: retryMissed }), /* @__PURE__ */ React.createElement(
@@ -564,6 +580,15 @@ const styles = StyleSheet.create({
   ghost: { alignItems: "center", paddingVertical: tokens.space.md },
   ghostText: { fontSize: tokens.font.body, fontWeight: "700", color: tokens.color.textMuted }
 });
+function SkipSummary({ onReady }) {
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    onReady();
+  }, [onReady]);
+  return /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } });
+}
 export {
   LessonScreen
 };

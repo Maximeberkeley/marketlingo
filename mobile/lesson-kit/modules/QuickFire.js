@@ -59,7 +59,7 @@ function QuickFire({ exercise, phase, onChange }) {
         answers[i] === false && styles.dotBad
       ]
     }
-  ))), /* @__PURE__ */ React.createElement(View, { style: [styles.card, flash === "good" && styles.cardGood, flash === "bad" && styles.cardBad] }, flash !== "none" && /* @__PURE__ */ React.createElement(Text, { style: [styles.verdict, { color: lastRight ? tokens.color.correctDark : tokens.color.incorrectDark }] }, lastRight ? "Right" : `It's ${card.isTrue ? "true" : "false"}`), /* @__PURE__ */ React.createElement(ColorText, { text: card.text, style: styles.cardText, maxSentences: 2, maxLength: 150 })), /* @__PURE__ */ React.createElement(View, { style: styles.buttons }, [false, true].map((value) => /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement(View, { style: [styles.card, flash === "good" && styles.cardGood, flash === "bad" && styles.cardBad] }, flash !== "none" && /* @__PURE__ */ React.createElement(Text, { style: [styles.verdict, { color: lastRight ? tokens.color.correctDark : tokens.color.incorrectDark }] }, lastRight ? "Right" : `It's ${card.isTrue ? "true" : "false"}`), exercise.terms?.length ? /* @__PURE__ */ React.createElement(Text, { style: styles.terms, numberOfLines: 2 }, "Lesson terms: ", exercise.terms.join(", ")) : null, /* @__PURE__ */ React.createElement(ColorText, { text: card.text, style: styles.cardText, maxSentences: 2, maxLength: 150 })), /* @__PURE__ */ React.createElement(View, { style: styles.buttons }, [false, true].map((value) => /* @__PURE__ */ React.createElement(
     TouchableOpacity,
     {
       key: String(value),
@@ -93,6 +93,8 @@ const styles = StyleSheet.create({
   },
   cardGood: { borderColor: tokens.color.correct, backgroundColor: tokens.color.correctSoft },
   cardBad: { borderColor: tokens.color.incorrect, backgroundColor: tokens.color.incorrectSoft },
+  // A quiet reminder of the lesson's subject, above the line to judge.
+  terms: { fontSize: tokens.font.caption, lineHeight: 18, fontWeight: "600", color: tokens.color.textMuted },
   verdict: { fontSize: 12, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase" },
   cardText: { fontSize: tokens.font.prompt - 1, lineHeight: 26, fontWeight: "700", color: tokens.color.text },
   buttons: { flexDirection: "row", gap: tokens.space.md, marginTop: tokens.space.lg },

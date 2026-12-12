@@ -10,7 +10,7 @@ import { COLORS } from '../lib/constants';
 import { triggerHaptic } from '../lib/haptics';
 import { playSound } from '../lib/sounds';
 import {
-  BUNDLES, COSMETICS, Cosmetic, RARITY_COLOR, RARITY_LABEL, SLOT_LABEL, bundleFullPrice, collectionOf, cosmetic, priceOf,
+  BUNDLES, COSMETICS, Cosmetic, RARITY_COLOR, RARITY_LABEL, SLOT_LABEL, bundlePriceFor, collectionOf, cosmetic, priceOf,
 } from '../lib/shopCatalog';
 import { BLOCK_LABEL, buyBlock, requirementProgress } from '../lib/shopEconomy';
 import { hasArt, todaysPrice, useShop } from '../hooks/useShop';
@@ -73,7 +73,8 @@ export default function ShopItemScreen() {
   const progress = earnOnly ? requirementProgress(lead.requires, shop.stats) : null;
   // Earn-only items point at the thing that earns them instead of a grey dead end.
   const weeklyGoal = !!lead.requires && Object.keys(lead.requires).some(k => k.startsWith('weekly'));
-  const earnAction = weeklyGoal ? { label: 'Go to the Weekly Case', path: '/weekly-case' } : { label: "Do today's lesson", path: '/(tabs)/home' };
+  const adventGoal = !!lead.requires?.advent;
+  const earnAction = adventGoal ? { label: 'Open the Advent calendar', path: '/advent' } : weeklyGoal ? { label: 'Go to the Weekly Case', path: '/weekly-case' } : { label: "Do today's lesson", path: '/(tabs)/home' };
   const deal = !bundle && !isLook && params.deal ? todaysPrice(shop, lead.id).deal : null;
   // A look costs only the pieces not owned yet.
   const toBuy = isLook ? parts.filter(p => !shop.owns(p.id)) : parts;
@@ -81,8 +82,10 @@ export default function ShopItemScreen() {
     if (open) trackEvent('shop_not_enough', { item: bundle?.id ?? (isLook ? 'look' : lead.id), short: Math.max(0, (price ?? 0) - shop.balance.balance) });
     setShortOpen(open);
   };
-  const full = bundle ? bundleFullPrice(bundle) : isLook ? toBuy.reduce((sum, p) => sum + (priceOf(p) ?? 0), 0) : priceOf(lead);
-  const price = bundle ? bundle.price : deal ? deal.dealPrice : full;
+  // A set costs only what it adds: owned pieces come off (bundlePriceFor), as the server charges.
+  const setQuote = bundle ? bundlePriceFor(bundle, shop.owns) : null;
+  const full = setQuote ? setQuote.was : isLook ? toBuy.reduce((sum, p) => sum + (priceOf(p) ?? 0), 0) : priceOf(lead);
+  const price = setQuote ? setQuote.price : deal ? deal.dealPrice : full;
   const block = owned ? 'owned' : buyBlock({ price, balance: shop.balance.balance, hasArt: art, earnOnly, comingSoon: !shop.available && shop.ready });
   // Saving for it: single items XP can buy, not owned yet, drawn.
   const canGoal = !bundle && !isLook && !owned && !earnOnly && art && price !== null;
@@ -160,7 +163,7 @@ export default function ShopItemScreen() {
 
       <View style={styles.info}>
         <Text maxFontSizeMultiplier={1.3} style={[styles.kicker, { color }]}>
-          {bundle ? `Set of ${parts.length}` : isLook ? 'Friend\'s look' : `${RARITY_LABEL[lead.rarity]} ${SLOT_LABEL[lead.slot].toLowerCase()}`}
+          {bundle ? `Set of ${parts.length}${!owned && setQuote && setQuote.ownedCount > 0 ? ` · you own ${setQuote.ownedCount}` : ''}` : isLook ? 'Friend\'s look' : `${RARITY_LABEL[lead.rarity]} ${SLOT_LABEL[lead.slot].toLowerCase()}`}
         </Text>
         <Text maxFontSizeMultiplier={1.3} style={styles.name}>{name}</Text>
         {bundle || isLook ? (

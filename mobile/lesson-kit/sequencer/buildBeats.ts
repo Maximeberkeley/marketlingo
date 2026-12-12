@@ -15,7 +15,7 @@ import { IndustryPack, getIndustryPack } from '../industry/packs';
 import type { DrillRow, IndustryStatRow, TrainerScenarioRow } from '../../hooks/useIndustryContent';
 import { SlideLike, makeColdOpen, makeMicroInsight, sentences } from './extract';
 import { splitSentences } from '../../lib/textUtils';
-import { cardCopy, readingCardKind } from '../cardPresentation';
+import { cardCopy, normalizedCopy, readingCardKind } from '../cardPresentation';
 
 export interface StackMetadataLike {
   learning_objectives?: string[];
@@ -165,9 +165,15 @@ export function buildBeats(
     push(makeMicroInsight(slide, `beat-insight-${slide.slideNumber}`, slide.title), slide.slideNumber);
   });
 
-  const takeaway = filterForGoal((metadata?.key_takeaway || '').trim(), goal) ||
+  const writtenTakeaway = filterForGoal((metadata?.key_takeaway || '').trim(), goal);
+  const takeaway = writtenTakeaway ||
     seen[seen.length - 1] || splitSentences(slides[slides.length - 1]?.body || '')[0] || '';
-  if (takeaway.length >= 12) {
+  // Without a written takeaway the fallback is a line from the last card: showing it again on the
+  // very next card read as the same "rule" twice in a row.
+  const previous = exercises[exercises.length - 1];
+  const repeatsPrevious = !writtenTakeaway && !!previous &&
+    normalizedCopy(cardCopy(previous).join(' ')).includes(normalizedCopy(takeaway));
+  if (takeaway.length >= 12 && !repeatsPrevious) {
     push(
       {
         kind: 'microInsight',

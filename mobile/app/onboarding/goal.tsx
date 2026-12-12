@@ -6,8 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Animated,
-} from 'react-native';
+  Animated, Image } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,11 +23,12 @@ import { OnboardingProgress } from '../../components/onboarding/OnboardingProgre
 import { triggerHaptic } from '../../lib/haptics';
 import { log } from '../../lib/logger';
 
+import { GOAL_ART } from '../../lib/goalArt';
+
 export type LearningGoal = 'join_industry' | 'invest' | 'build_startup' | 'curiosity';
 
 interface GoalOption {
   id: LearningGoal;
-  icon: keyof typeof Feather.glyphMap;
   title: string;
   subtitle: string;
   description: string;
@@ -39,37 +39,33 @@ interface GoalOption {
 const goalOptions: GoalOption[] = [
   {
     id: 'join_industry',
-    icon: 'briefcase',
     title: 'Join the industry',
     subtitle: 'Career Move',
-    color: '#3B82F6',
+    color: GOAL_ART.join_industry.color,
     description: 'Prepare for interviews, understand org structures, and learn what hiring managers look for',
     emphasis: ['Job roles & skills', 'Interview prep', 'Org structures'],
   },
   {
     id: 'invest',
-    icon: 'trending-up',
     title: 'Invest & evaluate',
     subtitle: 'Investor Lens',
-    color: '#8B5CF6',
+    color: GOAL_ART.invest.color,
     description: 'Master unit economics, valuations, market sizing, and due diligence frameworks',
     emphasis: ['Valuations', 'Market sizing', 'Due diligence'],
   },
   {
     id: 'build_startup',
-    icon: 'layers',
     title: 'Build a startup',
     subtitle: 'Founder Path',
-    color: '#22C55E',
+    color: GOAL_ART.build_startup.color,
     description: 'Find a real industry gap, test who feels it, and build evidence before choosing a solution',
     emphasis: ['Opportunity discovery', 'Customer evidence', 'First tests'],
   },
   {
     id: 'curiosity',
-    icon: 'compass',
     title: 'Pure curiosity',
     subtitle: 'Explorer Mode',
-    color: '#F59E0B',
+    color: GOAL_ART.curiosity.color,
     description: 'Discover big-picture trends and the history behind them',
     emphasis: ['Trend analysis', 'Industry history', 'Key innovations'],
   },
@@ -218,8 +214,8 @@ export default function GoalScreen() {
                   activeOpacity={0.7}
                 >
                   <View style={styles.cardRow}>
-                    <View style={[styles.iconBox, { backgroundColor: goal.color + '14' }, isSelected && { backgroundColor: goal.color }]}>
-                      <Feather name={goal.icon} size={22} color={isSelected ? '#fff' : goal.color} />
+                    <View style={[styles.iconBox, { backgroundColor: goal.color + '1F' }, isSelected && { backgroundColor: goal.color + '3D' }]}>
+                      <Image source={GOAL_ART[goal.id].art} style={{ width: 32, height: 32 }} resizeMode="contain" />
                     </View>
                     <View style={styles.cardContent}>
                       <View style={styles.cardTitleRow}>

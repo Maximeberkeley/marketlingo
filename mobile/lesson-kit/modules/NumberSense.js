@@ -12,6 +12,7 @@ function fmt(n, unit) {
   else s = `${Math.round(n * 10) / 10}`;
   return unit ? `${s}${unit.length <= 2 ? unit : " " + unit}` : s;
 }
+const NUMBER_SENSE_PROMPT_MAX = 160;
 function NumberSense({ exercise, phase, onChange }) {
   const [width, setWidth] = useState(0);
   const [ratio, setRatio] = useState(0);
@@ -70,7 +71,7 @@ function NumberSense({ exercise, phase, onChange }) {
     onChange({ canCheck: true, isCorrect: correct, score: closeness(off, tolerance) });
   }, [ratio, touched, correct, off, tolerance]);
   const targetRatio = (exercise.value - exercise.min) / (exercise.max - exercise.min);
-  return /* @__PURE__ */ React.createElement(View, { style: styles.wrap }, /* @__PURE__ */ React.createElement(Prompt, { eyebrow: "Number sense", text: exercise.prompt }), /* @__PURE__ */ React.createElement(View, { style: styles.readoutWrap }, /* @__PURE__ */ React.createElement(Text, { style: styles.readout }, phase === "feedback" ? fmt(shown, exercise.unit) : fmt(guess, exercise.unit)), /* @__PURE__ */ React.createElement(Text, { style: styles.readoutLabel }, phase === "feedback" ? "the real number" : touched ? "your guess" : "drag to guess")), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement(View, { style: styles.wrap }, /* @__PURE__ */ React.createElement(Prompt, { eyebrow: "Number sense", text: exercise.prompt, maxLength: NUMBER_SENSE_PROMPT_MAX }), /* @__PURE__ */ React.createElement(View, { style: styles.readoutWrap }, /* @__PURE__ */ React.createElement(Text, { style: styles.readout }, phase === "feedback" ? fmt(shown, exercise.unit) : fmt(guess, exercise.unit)), /* @__PURE__ */ React.createElement(Text, { style: styles.readoutLabel }, phase === "feedback" ? "the real number" : touched ? "your guess" : "drag to guess")), /* @__PURE__ */ React.createElement(
     View,
     {
       style: styles.trackWrap,
@@ -133,5 +134,6 @@ const styles = StyleSheet.create({
   scaleText: { fontSize: tokens.font.caption, fontWeight: "700", color: tokens.color.textMuted }
 });
 export {
+  NUMBER_SENSE_PROMPT_MAX,
   NumberSense
 };

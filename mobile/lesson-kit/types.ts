@@ -232,6 +232,8 @@ export interface QuickFireExercise {
   id: string;
   prompt: string;
   cards: { text: string; isTrue: boolean; why?: string }[];
+  /** Up to three of the lesson's key terms, shown on every card so a line read weeks later still has its subject. Names only, never an answer. */
+  terms?: string[];
   explanation?: string;
 }
 
@@ -268,6 +270,8 @@ export type Exercise = AnyExercise & {
   source?: { type: 'lesson'; stackId?: string; day?: number | null; title: string } | { type: 'industry' };
   /** The lesson card a learner can reopen after a wrong answer ("Review this in the lesson"). */
   review?: ReviewCard;
+  /** The case a stage belongs to, shown above it when it comes back alone in a review round. */
+  brief?: string;
 };
 
 export interface ReviewCard {

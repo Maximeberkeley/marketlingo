@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { REVIEW_GAPS } from "../lesson-kit/arena/buildArena";
 import { quizQuestionKeys } from "./quizHistory";
+import { shortText } from "../lesson-kit/text";
+import { revealsAnswer } from "../lesson-kit/practice/studiedMaterial";
 import { localDateString, parseLocalDate } from "./dayMath";
 import { log } from "./logger";
 const REVIEW_XP = 10;
@@ -113,6 +115,11 @@ function withLessonSource(exercises, source) {
   if (!source) return exercises;
   return exercises.map((e) => e.source ? e : { ...e, source: { type: "lesson", day: source.day ?? null, title: source.title } });
 }
+function withCaseBrief(exercises, brief) {
+  const text = shortText(brief || "", 2, 240);
+  if (!text) return exercises;
+  return exercises.map((e) => e.kind === "theCall" || e.brief || revealsAnswer(text, e) ? e : { ...e, brief: text });
+}
 async function fileMisses(userId, marketId, missed, today = localDateString()) {
   if (!userId || !marketId || !missed.length) return;
   try {
@@ -141,5 +148,6 @@ export {
   recordMisses,
   reviewWave,
   saveLedger,
+  withCaseBrief,
   withLessonSource
 };

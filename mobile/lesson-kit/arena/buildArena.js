@@ -144,7 +144,7 @@ function buildArena(input) {
   const facts = /* @__PURE__ */ new Set();
   let serial = 0;
   const nextId = () => `arena-${serial++}`;
-  const terms = (lesson) => lesson.keyTerms?.length ? lesson.keyTerms : termsFromSlides(lesson.slides);
+  const terms = (lesson) => lesson.keyTerms?.length ? lesson.keyTerms : lesson.questions?.length ? [] : termsFromSlides(lesson.slides);
   const lessonKeyParts = (lesson) => {
     const termParts = terms(lesson).flatMap((t) => [norm(t.term), ...norm(t.term).split(/[^a-z0-9]+/)]);
     const titleWords = norm(lesson.title).split(/[^a-z0-9]+/);
@@ -359,6 +359,7 @@ function buildArena(input) {
       });
     }
   }
+  const lessonTermNames = (lesson) => [...new Set(terms(lesson).filter((t) => isRealTerm(t.term)).map((t) => t.term.replace(/\s+/g, " ").trim()))].slice(0, 3);
   const quickCandidates = lessons.flatMap((lesson) => {
     const fakes = (lesson.questions ?? []).filter((q) => q.kind === "spotFake");
     const fakeFacts = fakes.flatMap((f) => factKeys(lesson, f));
@@ -375,7 +376,7 @@ function buildArena(input) {
       const usedTerms = variant.terms.filter((t) => exercise.cards.some((card) => card.text.startsWith(`${t.term.trim()}:`)));
       const usedLines = truths.filter((line) => exercise.cards.some((card) => norm(card.text) === norm(line)));
       return [{
-        exercise: withReview({ ...exercise, source: lessonSource(lesson) }, lesson.slides),
+        exercise: withReview({ ...exercise, source: lessonSource(lesson), ...lessonTermNames(lesson).length ? { terms: lessonTermNames(lesson) } : {} }, lesson.slides),
         facts: [
           ...variant.spotFakes.length ? fakeFacts : [],
           ...usedTerms.map((t) => termFact(lesson, t.term)),

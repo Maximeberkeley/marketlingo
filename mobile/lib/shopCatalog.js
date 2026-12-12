@@ -71,7 +71,7 @@ const COSMETICS = [
   { id: "case-blazer", slot: "outfit", name: "Case-cracker blazer", rarity: "epic", acquisition: "reward", requires: { weekly_case_submitted_count: 10 }, rule: "Submit 10 weekly cases" },
   { id: "hero-cape", slot: "cape", name: "Hero cape", rarity: "common", acquisition: "purchase", collection: "seasonal" },
   { id: "rocket-pack", slot: "cape", name: "Rocket backpack", rarity: "uncommon", acquisition: "purchase", collection: "aerospace" },
-  { id: "angel-wings", slot: "cape", name: "Angel wings", rarity: "rare", acquisition: "purchase", collection: "seasonal", pairsWith: ["halo", "sun-diamond-necklace"] },
+  { id: "angel-wings", slot: "cape", name: "Angel wings", rarity: "rare", acquisition: "reward", requires: { advent: "advent-2026" }, rule: "Advent calendar, door 24", collection: "seasonal", pairsWith: ["halo", "sun-diamond-necklace"] },
   { id: "halo", slot: "hat", name: "Halo", rarity: "rare", acquisition: "purchase", collection: "seasonal", pairsWith: ["angel-wings", "sun-diamond-necklace"] },
   // Drawn as a front-worn capelet (its art redraws Leo's head over the collar), so it is an outfit, not a cape.
   { id: "royal-mantle", slot: "outfit", name: "Royal mantle", rarity: "legendary", acquisition: "purchase", collection: "royal" },
@@ -79,7 +79,7 @@ const COSMETICS = [
   { id: "royal-mantle-blue", slot: "outfit", name: "Sapphire mantle", rarity: "rare", acquisition: "purchase", collection: "royal" },
   { id: "royal-mantle-green", slot: "outfit", name: "Emerald mantle", rarity: "rare", acquisition: "purchase", collection: "royal" },
   { id: "sapphire-tiara", slot: "hat", name: "Sapphire tiara", rarity: "legendary", acquisition: "purchase", collection: "royal", price: 1e4, pairsWith: ["ermine-cape", "sun-diamond-necklace"] },
-  { id: "sun-diamond-necklace", slot: "outfit", name: "Sun diamond necklace", rarity: "rare", acquisition: "purchase", collection: "royal", pairsWith: ["sapphire-tiara"] },
+  { id: "sun-diamond-necklace", slot: "outfit", name: "Sun diamond necklace", rarity: "rare", acquisition: "reward", requires: { advent: "advent-2026" }, rule: "Advent calendar, door 24", collection: "royal", pairsWith: ["sapphire-tiara"] },
   { id: "stethoscope", slot: "outfit", name: "Stethoscope", rarity: "rare", acquisition: "purchase", collection: "lab", pairsWith: ["safety-goggles", "round-glasses"] },
   { id: "ermine-cape", slot: "outfit", name: "Ermine cape", rarity: "legendary", acquisition: "purchase", collection: "royal", price: 7e3, pairsWith: ["sapphire-tiara"] },
   { id: "crow-cape", slot: "outfit", name: "Crow cape", rarity: "legendary", acquisition: "purchase", collection: "royal", price: 7e3, pairsWith: ["raven-crown", "top-hat"] },
@@ -129,12 +129,12 @@ const COLLECTIONS = [
   { id: "seasonal", name: "Seasonal", hook: "Here for a limited time", tint: ["#FBCFE8", "#EC4899"] }
 ];
 const BUNDLES = [
-  { id: "bundle-aero", name: "Flight deck set", line: "Helmet, aviators, flight jacket", items: ["aero-helmet", "aviators", "flight-jacket"], price: 1350, collection: "aerospace" },
-  { id: "bundle-wallstreet", name: "Wall Street set", line: "Power tie, monocle, top hat", items: ["trader-tie", "monocle", "top-hat"], price: 1575, collection: "wallstreet" },
+  { id: "bundle-aero", name: "Flight deck set", line: "Captain hat, aviators, flight jacket", items: ["captain-hat", "aviators", "flight-jacket"], price: 1575, collection: "aerospace" },
+  { id: "bundle-wallstreet", name: "Wall Street set", line: "Blazer, monocle, top hat", items: ["blazer", "monocle", "top-hat"], price: 1800, collection: "wallstreet" },
   { id: "bundle-lab", name: "Lab set", line: "Goggles, lab coat, test tubes", items: ["safety-goggles", "lab-coat", "test-tube"], price: 1200, collection: "lab" },
-  { id: "bundle-startup", name: "Founder set", line: "Founder cap, hoodie, coffee", items: ["founder-cap", "startup-hoodie", "coffee-cup"], price: 850, collection: "startup" },
-  { id: "bundle-christmas", name: "Christmas set", line: "Antlers, collar and a reindeer nose", items: ["holiday-antlers", "holiday-collar", "reindeer-nose"], price: 680, collection: "seasonal" },
-  { id: "bundle-angel", name: "Angel of my Dreams", line: "Angel wings, halo and sun diamond necklace", items: ["angel-wings", "halo", "sun-diamond-necklace"], price: 1500, collection: "seasonal" }
+  { id: "bundle-startup", name: "Founder set", line: "Startup beanie, hoodie, coffee", items: ["beanie-startup", "startup-hoodie", "coffee-cup"], price: 850, collection: "startup" },
+  { id: "bundle-christmas", name: "Christmas set", line: "Antlers, collar and a reindeer nose", items: ["holiday-antlers", "holiday-collar", "reindeer-nose"], price: 680, collection: "seasonal" }
+  // The Angel set is no longer sold: its wings and necklace come from the Advent calendar's last door (0080b); the halo is sold alone.
 ];
 const PERK_STEPS = [
   "Join the waitlist. Free, no XP yet.",
@@ -160,6 +160,15 @@ const BY_ID = new Map(COSMETICS.map((c) => [c.id, c]));
 const cosmetic = (id) => id ? BY_ID.get(id) : void 0;
 const priceOf = (c) => c.acquisition === "purchase" ? c.price ?? RARITY_PRICE[c.rarity] : null;
 const bundleFullPrice = (b) => b.items.reduce((sum, id) => sum + (priceOf(BY_ID.get(id)) ?? 0), 0);
+function bundlePriceFor(b, owns) {
+  const full = bundleFullPrice(b);
+  const missingIds = b.items.filter((id) => !owns(id));
+  const missing = missingIds.reduce((sum, id) => sum + (priceOf(BY_ID.get(id)) ?? 0), 0);
+  const ownedCount = b.items.length - missingIds.length;
+  if (full <= 0 || missing >= full) return { price: b.price, was: full, ownedCount };
+  if (missing <= 0) return { price: 0, was: 0, ownedCount };
+  return { price: Math.max(5, Math.round(b.price * missing / full / 5) * 5), was: missing, ownedCount };
+}
 const collectionOf = (id) => COLLECTIONS.find((c) => c.id === id);
 export {
   BUNDLES,
@@ -180,6 +189,7 @@ export {
   STREAK_FREEZE_PRICE,
   WARDROBE_SLOTS,
   bundleFullPrice,
+  bundlePriceFor,
   collectionOf,
   cosmetic,
   priceOf

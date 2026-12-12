@@ -13,6 +13,7 @@ import { calculateAvailableDay } from '../lib/dayMath';
 import { goalContentTag } from '../lib/goals';
 import { HANDWRITTEN_TAG, HANDWRITTEN_MAX_DAY } from '../lib/handwritten';
 import { realLessonTitle } from '../lib/lessonIdentity';
+import { isArticle } from '../lib/newsFilter';
 
 interface NewsItem {
   id: string;
@@ -291,8 +292,10 @@ export function useHomeData(
         .order('published_at', { ascending: false })
         .limit(10);
 
-      if (cachedNews && cachedNews.length > 0) {
-        setNewsItems(cachedNews);
+      // Only real stories: an older search could save tag pages and bot-check pages.
+      const savedStories = (cachedNews ?? []).filter(n => isArticle(n.title, n.source_url));
+      if (savedStories.length > 0) {
+        setNewsItems(savedStories);
       } else {
         try {
           const { data: liveData } = await supabase.functions.invoke('fetch-market-news', {
@@ -305,7 +308,7 @@ export function useHomeData(
               .eq('market_id', market)
               .order('published_at', { ascending: false })
               .limit(10);
-            if (freshNews) setNewsItems(freshNews);
+            if (freshNews) setNewsItems(freshNews.filter(n => isArticle(n.title, n.source_url)));
           }
         } catch (e) {
           log.warn('Live news fetch failed:', e);
@@ -389,7 +392,7 @@ export function useHomeData(
         .eq('market_id', selectedMarket)
         .order('published_at', { ascending: false })
         .limit(10);
-      if (freshNews) setNewsItems(freshNews);
+      if (freshNews) setNewsItems(freshNews.filter(n => isArticle(n.title, n.source_url)));
     } catch (e) {
       log.warn('News refresh failed:', e);
     } finally {

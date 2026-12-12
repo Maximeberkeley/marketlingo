@@ -46,8 +46,42 @@ function practiceSourceLabel(exercise) {
   if (exercise.source.type === "industry") return "From the wider industry";
   return `From ${exercise.source.day ? `Day ${exercise.source.day} \xB7 ` : ""}${exercise.source.title}`;
 }
+function figuresIn(text) {
+  return (text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replace(/,/g, ""))).filter(Number.isFinite);
+}
+function answerParts(exercise) {
+  if (exercise.kind === "numberSense") return { right: String(exercise.value), wrong: [] };
+  if (exercise.kind === "multipleChoice" || exercise.kind === "theCall") {
+    return { right: exercise.options[exercise.correctIndex] ?? "", wrong: exercise.options.filter((_, i) => i !== exercise.correctIndex) };
+  }
+  if (exercise.kind === "faceOff") {
+    const names = [exercise.left.name, exercise.right.name];
+    return { right: names[exercise.correctIndex] ?? "", wrong: [names[1 - exercise.correctIndex] ?? ""] };
+  }
+  return null;
+}
+const plain = (text) => text.toLowerCase().replace(/[^a-z0-9%$€ ]+/g, " ").replace(/\s+/g, " ").trim();
+function revealsAnswer(text, exercise) {
+  const parts = answerParts(exercise);
+  if (!parts || !text) return false;
+  const inText = new Set(figuresIn(text));
+  const right = figuresIn(parts.right).filter((n) => inText.has(n));
+  if (right.length && !parts.wrong.some((option) => figuresIn(option).some((n) => right.includes(n)))) return true;
+  if (exercise.kind === "numberSense") return false;
+  const line = ` ${plain(text)} `;
+  const quoted = (option) => plain(option).length >= 6 && line.includes(` ${plain(option)} `);
+  return quoted(parts.right) && !parts.wrong.some(quoted);
+}
+function questionSourceLabel(exercise) {
+  const full = practiceSourceLabel(exercise);
+  const source = exercise.source;
+  if (!source || source.type !== "lesson" || !revealsAnswer(source.title || "", exercise)) return full;
+  return source.day ? `From Day ${source.day}` : "From your lessons";
+}
 export {
   lessonSource,
   practiceSourceLabel,
+  questionSourceLabel,
+  revealsAnswer,
   studiedMaterial
 };

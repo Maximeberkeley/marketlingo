@@ -123,12 +123,14 @@ describe('Animated Leo rules', () => {
   for (const extension of ['tsx', 'js']) {
     function tourHarness() {
       const h = harness(`mobile/components/onboarding/FeatureTour.${extension}`, {
-        'react-native': { View: 'view', Text: 'text', Modal: 'modal', TouchableOpacity: 'touch',
+        'react-native': { View: 'view', Text: 'text', Modal: 'modal', TouchableOpacity: 'touch', Image: 'image',
           StyleSheet: { create: (value: any) => value }, useWindowDimensions: () => ({ height: 667 }) },
         'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 20, bottom: 0 }) },
         '@expo/vector-icons': { Feather: 'icon' }, '../../lib/constants': { COLORS: {} },
         '../../lib/markets': { getMarketName: () => 'Aerospace' },
         '../mascot/LeoAnimated': { LeoAnimated: 'animated-leo' },
+        '../../lib/goalArt': { goalArt: () => ({ art: 'goal-art' }) },
+        '../../lib/profileArt': { PROFILE_ART: { interviewBrief: 'notes-art' } },
       });
       const props = { visible: true, onComplete: vi.fn() };
       const flatten = (node: any): any[] => !node || typeof node !== 'object' ? [] : Array.isArray(node)
@@ -183,12 +185,12 @@ describe('Animated Leo rules', () => {
       expect(h.props.onComplete).toHaveBeenCalledTimes(2); h.unmount();
     });
   }
-  it('uses all twenty-one supplied clip lengths and native assets', () => {
+  it('uses all thirty-two supplied clip lengths and native assets (21 app + 11 onboarding)', () => {
     const metadata = JSON.parse(read('mobile/assets/mascot/anim/clips.json'));
     const module = { exports: {} as any };
     runInNewContext(transformSync(read('mobile/components/mascot/leoClips.ts'), { loader: 'ts', format: 'cjs' }).code,
       { module, exports: module.exports, require: (path: string) => path });
-    expect(Object.keys(module.exports.leoClips)).toHaveLength(21);
+    expect(Object.keys(module.exports.leoClips)).toHaveLength(32);
     for (const [clip, spec] of Object.entries(metadata)) {
       expect(module.exports.leoClips[clip]).toMatchObject(spec);
       expect(existsSync(`mobile/assets/mascot/anim/${clip}.webp`)).toBe(true);

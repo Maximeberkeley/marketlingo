@@ -19,7 +19,7 @@ import { COLORS, TYPE } from '../lib/constants';
 import { log } from '../lib/logger';
 import { trackEvent } from '../lib/analytics';
 import { casesDoneToday, DAILY_CASES } from '../lib/homeSteps';
-import { fileMisses } from '../lib/reviewLedger';
+import { fileMisses, withCaseBrief } from '../lib/reviewLedger';
 import { useAuth } from '../hooks/useAuth';
 
 export default function DeepCaseRoute() {
@@ -117,7 +117,7 @@ export default function DeepCaseRoute() {
   const handleFinish = async (result: CaseResult) => {
     trackEvent('case_finished', { grade: result.grade, caseId: deepCase.id, dailyNumber: caseIndex + 1 });
     // The stages missed come back on the review ladder.
-    await fileMisses(user?.id, marketId, result.missed ?? []);
+    await fileMisses(user?.id, marketId, withCaseBrief(result.missed ?? [], deepCase.situation));
     try {
       await recordCaseRun(result.grade);
       await addXP(result.xp, 'deep_case', deepCase.id, `Deep Case graded ${result.grade}`);

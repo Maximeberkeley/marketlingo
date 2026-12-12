@@ -172,7 +172,8 @@ describe('art and the server catalog stay in step', () => {
     for (const id of ART_READY_IDS) expect(COSMETICS.some(c => c.id === id), `${id} is in the catalog`).toBe(true);
   });
   it('seeds every catalog item with its price into shop_items', () => {
-    for (const c of COSMETICS) {
+    // Calendar-only pieces were seeded as purchases; 0080b turns them into Advent prizes (tests/advent-calendar.test.ts).
+    for (const c of COSMETICS.filter(x => !x.requires?.advent)) {
       const price = priceOf(c);
       expect(migration, c.id).toContain(`('${c.id}', 'cosmetic', '${c.slot}', '${c.rarity}', `);
       expect(migration, c.id).toMatch(new RegExp(`\\('${c.id}', 'cosmetic',[^\\n]*, ${price ?? 'NULL'}, '${c.acquisition}'`));
@@ -218,10 +219,11 @@ describe('seasonal promo card', () => {
     expect(holiday.has(id(pick))).toBe(true);
   });
 
-  it('keeps year-round sets like Angel of my Dreams in the weekly rotation', () => {
+  it('keeps year-round sets in the weekly rotation, without the Angel set (its wings are an Advent prize now)', () => {
     const picks = new Set<string>();
     for (let w = 0; w < 40; w++) picks.add(id(pickFeature(BUNDLES, COSMETICS, all, new Date(2026, 0, 5 + w * 7))));
-    expect(picks.has('bundle-angel')).toBe(true);
+    expect(picks.has('bundle-aero')).toBe(true);
+    expect(picks.has('bundle-angel')).toBe(false);
   });
 });
 

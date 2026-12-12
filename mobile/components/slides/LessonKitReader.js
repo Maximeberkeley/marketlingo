@@ -53,6 +53,7 @@ function LessonKitReader({
   marketId,
   isReview = false,
   streakDays,
+  doneToday = false,
   dayNumber,
   metadata,
   stackId,
@@ -140,7 +141,9 @@ function LessonKitReader({
       renderExtraActions: extraActions,
       onSaveLeoAnswer: (text, exerciseIndex, exercise) => onAddNote((exercise?.kind === "microInsight" ? exercise.sourceSlideNumber : void 0) ?? slideNumbers[exerciseIndex] ?? 1, `Leo explained: ${text}`),
       streakDays,
-      confirmExit: !isReview
+      confirmExit: !isReview,
+      isReview,
+      doneToday
     }
   ));
 }
@@ -160,5 +163,6 @@ const styles = StyleSheet.create({
   actionText: { fontSize: tokens.font.caption + 1, fontWeight: "700", color: tokens.color.textSecondary }
 });
 export {
-  LessonKitReader
+  LessonKitReader,
+  buildLesson
 };

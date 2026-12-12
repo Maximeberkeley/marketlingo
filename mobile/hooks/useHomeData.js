@@ -7,6 +7,7 @@ import { calculateAvailableDay } from "../lib/dayMath";
 import { goalContentTag } from "../lib/goals";
 import { HANDWRITTEN_TAG, HANDWRITTEN_MAX_DAY } from "../lib/handwritten";
 import { realLessonTitle } from "../lib/lessonIdentity";
+import { isArticle } from "../lib/newsFilter";
 function normalizeSources(sources) {
   if (!Array.isArray(sources)) return [];
   return sources.map((s) => {
@@ -144,8 +145,9 @@ function useHomeData(userId, progress, xpData, lessonCompletedToday) {
         });
       }
       const { data: cachedNews } = await supabase.from("news_items").select("id, title, summary, source_name, source_url, published_at, category_tag, image_url").eq("market_id", market).order("published_at", { ascending: false }).limit(10);
-      if (cachedNews && cachedNews.length > 0) {
-        setNewsItems(cachedNews);
+      const savedStories = (cachedNews ?? []).filter((n) => isArticle(n.title, n.source_url));
+      if (savedStories.length > 0) {
+        setNewsItems(savedStories);
       } else {
         try {
           const { data: liveData } = await supabase.functions.invoke("fetch-market-news", {
@@ -153,7 +155,7 @@ function useHomeData(userId, progress, xpData, lessonCompletedToday) {
           });
           if (liveData?.data && liveData.data.length > 0) {
             const { data: freshNews } = await supabase.from("news_items").select("id, title, summary, source_name, source_url, published_at, category_tag, image_url").eq("market_id", market).order("published_at", { ascending: false }).limit(10);
-            if (freshNews) setNewsItems(freshNews);
+            if (freshNews) setNewsItems(freshNews.filter((n) => isArticle(n.title, n.source_url)));
           }
         } catch (e) {
           log.warn("Live news fetch failed:", e);
@@ -210,7 +212,7 @@ function useHomeData(userId, progress, xpData, lessonCompletedToday) {
         body: { marketId: selectedMarket }
       });
       const { data: freshNews } = await supabase.from("news_items").select("id, title, summary, source_name, source_url, published_at, category_tag").eq("market_id", selectedMarket).order("published_at", { ascending: false }).limit(10);
-      if (freshNews) setNewsItems(freshNews);
+      if (freshNews) setNewsItems(freshNews.filter((n) => isArticle(n.title, n.source_url)));
     } catch (e) {
       log.warn("News refresh failed:", e);
     } finally {

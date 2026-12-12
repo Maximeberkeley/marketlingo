@@ -26,7 +26,7 @@ import { reviewAnswer, reviewQuestion } from "./arenaReview";
 import { playSound } from "../../lib/sounds";
 import { trackEvent } from "../../lib/analytics";
 import { getMarketWorld } from "../../data/marketWorlds";
-import { practiceSourceLabel } from "../practice/studiedMaterial";
+import { practiceSourceLabel, questionSourceLabel } from "../practice/studiedMaterial";
 const ARENA_IDLE_LINES = {
   quickFire: "Quick calls. You read all of these.",
   matchPairs: "Start with the one you are sure of.",
@@ -253,7 +253,7 @@ function ArenaScreen({ waves, marketId, marketName, bestScore, onExit, onFinish,
         end: { x: 1, y: 1 },
         style: styles.summaryHero
       },
-      /* @__PURE__ */ React.createElement(Text, { style: styles.summaryKicker }, "DAILY ARENA \xB7 ", marketName.toUpperCase()),
+      /* @__PURE__ */ React.createElement(Text, { style: styles.summaryKicker }, (fixedXp !== void 0 && waves.length === 1 && waves[0]?.name ? waves[0].name : "Daily Arena").toUpperCase(), " \xB7 ", marketName.toUpperCase()),
       /* @__PURE__ */ React.createElement(Text, { style: styles.summaryScore }, `${correct} of ${graded}`),
       /* @__PURE__ */ React.createElement(Text, { style: styles.summaryRank }, "right first time"),
       /* @__PURE__ */ React.createElement(View, { style: styles.pillRow }, /* @__PURE__ */ React.createElement(View, { style: styles.rankPill }, /* @__PURE__ */ React.createElement(View, { style: [styles.rankDot, { backgroundColor: rank.color }] }), /* @__PURE__ */ React.createElement(Text, { style: styles.rankPillText }, rank.label)), newBest && /* @__PURE__ */ React.createElement(View, { style: styles.bestPill }, /* @__PURE__ */ React.createElement(Feather, { name: "trending-up", size: 11, color: "#FFFFFF" }), /* @__PURE__ */ React.createElement(Text, { style: styles.bestPillText }, "NEW BEST")))
@@ -357,7 +357,7 @@ function ArenaScreen({ waves, marketId, marketName, bestScore, onExit, onFinish,
         mood: phase === "feedback" && !isPassiveKind(exercise.kind) ? coachCorrect ? "correct" : "incorrect" : exercise.leo?.mood ?? "idle",
         intro: beatIndex === 0
       }
-    ), !!practiceSourceLabel(exercise) && /* @__PURE__ */ React.createElement(View, { style: styles.sourceRow }, /* @__PURE__ */ React.createElement(Feather, { name: "book-open", size: 12, color: tokens.color.textMuted }), /* @__PURE__ */ React.createElement(Text, { style: styles.sourceText, numberOfLines: 1 }, practiceSourceLabel(exercise))), renderExerciseByKind(exercise, phase, setState)) : null
+    ), !!practiceSourceLabel(exercise) && /* @__PURE__ */ React.createElement(View, { style: styles.sourceRow }, /* @__PURE__ */ React.createElement(Feather, { name: "book-open", size: 12, color: tokens.color.textMuted }), /* @__PURE__ */ React.createElement(Text, { style: styles.sourceText, numberOfLines: 1 }, phase === "feedback" ? practiceSourceLabel(exercise) : questionSourceLabel(exercise))), !!exercise.brief && /* @__PURE__ */ React.createElement(Text, { style: styles.briefText }, "Case: ", exercise.brief), renderExerciseByKind(exercise, phase, setState)) : null
   ), /* @__PURE__ */ React.createElement(View, { style: [styles.footer, { paddingBottom: insets.bottom + 12 }] }, phase === "feedback" && !passive && /* @__PURE__ */ React.createElement(
     FeedbackFooter,
     {
@@ -440,6 +440,7 @@ const styles = StyleSheet.create({
   body: { padding: 16, paddingTop: 8, paddingBottom: 28, gap: 14 },
   sourceRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: -4 },
   sourceText: { flex: 1, fontSize: 12, fontWeight: "600", color: tokens.color.textMuted },
+  briefText: { fontSize: 14, lineHeight: 20, color: tokens.color.textSecondary, marginTop: 8, marginBottom: -4 },
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,
