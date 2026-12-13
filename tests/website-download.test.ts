@@ -32,9 +32,18 @@ describe("website download routing", () => {
     }
     const sources = ["src/pages/Download.tsx", "src/pages/Landing.tsx", "src/components/mascot/LandingLeo.tsx"]
       .map(f => readFileSync(f, "utf8")).join("\n");
-    const used = new Set(sources.match(/\/download\/[\w.-]+\.(?:webp|svg)/g) ?? []);
+    const used = new Set(sources.match(/\/(?:download|app-art)\/[\w.-]+\.(?:webp|svg)/g) ?? []);
     expect(used.size).toBeGreaterThan(10);
     for (const path of used) expect(() => readFileSync(`public${path}`)).not.toThrow();
+  });
+
+  it("uses the phone app's own art for every industry on the website", () => {
+    for (const id of ["aerospace", "neuroscience", "ai", "fintech", "ev", "biotech", "cleanenergy", "agtech", "climatetech", "cybersecurity", "spacetech", "robotics", "healthtech", "logistics", "web3"]) {
+      expect(() => readFileSync(`public/app-art/industries/${id}.webp`)).not.toThrow();
+    }
+    const landing = readFileSync("src/pages/Landing.tsx", "utf8");
+    expect(landing).not.toMatch(/assets\/(markets\/thumbs|icons\/web)/);
+    expect(readFileSync("index.html", "utf8")).toContain("https://market-verse.com/og-image.png");
   });
 
   it("serves fonts that actually contain the bold weights the site asks for", () => {
