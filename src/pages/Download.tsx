@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Check, Smartphone } from "lucide-react";
 import { DemoLesson } from "@/components/demo/DemoLesson";
 import { LandingLeo, WEBSITE_LEO } from "@/components/mascot/LandingLeo";
-import appIconAsset from "@/assets/marketlingo-app-icon.png.asset.json";
 import { APP_STORE_URL, adventIsLive, detectDevice, type VisitorDevice } from "@/lib/appDownload";
 
 /** The real first-open flow of the iPhone app, in order (screens recorded from build 1.2.4). */
@@ -16,11 +15,12 @@ const FIRST_OPEN = [
   { img: "/download/screen-lesson.webp", title: "Start lesson one", text: "Right away. The account can wait until you're done." },
 ];
 
-/** Same order and names as the app's industry picker (mobile/lib/markets.ts). */
-const INDUSTRIES = [
-  "Aerospace", "Neuroscience", "AI & Machine Learning", "Fintech", "Electric Vehicles",
-  "Biotech", "Clean Energy", "AgTech", "Climate Tech", "Cybersecurity",
-  "Space Tech", "Robotics", "HealthTech", "Logistics Tech", "Web3 & Crypto",
+/** Same order, names and pictures as the app's industry picker (mobile/lib/markets.ts, mobile/assets/illustrations). */
+const INDUSTRIES: [id: string, name: string][] = [
+  ["aerospace", "Aerospace"], ["neuroscience", "Neuroscience"], ["ai", "AI & Machine Learning"], ["fintech", "Fintech"],
+  ["ev", "Electric Vehicles"], ["biotech", "Biotech"], ["cleanenergy", "Clean Energy"], ["agtech", "AgTech"],
+  ["climatetech", "Climate Tech"], ["cybersecurity", "Cybersecurity"], ["spacetech", "Space Tech"], ["robotics", "Robotics"],
+  ["healthtech", "HealthTech"], ["logistics", "Logistics Tech"], ["web3", "Web3 & Crypto"],
 ];
 
 const FAQ = [
@@ -49,7 +49,7 @@ export default function Download() {
     <div className="landing-site dl-page">
       <header className="dl-bar">
         <Link to="/" className="dl-brand" aria-label="MarketLingo home">
-          <img src={appIconAsset.url} alt="" width={36} height={36} />
+          <img src="/app-art/app-icon.webp" alt="" width={36} height={36} />
           <span>MarketLingo</span>
         </Link>
         <Link to="/" className="dl-back"><ArrowLeft size={16} aria-hidden="true" /> Website</Link>
@@ -133,7 +133,9 @@ export default function Download() {
             <p>Each one has its own daily lessons, news feed, games and interview practice.</p>
           </div>
           <ul className="dl-chips">
-            {INDUSTRIES.map(name => <li key={name}>{name}</li>)}
+            {INDUSTRIES.map(([id, name]) => (
+              <li key={id}><img src={`/app-art/industries/${id}.webp`} alt="" width={32} height={32} loading="lazy" />{name}</li>
+            ))}
           </ul>
         </section>
 

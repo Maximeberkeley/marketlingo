@@ -2,43 +2,20 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  BookOpen, ChevronRight, Sparkles, Check, ArrowRight, Users, Brain, Star, Download, Smartphone, Quote
+  ChevronRight, Sparkles, Check, ArrowRight, Download, Smartphone, Quote
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoLesson } from "@/components/demo/DemoLesson";
 import { LandingLeo } from "@/components/mascot/LandingLeo";
 import leoMascot from "@/assets/mascot/leo-reference.png";
 import leoSticker from "@/assets/leo-sticker.png";
-import appIconAsset from "@/assets/marketlingo-app-icon.png.asset.json";
 import maximePortrait from "@/assets/maxime-lucas-founder.jpg.asset.json";
 import sophiaPortrait from "@/assets/sophia-hernandez-cofounder.png.asset.json";
-import aerospaceThumb from "@/assets/markets/thumbs/aerospace.webp";
-import neuroscienceThumb from "@/assets/markets/thumbs/neuroscience.webp";
-import aiThumb from "@/assets/markets/thumbs/ai.webp";
-import fintechThumb from "@/assets/markets/thumbs/fintech.webp";
-import evThumb from "@/assets/markets/thumbs/ev.webp";
-import biotechThumb from "@/assets/markets/thumbs/biotech.webp";
-import cleanenergyThumb from "@/assets/markets/thumbs/cleanenergy.webp";
-import agtechThumb from "@/assets/markets/thumbs/agtech.webp";
-import climatetechThumb from "@/assets/markets/thumbs/climatetech.webp";
-import cybersecurityThumb from "@/assets/markets/thumbs/cybersecurity.webp";
-import spacetechThumb from "@/assets/markets/thumbs/spacetech.webp";
-import roboticsThumb from "@/assets/markets/thumbs/robotics.webp";
-import healthtechThumb from "@/assets/markets/thumbs/healthtech.webp";
-import logisticsThumb from "@/assets/markets/thumbs/logistics.webp";
-import web3Thumb from "@/assets/markets/thumbs/web3.webp";
-import learnIcon from "@/assets/icons/web/learn.webp";
-import gamesIcon from "@/assets/icons/web/games.webp";
-import newsIcon from "@/assets/icons/web/news.webp";
-import questsIcon from "@/assets/icons/web/quests.webp";
-import lensIcon from "@/assets/icons/web/lens.webp";
-import achievementsIcon from "@/assets/icons/web/achievements.webp";
-import progressIcon from "@/assets/icons/web/progress.webp";
-import drillsIcon from "@/assets/icons/web/drills.webp";
-import passportIcon from "@/assets/icons/web/passport.webp";
 import { APP_STORE_URL, DOWNLOAD_PATH, detectDevice, downloadHref, type VisitorDevice } from "@/lib/appDownload";
 
-const appIcon = appIconAsset.url;
+/** The phone app's own icon and art, exported to public/app-art from mobile/assets. */
+const appIcon = "/app-art/app-icon.webp";
+const ART = "/app-art";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -48,53 +25,53 @@ const fadeUp = {
   })
 };
 
-/** Same names and order as the app's industry picker (mobile/lib/markets.ts); pictures are the app's industry art, cropped. */
+/** Same names, order and pictures as the app's industry picker (mobile/lib/markets.ts, mobile/assets/illustrations). */
 const markets = [
-  { name: "Aerospace", image: aerospaceThumb },
-  { name: "Neuroscience", image: neuroscienceThumb },
-  { name: "AI & Machine Learning", image: aiThumb },
-  { name: "Fintech", image: fintechThumb },
-  { name: "Electric Vehicles", image: evThumb },
-  { name: "Biotech", image: biotechThumb },
-  { name: "Clean Energy", image: cleanenergyThumb },
-  { name: "AgTech", image: agtechThumb },
-  { name: "Climate Tech", image: climatetechThumb },
-  { name: "Cybersecurity", image: cybersecurityThumb },
-  { name: "Space Tech", image: spacetechThumb },
-  { name: "Robotics", image: roboticsThumb },
-  { name: "HealthTech", image: healthtechThumb },
-  { name: "Logistics Tech", image: logisticsThumb },
-  { name: "Web3 & Crypto", image: web3Thumb },
+  { name: "Aerospace", id: "aerospace" },
+  { name: "Neuroscience", id: "neuroscience" },
+  { name: "AI & Machine Learning", id: "ai" },
+  { name: "Fintech", id: "fintech" },
+  { name: "Electric Vehicles", id: "ev" },
+  { name: "Biotech", id: "biotech" },
+  { name: "Clean Energy", id: "cleanenergy" },
+  { name: "AgTech", id: "agtech" },
+  { name: "Climate Tech", id: "climatetech" },
+  { name: "Cybersecurity", id: "cybersecurity" },
+  { name: "Space Tech", id: "spacetech" },
+  { name: "Robotics", id: "robotics" },
+  { name: "HealthTech", id: "healthtech" },
+  { name: "Logistics Tech", id: "logistics" },
+  { name: "Web3 & Crypto", id: "web3" },
 ];
 
 const features = [
   {
-    icon: learnIcon,
+    icon: `${ART}/feature-lessons.webp`,
     title: "Daily Micro-Lessons",
     desc: "6 swipeable slides per day, written like a brilliant professor — not a textbook."
   },
   {
-    icon: gamesIcon,
+    icon: `${ART}/feature-games.webp`,
     title: "Games & Drills",
     desc: "Flashcards, word match, true/false — make industry jargon stick through play."
   },
   {
-    icon: newsIcon,
+    icon: `${ART}/feature-news.webp`,
     title: "Real-Time News",
     desc: "Curated daily industry news with AI summaries. Stay current from day one."
   },
   {
-    icon: questsIcon,
+    icon: `${ART}/feature-interview.webp`,
     title: "Interview Lab",
     desc: "Mock interviews with AI feedback. Behavioral, technical, and case study prep."
   },
   {
-    icon: lensIcon,
+    icon: `${ART}/feature-investing.webp`,
     title: "Investment Lab",
     desc: "Paper trading, thesis building, portfolio construction — learn to analyze like a pro."
   },
   {
-    icon: achievementsIcon,
+    icon: `${ART}/feature-streaks.webp`,
     title: "Streaks & Leaderboards",
     desc: "XP, levels, achievements, and friends. Stay motivated with daily streaks."
   },
@@ -105,19 +82,19 @@ const steps = [
     num: "01",
     title: "Pick your industry",
     desc: "Choose from 15 markets — aerospace, EVs, biotech, and more.",
-    icon: progressIcon,
+    icon: `${ART}/icon-globe.webp`,
   },
   {
     num: "02",
     title: "Learn 5 min/day",
     desc: "Swipe through lessons, play games, and read curated news.",
-    icon: drillsIcon,
+    icon: `${ART}/icon-stopwatch.webp`,
   },
   {
     num: "03",
     title: "Become an insider",
     desc: "Walk into your next interview speaking the industry's language.",
-    icon: passportIcon,
+    icon: `${ART}/icon-briefcase.webp`,
   },
 ];
 
@@ -138,7 +115,7 @@ export default function Landing() {
       <nav className="landing-nav fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border pt-safe sm:pt-0">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
           <div className="landing-nav-brand flex items-center gap-2.5">
-            <img src={appIcon} alt="" className="hidden sm:block w-9 h-9 rounded-[22%] shadow-sm" />
+            <img src={appIcon} alt="" width={36} height={36} className="w-9 h-9 rounded-[22%] shadow-sm" />
             <span className="landing-heading font-bold text-lg text-foreground">MarketLingo</span>
           </div>
           <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground ml-8">
@@ -176,8 +153,8 @@ export default function Landing() {
         </div>
         <div className="landing-mobile-art" aria-label="Preview of the MarketLingo app">
           <LandingLeo className="landing-leo-mobile" />
-          <div className="landing-phone"><img src="/appstore/screenshot-4-news.png" alt="MarketLingo industry news screen" /></div>
-          <span className="landing-art-caption">01 / INDUSTRY INTEL</span>
+          <div className="landing-phone"><img src="/download/screen-lesson.webp" alt="A MarketLingo lesson on the iPhone app" width={600} height={1207} /></div>
+          <span className="landing-art-caption">LESSON ONE</span>
         </div>
       </section>
 
@@ -258,22 +235,17 @@ export default function Landing() {
       {/* Social proof strip */}
       <section className="landing-proof py-8 border-y border-border bg-secondary/30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-center gap-8 text-muted-foreground text-sm">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4" />
-            <span>15 Industries</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4" />
-            <span>180 Days of Content</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Brain className="w-4 h-4" />
-            <span>AI-Powered Feedback</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Star className="w-4 h-4" />
-            <span>University-Grade Curriculum</span>
-          </div>
+          {[
+            { icon: "icon-globe", label: "15 Industries" },
+            { icon: "icon-book", label: "180 Days of Content" },
+            { icon: "icon-brief", label: "AI-Powered Feedback" },
+            { icon: "icon-medal", label: "University-Grade Curriculum" },
+          ].map(item => (
+            <div key={item.label} className="flex items-center gap-2">
+              <img src={`${ART}/${item.icon}.webp`} alt="" width={28} height={28} className="landing-proof-icon" />
+              <span>{item.label}</span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -308,7 +280,7 @@ export default function Landing() {
                 <div className="text-5xl font-black text-primary/15 mb-4 group-hover:text-primary/25 transition-colors">
                   {step.num}
                 </div>
-                <img src={step.icon} alt="" loading="lazy" width={80} height={80} className="w-20 h-20 -ml-3 -mt-2 mb-2 rounded-2xl bg-white" />
+                <img src={step.icon} alt="" loading="lazy" width={64} height={64} className="landing-step-icon" />
                 <h3 className="text-xl font-bold mb-2">{step.title}</h3>
                 <p className="text-muted-foreground">{step.desc}</p>
               </motion.div>
@@ -370,7 +342,7 @@ export default function Landing() {
             </motion.p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="landing-features">
             {features.map((feat, i) => (
               <motion.div
                 key={feat.title}
@@ -379,11 +351,13 @@ export default function Landing() {
                 viewport={{ once: true }}
                 variants={fadeUp}
                 custom={i}
-                className="p-6 rounded-2xl bg-card border border-border hover:shadow-lg transition-shadow"
+                className="landing-feature"
               >
-                <img src={feat.icon} alt="" loading="lazy" width={80} height={80} className="w-20 h-20 -ml-3 -mt-2 mb-2 rounded-2xl bg-white" />
-                <h3 className="text-lg font-semibold mb-2">{feat.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{feat.desc}</p>
+                <img src={feat.icon} alt="" loading="lazy" width={640} height={400} className="landing-feature-art" />
+                <div className="landing-feature-copy">
+                  <h3>{feat.title}</h3>
+                  <p>{feat.desc}</p>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -458,17 +432,17 @@ export default function Landing() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
+            className="landing-markets"
           >
             {markets.map((m, i) => (
               <motion.div
                 key={m.name}
                 variants={fadeUp}
                 custom={i * 0.5}
-                className="overflow-hidden rounded-2xl bg-card border border-border hover:border-primary/30 transition-all hover:scale-105 cursor-default text-center"
+                className="landing-market"
               >
-                <img src={m.image} alt="" loading="lazy" width={640} height={320} className="w-full aspect-[2/1] object-cover" />
-                <p className="text-sm font-medium px-3 py-3">{m.name}</p>
+                <img src={`${ART}/industries/${m.id}.webp`} alt="" loading="lazy" width={160} height={160} />
+                <p>{m.name}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -695,7 +669,7 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
-              <img src={appIcon} alt="" className="hidden sm:block w-8 h-8 rounded-[22%] shadow-sm" />
+              <img src={appIcon} alt="" width={32} height={32} className="w-8 h-8 rounded-[22%] shadow-sm" />
               <span className="font-bold text-foreground">MarketLingo</span>
             </div>
             <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-muted-foreground">
