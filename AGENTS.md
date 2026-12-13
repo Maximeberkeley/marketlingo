@@ -6,6 +6,7 @@
 - Unlock phone practice from credited studied stacks, falling back from a requested Course day to actual completed lessons, because catch-up progress need not match the displayed day.
 - Load optional native notification bridges after the first screen mounts and contain failures, because notification setup must never block iOS launch.
 - Keep the website's compact phone landing separate from the larger-screen presentation while sharing the real demo and download actions, because small screens need editorial hierarchy without duplicating behavior.
+- Website download actions share src/lib/appDownload (one App Store link; iPhone visitors go to the App Store, everyone else to /download with its QR code, Android gets an honest iPhone-only note), and /download shows only real 1.2.4+ app screens from public/download, because QR scans are the biggest download source and a promise the app can't keep costs trust.
 - Keep the website demo aligned with the phone’s universal three-concept AI lesson while showing preview-only rewards, because web visitors must not mistake a preview for credited app progress.
 - Phone first-open order is Industry → Goal → Level → sign-up → walkthrough, with guest choices kept on-device and attached after sign-up, because new users must see their path before creating an account.
 - Daily lesson cards share rendered-copy disclosure/term guards, respect optional lives, and use one XP ledger with score-based headlines, because hidden copy and unitemized rewards undermine lesson trust.

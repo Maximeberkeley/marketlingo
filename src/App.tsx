@@ -11,6 +11,7 @@ import { AdminGuard } from "@/components/admin/AdminGuard";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import Auth from "./pages/Auth";
 import InviteLanding from "./pages/InviteLanding";
+import Download from "./pages/Download";
 import SelectMarket from "./pages/SelectMarket";
 import Home from "./pages/Home";
 import SelectFamiliarity from "./pages/SelectFamiliarity";
@@ -52,6 +53,8 @@ function AnimatedRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Landing />} />
         <Route path="/invite/:code" element={<InviteLanding />} />
+        <Route path="/download" element={<Download />} />
+        <Route path="/get" element={<Download />} />
         <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
         <Route path="/select-market" element={<PageTransition><SelectMarket /></PageTransition>} />
         <Route path="/select-goal" element={<PageTransition><SelectGoal /></PageTransition>} />

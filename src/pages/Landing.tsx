@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BookOpen, Gamepad2, Newspaper, Target, TrendingUp,
   Trophy, ChevronRight, Sparkles, Shield, Zap, GraduationCap,
@@ -14,8 +14,8 @@ import leoSticker from "@/assets/leo-sticker.png";
 import appIconAsset from "@/assets/marketlingo-app-icon.png.asset.json";
 import maximePortrait from "@/assets/maxime-lucas-founder.jpg.asset.json";
 import sophiaPortrait from "@/assets/sophia-hernandez-cofounder.png.asset.json";
+import { APP_STORE_URL, DOWNLOAD_PATH, detectDevice, downloadHref, type VisitorDevice } from "@/lib/appDownload";
 
-const APP_STORE_URL = "https://apps.apple.com/app/marketlingo/id6758534066";
 const appIcon = appIconAsset.url;
 
 const fadeUp = {
@@ -26,19 +26,23 @@ const fadeUp = {
   })
 };
 
+/** Same names and order as the app's industry picker (mobile/lib/markets.ts). */
 const markets = [
-  { name: "Aerospace & Defense", icon: "🚀", color: "from-blue-500 to-indigo-600" },
-  { name: "Electric Vehicles", icon: "⚡", color: "from-emerald-500 to-teal-600" },
-  { name: "Cybersecurity", icon: "🛡️", color: "from-red-500 to-rose-600" },
-  { name: "Neuroscience", icon: "🧠", color: "from-purple-500 to-violet-600" },
-  { name: "AgTech", icon: "🌾", color: "from-lime-500 to-green-600" },
-  { name: "Quantum Computing", icon: "⚛️", color: "from-cyan-500 to-blue-600" },
-  { name: "Biotech & Pharma", icon: "🧬", color: "from-pink-500 to-fuchsia-600" },
-  { name: "Fintech", icon: "💳", color: "from-amber-500 to-orange-600" },
-  { name: "Space Economy", icon: "🛰️", color: "from-indigo-500 to-purple-600" },
-  { name: "Clean Energy", icon: "☀️", color: "from-yellow-500 to-amber-600" },
-  { name: "Robotics & AI", icon: "🤖", color: "from-slate-500 to-zinc-600" },
-  { name: "Semiconductors", icon: "💡", color: "from-sky-500 to-blue-600" },
+  { name: "Aerospace", icon: "🚀" },
+  { name: "Neuroscience", icon: "🧠" },
+  { name: "AI & Machine Learning", icon: "🤖" },
+  { name: "Fintech", icon: "💳" },
+  { name: "Electric Vehicles", icon: "⚡" },
+  { name: "Biotech", icon: "🧬" },
+  { name: "Clean Energy", icon: "☀️" },
+  { name: "AgTech", icon: "🌾" },
+  { name: "Climate Tech", icon: "🌍" },
+  { name: "Cybersecurity", icon: "🛡️" },
+  { name: "Space Tech", icon: "🛰️" },
+  { name: "Robotics", icon: "🦾" },
+  { name: "HealthTech", icon: "🩺" },
+  { name: "Logistics Tech", icon: "📦" },
+  { name: "Web3 & Crypto", icon: "🪙" },
 ];
 
 const features = [
@@ -102,7 +106,7 @@ const steps = [
   {
     num: "03",
     title: "Become an insider",
-    desc: "Interview-ready in 6 months. Sound like you've been in the industry for years.",
+    desc: "Walk into your next interview speaking the industry's language.",
     icon: GraduationCap,
   },
 ];
@@ -110,6 +114,13 @@ const steps = [
 export default function Landing() {
   const navigate = useNavigate();
   const [showDemo, setShowDemo] = useState(false);
+  const [device, setDevice] = useState<VisitorDevice>("other");
+  useEffect(() => { setDevice(detectDevice()); }, []);
+  /** iPhone visitors go straight to the App Store; everyone else gets the download page with its QR code. */
+  const openDownload = () => {
+    if (device === "ios") window.open(APP_STORE_URL, "_blank", "noopener");
+    else navigate(DOWNLOAD_PATH);
+  };
 
   return (
     <div className="landing-site min-h-screen bg-background text-foreground overflow-x-hidden">
@@ -125,6 +136,7 @@ export default function Landing() {
             <a href="#markets" className="hover:text-foreground transition-colors">Markets</a>
             <a href="#about" className="hover:text-foreground transition-colors">About</a>
             <a href="#pricing" className="hover:text-foreground transition-colors">Free</a>
+            <Link to="/download" className="hover:text-foreground transition-colors">Download</Link>
           </div>
           <div className="landing-nav-actions flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => navigate("/auth")} className="hidden sm:inline-flex">
@@ -147,7 +159,7 @@ export default function Landing() {
             Try a Demo Lesson <ArrowRight className="w-5 h-5" aria-hidden="true" />
           </Button>
           <div className="landing-secondary-actions">
-            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">Get the iPhone app <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
+            <a href={downloadHref(device)} target={device === "ios" ? "_blank" : undefined} rel="noopener noreferrer">Get the iPhone app <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
             <span aria-hidden="true">·</span>
             <Button variant="link" onClick={() => navigate("/auth")}>Sign in</Button>
           </div>
@@ -171,23 +183,25 @@ export default function Landing() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6"
+              className="mb-6"
             >
-              <Sparkles className="w-4 h-4" />
-              Master any industry in 6 months
+              <Link
+                to="/download#new"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/15 transition-colors"
+              >
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                New in 1.2.4: streak goals, Leo's shop and widgets
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </motion.div>
 
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6"
+              className="landing-hero-title text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05] mb-6"
             >
-              The{" "}
-              <span className="bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">
-                fastest way
-              </span>{" "}
-              to master any industry
+              Talk like an insider by your next interview.
             </motion.h1>
 
             <motion.p
@@ -196,8 +210,8 @@ export default function Landing() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
             >
-              Daily bite-sized lessons, real-world news, and gamified practice.
-              Sound like an industry insider — whether you're interviewing, investing, or just curious.
+              Five-minute daily lessons, real industry news and practice that feels like a game.
+              For interviews, investing, or just being curious.
             </motion.p>
 
             <motion.div
@@ -206,23 +220,14 @@ export default function Landing() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
-              <Button
-                size="lg"
-                onClick={() => setShowDemo(true)}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-6 text-base rounded-2xl shadow-lg"
-              >
+              <button type="button" onClick={() => setShowDemo(true)} className="dl-btn dl-btn-primary">
                 Try a Demo Lesson
-                <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={() => window.open(APP_STORE_URL, "_blank")}
-                className="px-8 py-6 text-base rounded-2xl"
-              >
-                <Download className="w-5 h-5 mr-2" />
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={openDownload} className="dl-btn dl-btn-quiet">
+                <Download className="w-5 h-5" aria-hidden="true" />
                 Download the App
-              </Button>
+              </button>
             </motion.div>
 
             {/* Available on iOS badge */}
@@ -232,8 +237,9 @@ export default function Landing() {
               transition={{ delay: 0.5 }}
               className="text-sm text-muted-foreground mt-4 flex items-center justify-center gap-1.5"
             >
-              <Smartphone className="w-4 h-4" />
-              Available on iOS · Free to download
+              <Smartphone className="w-4 h-4" aria-hidden="true" />
+              Free on iPhone.
+              <Link to="/download" className="font-semibold text-primary hover:underline">On a computer? Scan the QR code</Link>
             </motion.p>
           </div>
         </div>
@@ -389,7 +395,7 @@ export default function Landing() {
               See it in action
             </motion.h2>
             <motion.p variants={fadeUp} custom={1} className="text-muted-foreground text-lg max-w-xl mx-auto">
-              A premium mobile learning experience, designed for professionals.
+              Real screens from the iPhone app, version 1.2.4.
             </motion.p>
           </motion.div>
 
@@ -397,14 +403,15 @@ export default function Landing() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="flex gap-4 overflow-x-auto pb-4 px-4 snap-x snap-mandatory scrollbar-hide justify-start lg:justify-center"
+            className="flex gap-3 overflow-x-auto pb-4 px-4 snap-x snap-mandatory scrollbar-hide lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0"
           >
             {[
-              { src: "/appstore/screenshot-1-home.png", label: "Daily lessons" },
-              { src: "/appstore/screenshot-2-trainer.png", label: "Practice & Labs" },
-              { src: "/appstore/screenshot-3-roadmap.png", label: "Interview Lab" },
-              { src: "/appstore/screenshot-4-news.png", label: "Industry Intel" },
-              { src: "/appstore/screenshot-5-progress.png", label: "Notebook" },
+              { src: "/download/screen-hello.webp", label: "Meet Leo" },
+              { src: "/download/screen-industry.webp", label: "Pick your industry" },
+              { src: "/download/screen-plan.webp", label: "Your plan" },
+              { src: "/download/screen-lesson.webp", label: "Daily lessons" },
+              { src: "/download/screen-streak.webp", label: "Streak goals" },
+              { src: "/download/screen-dress.webp", label: "Leo's shop" },
             ].map((shot, i) => (
               <motion.div
                 key={shot.label}
@@ -412,8 +419,8 @@ export default function Landing() {
                 custom={i}
                 className="flex-shrink-0 snap-center"
               >
-                <div className="w-48 sm:w-56 rounded-2xl overflow-hidden border border-border shadow-xl bg-card">
-                  <img src={shot.src} alt={shot.label} className="w-full aspect-[9/19.5] object-cover" />
+                <div className="w-48 sm:w-56 lg:w-auto rounded-2xl overflow-hidden border border-border shadow-xl bg-card">
+                  <img src={shot.src} alt={shot.label} loading="lazy" width={600} height={1207} className="w-full aspect-[600/1207] object-cover object-top" />
                 </div>
                 <p className="text-sm text-muted-foreground text-center mt-3 font-medium">{shot.label}</p>
               </motion.div>
@@ -432,7 +439,7 @@ export default function Landing() {
             className="text-center mb-16"
           >
             <motion.h2 variants={fadeUp} custom={0} className="text-3xl sm:text-4xl font-bold mb-4">
-              12+ industries. One app.
+              15 industries. One app.
             </motion.h2>
             <motion.p variants={fadeUp} custom={1} className="text-muted-foreground text-lg max-w-xl mx-auto">
               Each market has 180 days of curated content — lessons, news, drills, and more.
@@ -629,6 +636,7 @@ export default function Landing() {
                 "Investment Lab & simulations",
                 "AI mentor chat (Leo)",
                 "News feed, streaks & XP",
+                "Leo's shop, paid for with the XP you earn",
               ].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-sm">
                   <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
@@ -636,13 +644,10 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-            <Button
-              className="w-full rounded-xl py-5 bg-primary hover:bg-primary/90"
-              onClick={() => window.open(APP_STORE_URL, "_blank")}
-            >
-              <Download className="w-4 h-4 mr-2" />
+            <button type="button" onClick={openDownload} className="dl-btn dl-btn-primary w-full">
+              <Download className="w-5 h-5" aria-hidden="true" />
               Download Free
-            </Button>
+            </button>
           </motion.div>
         </div>
       </section>
@@ -665,23 +670,14 @@ export default function Landing() {
             Join professionals, students, and curious minds mastering new industries — 5 minutes at a time.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button
-              size="lg"
-              onClick={() => setShowDemo(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-6 text-base rounded-2xl shadow-lg"
-            >
-              Try a Demo Lesson
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => window.open(APP_STORE_URL, "_blank")}
-              className="px-8 py-6 text-base rounded-2xl"
-            >
-              <Download className="w-5 h-5 mr-2" />
-              Download on iOS
-            </Button>
+            <button type="button" onClick={() => setShowDemo(true)} className="dl-btn dl-btn-primary">
+                Try a Demo Lesson
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+            <button type="button" onClick={openDownload} className="dl-btn dl-btn-quiet">
+                <Download className="w-5 h-5" aria-hidden="true" />
+                Download on iOS
+              </button>
           </div>
         </motion.div>
       </section>
@@ -695,6 +691,7 @@ export default function Landing() {
               <span className="font-bold text-foreground">MarketLingo</span>
             </div>
             <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-muted-foreground">
+              <Link to="/download" className="hover:text-foreground transition-colors">Download</Link>
               <a href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</a>
               <a href="/terms" className="hover:text-foreground transition-colors">Terms of Service</a>
               <a href="mailto:contactus@marketlingo.net" className="hover:text-foreground transition-colors">Contact</a>
@@ -711,7 +708,7 @@ export default function Landing() {
           <DemoLesson
             onSignUp={() => {
               setShowDemo(false);
-              window.open(APP_STORE_URL, "_blank");
+              openDownload();
             }}
             onClose={() => setShowDemo(false)}
           />

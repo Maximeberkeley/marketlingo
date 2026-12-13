@@ -3,8 +3,7 @@ import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import leoMascot from "@/assets/mascot/leo-reference.png";
-
-const APP_STORE_URL = "https://apps.apple.com/app/marketlingo/id6758534066";
+import { APP_STORE_URL, detectDevice } from "@/lib/appDownload";
 
 type Preview = { first_name: string; avatar_url: string | null };
 
@@ -13,9 +12,11 @@ export default function InviteLanding() {
   const code = raw.trim().toUpperCase();
   const [state, setState] = useState<"loading" | "valid" | "invalid">("loading");
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [onPhone, setOnPhone] = useState(true);
 
   useEffect(() => {
     document.title = "You're invited to MarketLingo";
+    setOnPhone(detectDevice() !== "other");
     if (!/^[A-Z0-9]{4,12}$/.test(code)) { setState("invalid"); return; }
     supabase.rpc("get_invite_preview", { p_code: code }).then(({ data, error }) => {
       const row = (data as Preview[] | null)?.[0];
@@ -50,6 +51,12 @@ export default function InviteLanding() {
             <Button asChild size="lg" variant="outline" className="w-full">
               <a href={`marketlingo://invite/${code}`}>Already have the app? Open it</a>
             </Button>
+            {!onPhone && (
+              <div className="flex items-center gap-4 rounded-2xl border-2 border-border p-3 w-full text-left">
+                <img src="/download/app-store-qr.svg" alt="QR code that opens MarketLingo on the App Store" width={88} height={88} className="rounded-lg bg-white p-1.5" />
+                <p className="text-sm text-muted-foreground">On a computer? Scan this with your iPhone camera, then open the invite link on your phone.</p>
+              </div>
+            )}
             <div className="rounded-2xl bg-muted px-6 py-4 w-full">
               <p className="text-sm text-muted-foreground">If the app asks, enter code</p>
               <p className="text-3xl font-extrabold tracking-[0.3em] mt-1">{code}</p>
