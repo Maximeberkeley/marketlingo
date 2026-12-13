@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  BookOpen, Gamepad2, Newspaper, Target, TrendingUp,
-  Trophy, ChevronRight, Sparkles, Shield, Zap, GraduationCap,
-  Check, ArrowRight, Globe, Users, Brain, Star, Download, Smartphone, Quote
+  BookOpen, ChevronRight, Sparkles, Check, ArrowRight, Users, Brain, Star, Download, Smartphone, Quote
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoLesson } from "@/components/demo/DemoLesson";
@@ -14,6 +12,30 @@ import leoSticker from "@/assets/leo-sticker.png";
 import appIconAsset from "@/assets/marketlingo-app-icon.png.asset.json";
 import maximePortrait from "@/assets/maxime-lucas-founder.jpg.asset.json";
 import sophiaPortrait from "@/assets/sophia-hernandez-cofounder.png.asset.json";
+import aerospaceThumb from "@/assets/markets/thumbs/aerospace.webp";
+import neuroscienceThumb from "@/assets/markets/thumbs/neuroscience.webp";
+import aiThumb from "@/assets/markets/thumbs/ai.webp";
+import fintechThumb from "@/assets/markets/thumbs/fintech.webp";
+import evThumb from "@/assets/markets/thumbs/ev.webp";
+import biotechThumb from "@/assets/markets/thumbs/biotech.webp";
+import cleanenergyThumb from "@/assets/markets/thumbs/cleanenergy.webp";
+import agtechThumb from "@/assets/markets/thumbs/agtech.webp";
+import climatetechThumb from "@/assets/markets/thumbs/climatetech.webp";
+import cybersecurityThumb from "@/assets/markets/thumbs/cybersecurity.webp";
+import spacetechThumb from "@/assets/markets/thumbs/spacetech.webp";
+import roboticsThumb from "@/assets/markets/thumbs/robotics.webp";
+import healthtechThumb from "@/assets/markets/thumbs/healthtech.webp";
+import logisticsThumb from "@/assets/markets/thumbs/logistics.webp";
+import web3Thumb from "@/assets/markets/thumbs/web3.webp";
+import learnIcon from "@/assets/icons/web/learn.webp";
+import gamesIcon from "@/assets/icons/web/games.webp";
+import newsIcon from "@/assets/icons/web/news.webp";
+import questsIcon from "@/assets/icons/web/quests.webp";
+import lensIcon from "@/assets/icons/web/lens.webp";
+import achievementsIcon from "@/assets/icons/web/achievements.webp";
+import progressIcon from "@/assets/icons/web/progress.webp";
+import drillsIcon from "@/assets/icons/web/drills.webp";
+import passportIcon from "@/assets/icons/web/passport.webp";
 import { APP_STORE_URL, DOWNLOAD_PATH, detectDevice, downloadHref, type VisitorDevice } from "@/lib/appDownload";
 
 const appIcon = appIconAsset.url;
@@ -26,67 +48,55 @@ const fadeUp = {
   })
 };
 
-/** Same names and order as the app's industry picker (mobile/lib/markets.ts). */
+/** Same names and order as the app's industry picker (mobile/lib/markets.ts); pictures are the app's industry art, cropped. */
 const markets = [
-  { name: "Aerospace", icon: "🚀" },
-  { name: "Neuroscience", icon: "🧠" },
-  { name: "AI & Machine Learning", icon: "🤖" },
-  { name: "Fintech", icon: "💳" },
-  { name: "Electric Vehicles", icon: "⚡" },
-  { name: "Biotech", icon: "🧬" },
-  { name: "Clean Energy", icon: "☀️" },
-  { name: "AgTech", icon: "🌾" },
-  { name: "Climate Tech", icon: "🌍" },
-  { name: "Cybersecurity", icon: "🛡️" },
-  { name: "Space Tech", icon: "🛰️" },
-  { name: "Robotics", icon: "🦾" },
-  { name: "HealthTech", icon: "🩺" },
-  { name: "Logistics Tech", icon: "📦" },
-  { name: "Web3 & Crypto", icon: "🪙" },
+  { name: "Aerospace", image: aerospaceThumb },
+  { name: "Neuroscience", image: neuroscienceThumb },
+  { name: "AI & Machine Learning", image: aiThumb },
+  { name: "Fintech", image: fintechThumb },
+  { name: "Electric Vehicles", image: evThumb },
+  { name: "Biotech", image: biotechThumb },
+  { name: "Clean Energy", image: cleanenergyThumb },
+  { name: "AgTech", image: agtechThumb },
+  { name: "Climate Tech", image: climatetechThumb },
+  { name: "Cybersecurity", image: cybersecurityThumb },
+  { name: "Space Tech", image: spacetechThumb },
+  { name: "Robotics", image: roboticsThumb },
+  { name: "HealthTech", image: healthtechThumb },
+  { name: "Logistics Tech", image: logisticsThumb },
+  { name: "Web3 & Crypto", image: web3Thumb },
 ];
 
 const features = [
   {
-    icon: BookOpen,
+    icon: learnIcon,
     title: "Daily Micro-Lessons",
-    desc: "6 swipeable slides per day, written like a brilliant professor — not a textbook.",
-    color: "text-blue-500",
-    bg: "bg-blue-500/10"
+    desc: "6 swipeable slides per day, written like a brilliant professor — not a textbook."
   },
   {
-    icon: Gamepad2,
+    icon: gamesIcon,
     title: "Games & Drills",
-    desc: "Flashcards, word match, true/false — make industry jargon stick through play.",
-    color: "text-emerald-500",
-    bg: "bg-emerald-500/10"
+    desc: "Flashcards, word match, true/false — make industry jargon stick through play."
   },
   {
-    icon: Newspaper,
+    icon: newsIcon,
     title: "Real-Time News",
-    desc: "Curated daily industry news with AI summaries. Stay current from day one.",
-    color: "text-amber-500",
-    bg: "bg-amber-500/10"
+    desc: "Curated daily industry news with AI summaries. Stay current from day one."
   },
   {
-    icon: Target,
+    icon: questsIcon,
     title: "Interview Lab",
-    desc: "Mock interviews with AI feedback. Behavioral, technical, and case study prep.",
-    color: "text-red-500",
-    bg: "bg-red-500/10"
+    desc: "Mock interviews with AI feedback. Behavioral, technical, and case study prep."
   },
   {
-    icon: TrendingUp,
+    icon: lensIcon,
     title: "Investment Lab",
-    desc: "Paper trading, thesis building, portfolio construction — learn to analyze like a pro.",
-    color: "text-violet-500",
-    bg: "bg-violet-500/10"
+    desc: "Paper trading, thesis building, portfolio construction — learn to analyze like a pro."
   },
   {
-    icon: Trophy,
+    icon: achievementsIcon,
     title: "Streaks & Leaderboards",
-    desc: "XP, levels, achievements, and friends. Stay motivated with daily streaks.",
-    color: "text-orange-500",
-    bg: "bg-orange-500/10"
+    desc: "XP, levels, achievements, and friends. Stay motivated with daily streaks."
   },
 ];
 
@@ -95,19 +105,19 @@ const steps = [
     num: "01",
     title: "Pick your industry",
     desc: "Choose from 15 markets — aerospace, EVs, biotech, and more.",
-    icon: Globe,
+    icon: progressIcon,
   },
   {
     num: "02",
     title: "Learn 5 min/day",
     desc: "Swipe through lessons, play games, and read curated news.",
-    icon: Zap,
+    icon: drillsIcon,
   },
   {
     num: "03",
     title: "Become an insider",
     desc: "Walk into your next interview speaking the industry's language.",
-    icon: GraduationCap,
+    icon: passportIcon,
   },
 ];
 
@@ -298,7 +308,7 @@ export default function Landing() {
                 <div className="text-5xl font-black text-primary/15 mb-4 group-hover:text-primary/25 transition-colors">
                   {step.num}
                 </div>
-                <step.icon className="w-8 h-8 text-primary mb-4" />
+                <img src={step.icon} alt="" loading="lazy" width={80} height={80} className="w-20 h-20 -ml-3 -mt-2 mb-2 rounded-2xl bg-white" />
                 <h3 className="text-xl font-bold mb-2">{step.title}</h3>
                 <p className="text-muted-foreground">{step.desc}</p>
               </motion.div>
@@ -371,9 +381,7 @@ export default function Landing() {
                 custom={i}
                 className="p-6 rounded-2xl bg-card border border-border hover:shadow-lg transition-shadow"
               >
-                <div className={`w-12 h-12 rounded-xl ${feat.bg} flex items-center justify-center mb-4`}>
-                  <feat.icon className={`w-6 h-6 ${feat.color}`} />
-                </div>
+                <img src={feat.icon} alt="" loading="lazy" width={80} height={80} className="w-20 h-20 -ml-3 -mt-2 mb-2 rounded-2xl bg-white" />
                 <h3 className="text-lg font-semibold mb-2">{feat.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{feat.desc}</p>
               </motion.div>
@@ -457,10 +465,10 @@ export default function Landing() {
                 key={m.name}
                 variants={fadeUp}
                 custom={i * 0.5}
-                className="p-4 rounded-2xl bg-card border border-border hover:border-primary/30 transition-all hover:scale-105 cursor-default text-center"
+                className="overflow-hidden rounded-2xl bg-card border border-border hover:border-primary/30 transition-all hover:scale-105 cursor-default text-center"
               >
-                <div className="text-3xl mb-2">{m.icon}</div>
-                <p className="text-sm font-medium">{m.name}</p>
+                <img src={m.image} alt="" loading="lazy" width={640} height={320} className="w-full aspect-[2/1] object-cover" />
+                <p className="text-sm font-medium px-3 py-3">{m.name}</p>
               </motion.div>
             ))}
           </motion.div>
