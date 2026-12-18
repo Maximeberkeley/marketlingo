@@ -1,0 +1,1077 @@
+{
+  "schema_version": 1,
+  "week_start": "2026-12-21",
+  "market_id": "biotech",
+  "kind": "original",
+  "presented_by": "MarketLingo",
+  "title": "Novo's Cheaper New Shot: Win Rivals' Patients or Keep Its Own?",
+  "topic": "Choosing the first target group for a new obesity drug priced below the company's own best-known brand",
+  "hook": "Novo's new obesity shot costs $299 a month. Its own Wegovy pen costs $349, and Lilly's Zepbound $449. Who should it be sold to first?",
+  "tension": "A lower price can win patients who would pay more for Zepbound, but the same price tempts Novo's own Wegovy pen users to switch and pay the company less.",
+  "as_of": "2026-12-18",
+  "stale_after": "2026-12-31",
+  "disclosure": "Educational business case built from public company releases and news reporting as of December 18, 2026. It is not medical or investment advice. Ratios marked as our arithmetic are not figures the companies report.",
+  "brief": [
+    "On December 17, 2026, the US drug regulator approved Glemway, a weekly injection from Novo Nordisk for adults with obesity, or with excess weight and a related health condition. It combines semaglutide, the ingredient in Novo's Wegovy, with a second ingredient that acts on a different appetite hormone. Novo plans to sell it through selected online clinics in late December and widely from early January.",
+    "The price is the surprise. People paying for themselves, without insurance, will pay $149 for one starter fill and then $299 a month at every dose. As of December 18, 2026, that is below the Wegovy pen and below Zepbound, the rival shot from Eli Lilly. Prices for insured patients have not been disclosed.",
+    "Two trials frame the choice. In an 84-week trial of 809 people, Glemway's ingredients did not match Zepbound's: the trial missed its goal of showing the result was no worse. An earlier 68-week trial found a clear gain over Wegovy's ingredient alone. Exhibit 1 has the results.",
+    "Novo is defending ground. In the third quarter of 2026, its US sales of the Wegovy pen fell 13% at constant exchange rates, while US Zepbound revenue grew 48% to $5.3 billion. Novo still leads where patients begin: the Wegovy brand, pen and pill together, had more than 50% of new patient starts among branded US obesity medicines. The pill costs self-payers $299 a month at its two highest doses.",
+    "About 35% of the 4.1 million US Wegovy pen prescriptions that quarter were self-pay. Novo has not said how many users it expects to switch, or what Glemway costs to make. BioPharma Dive reports that its two-chamber pen is complicated and could raise manufacturing costs."
+  ],
+  "exhibits": [
+    {
+      "id": "prices",
+      "title": "Exhibit 1. Self-pay price and trial results",
+      "note": "Prices on December 18, 2026. Zepbound's price is for its four highest doses and needs a refill within 45 days. Trial results assume everyone stayed on treatment, and the 68-week trial used Wegovy's standard dose, not its highest. Compare results only within the same trial.",
+      "columns": [
+        "",
+        "Glemway",
+        "Wegovy pen",
+        "Zepbound"
+      ],
+      "rows": [
+        [
+          "Price per month",
+          "$299",
+          "$349 ($399 at the highest dose)",
+          "$449"
+        ],
+        [
+          "Weight loss, 84-week trial",
+          "23.0%",
+          "Not tested",
+          "25.5%"
+        ],
+        [
+          "Weight loss, 68-week trial",
+          "22.7%",
+          "16.1%",
+          "Not tested"
+        ]
+      ],
+      "source_ids": [
+        "novo",
+        "novocare",
+        "lillyd",
+        "h2h",
+        "drugscom"
+      ]
+    },
+    {
+      "id": "math",
+      "title": "Exhibit 2. What a switch is worth (our arithmetic)",
+      "note": "Uses self-pay prices only, before production costs. The largest loss assumes every self-pay prescription is one month at $349 and all of them move.",
+      "columns": [
+        "Measure",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Given up per month when a Wegovy pen user switches",
+          "$50"
+        ],
+        [
+          "Switches paid for by one patient new to Novo",
+          "6.0x"
+        ],
+        [
+          "Share of Wegovy self-payers who must be leaving anyway for switching to break even",
+          "14.3%"
+        ],
+        [
+          "Largest loss per quarter if all 1.4 million self-pay prescriptions move",
+          "$72 million"
+        ],
+        [
+          "Price per point of weight loss, 84-week trial",
+          "Glemway $13.0, Zepbound $17.6"
+        ]
+      ],
+      "source_ids": [
+        "novo",
+        "novocare",
+        "novoq3",
+        "lillyd",
+        "h2h"
+      ]
+    }
+  ],
+  "question": {
+    "text": "You lead the US launch of Glemway at Novo Nordisk. The price is fixed for six months, and your team can put its main effort behind one group: people choosing Zepbound, Wegovy pen users who want a stronger result, or people who have never tried an obesity medicine. Which group comes first, and why?"
+  },
+  "response": {
+    "parts": [
+      {
+        "id": "read",
+        "label": "Read the numbers",
+        "prompt": "What do the two exhibits say about where Glemway is strong, where it is weak, and how costly switching really is?",
+        "max_words": 90,
+        "minutes": 2
+      },
+      {
+        "id": "call",
+        "label": "Your call",
+        "prompt": "Choose one group to target first. Say what you would offer or tell them, and why the other two groups come later.",
+        "max_words": 140,
+        "minutes": 2.5
+      },
+      {
+        "id": "cost",
+        "label": "Who loses",
+        "prompt": "What does your choice cost Novo, and who inside or outside the company loses? Give one way to limit it.",
+        "max_words": 90,
+        "minutes": 2
+      },
+      {
+        "id": "trigger",
+        "label": "When to switch",
+        "prompt": "What result, measured when, would make you move the main effort to another group?",
+        "max_words": 60,
+        "minutes": 1.5
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "reading",
+      "name": "Reading the data",
+      "weight": 25,
+      "part_ids": [
+        "read"
+      ],
+      "measures": "Whether the answer joins price and trial results for each comparison and sizes the cost of switching correctly.",
+      "excellent": "Sees that Glemway is cheaper but weaker than Zepbound, and cheaper and stronger than the Wegovy pen; explains the $50 loss or the 14.3% break-even in words; notes that insured prices and production costs are missing.",
+      "weak": "Repeats the prices, or says the lowest price wins without looking at the trial results."
+    },
+    {
+      "id": "call",
+      "name": "A clear choice of group",
+      "weight": 30,
+      "part_ids": [
+        "call"
+      ],
+      "measures": "Whether one group is chosen first, with a concrete offer or message and a reason the other two groups wait.",
+      "excellent": "Commits to one group, gives a truthful message that fits the trial evidence, ties the choice to the money per patient, and says why each of the others comes later.",
+      "weak": "Targets everyone at once, or picks a group without saying what would persuade them."
+    },
+    {
+      "id": "cost",
+      "name": "Who loses and how to limit it",
+      "weight": 20,
+      "part_ids": [
+        "cost"
+      ],
+      "measures": "Whether the answer faces the real cost of its own plan and offers a credible way to contain it.",
+      "excellent": "Names a specific cost, such as lower revenue per Wegovy user or money spent against a stronger rival, sizes it with a case figure, and gives one practical limit.",
+      "weak": "Says the plan has no downside, or names a cost with no size and no limit."
+    },
+    {
+      "id": "trigger",
+      "name": "A measurable trigger",
+      "weight": 10,
+      "part_ids": [
+        "trigger"
+      ],
+      "measures": "Whether the answer sets a dated, numeric test that would move the main effort to another group.",
+      "excellent": "Gives one metric, a threshold and a date, such as the share of Glemway patients who are new to Novo after three months.",
+      "weak": "Says the team will watch sales and adjust, with no number or date."
+    },
+    {
+      "id": "numbers",
+      "name": "Use of numbers throughout",
+      "weight": 15,
+      "part_ids": [
+        "all"
+      ],
+      "measures": "Whether case figures support the claims in every part, read accurately and without invented data.",
+      "excellent": "Uses at least three case figures correctly, treats Exhibit 2 as estimates before production costs, and does not compare results across the two trials.",
+      "weak": "Uses no numbers, mixes the two trials, or invents switching rates or production costs."
+    }
+  ],
+  "model_answer": {
+    "summary": "Start with Wegovy pen users who pay for themselves and want a stronger result. It is the only comparison where Glemway has both the better trial result and the lower price, and the loss per switch is small. Move to Zepbound shoppers if switching fails to keep people.",
+    "parts": [
+      {
+        "part_id": "read",
+        "text": "Against Zepbound, Glemway is $150 a month cheaper but weaker: 23.0% against 25.5% in the same trial. Against the Wegovy pen it is cheaper and stronger: 22.7% against 16.1% at the standard dose. A switch costs Novo $50 a month, so it breaks even if 14.3% of switchers, about 1 in 7, would otherwise have left. These figures cover self-pay only and leave out production costs, which may be higher."
+      },
+      {
+        "part_id": "call",
+        "text": "Target Wegovy pen self-payers who are unhappy with their result. Pen sales fell 13% while Zepbound grew 48%, so some of these patients may be leaving already. Novo can reach them through its own pharmacy, and the message is simple and true: a stronger average result for less money. Do not push patients who are doing well. Zepbound shoppers come second, because a lower price must overcome a lost head-to-head trial. First-time patients come last: Novo already wins more than 50% of them, and the pill costs the same $299, so Glemway would mostly compete with Novo itself."
+      },
+      {
+        "part_id": "cost",
+        "text": "The Wegovy pen team loses sales, and Novo earns less per patient. If every self-pay prescription moved, the loss would be about $72 million a quarter. Limit it by offering the switch only when a patient or doctor asks for more, not by contacting every user. Insured patients need a separate plan, because those prices are not public."
+      },
+      {
+        "part_id": "trigger",
+        "text": "After three months, compare how many Wegovy pen self-payers left Novo before and after launch. If the plan is not saving at least 1 in 7 of those who switch, move the main effort to Zepbound shoppers."
+      }
+    ],
+    "alternatives": [
+      {
+        "option": "Zepbound shoppers first, led by price",
+        "better_when": "Early sales show that self-payers care more about $150 a month than a small gap in results. Each one brings a full $299, enough to cover about six Wegovy switches."
+      },
+      {
+        "option": "First-time patients first, led by the $149 starter fill",
+        "better_when": "Most new patients turn out to prefer a weekly shot to a daily pill, so Glemway widens the market and does not simply replace the Wegovy pill."
+      }
+    ],
+    "key_fact_ids": [
+      "gl",
+      "wg",
+      "zb",
+      "h_gl",
+      "h_zb",
+      "r_gl",
+      "r_wg",
+      "gapw",
+      "be",
+      "maxloss",
+      "inj"
+    ]
+  },
+  "common_traps": [
+    {
+      "trap": "Comparing 22.7% with 25.5%",
+      "why": "Those results come from different trials with different lengths. Only compare within a trial: 23.0% with 25.5%, and 22.7% with 16.1%."
+    },
+    {
+      "trap": "Treating every switch as a pure loss",
+      "why": "A patient who would have left for a rival pays nothing to Novo. Switching breaks even when about 1 in 7 were leaving anyway, so the question is who switches, not only how many."
+    },
+    {
+      "trap": "Answering as a patient, doctor or investor",
+      "why": "The role is the launch lead. The question is where to put a limited team, not which drug someone should take or whether to own the shares."
+    },
+    {
+      "trap": "Targeting all three groups",
+      "why": "The team can put its main effort behind one. Spreading it evenly avoids the trade-off the case is about."
+    },
+    {
+      "trap": "Inventing switching rates, insured prices or production costs",
+      "why": "Novo has not disclosed them. Use the self-pay figures, say what is missing, and say how you would find out."
+    }
+  ],
+  "sources": [
+    {
+      "id": "novo",
+      "title": "FDA approves Glemway for obesity (US press release)",
+      "publisher": "Novo Nordisk Inc.",
+      "url": "https://www.novonordisk-us.com/media/press-releases/fda-approves-glemway-obesity.html",
+      "tier": "primary",
+      "published": "2026-12-17",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "yahoo",
+      "title": "Novo Nordisk Receives FDA Approval for Glemway Obesity Treatment Ahead of January 2027 Launch",
+      "publisher": "InvestorsHub via Yahoo Finance",
+      "url": "https://finance.yahoo.com/healthcare/articles/novo-nordisk-receives-fda-approval-112127155.html",
+      "tier": "secondary",
+      "published": "2026-12-18",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "bpd",
+      "title": "Novo to undercut Lilly on price with new obesity drug",
+      "publisher": "BioPharma Dive",
+      "url": "https://www.biopharmadive.com/news/fda-approve-novo-obesity-drug-glemway-cagrisema/886281/",
+      "tier": "secondary",
+      "published": "2026-12-18",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "novocare",
+      "title": "Wegovy savings, self pay and home delivery",
+      "publisher": "Novo Nordisk (NovoCare)",
+      "url": "https://www.novocare.com/pharmacy/wegovy/offer.html",
+      "tier": "primary",
+      "published": null,
+      "published_note": "Offer page shows no publication date; the copy read was stored on 2026-12-17.",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "medlink",
+      "title": "Wegovy patient savings and cost coverage",
+      "publisher": "Novo Nordisk (novoMEDLINK)",
+      "url": "https://www.novomedlink.com/obesity/products/treatments/wegovy/cost-coverage/patient-savings.html",
+      "tier": "primary",
+      "published": null,
+      "published_note": "Page footer says December 2026 without a day.",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "lillyd",
+      "title": "Zepbound on LillyDirect",
+      "publisher": "Eli Lilly and Company",
+      "url": "https://www.lilly.com/lillydirect/zepbound",
+      "tier": "primary",
+      "published": "2026-12-12",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "lillyhcp",
+      "title": "Zepbound coverage, affordability and savings",
+      "publisher": "Eli Lilly and Company",
+      "url": "https://zepbound.lilly.com/hcp/coverage-savings",
+      "tier": "primary",
+      "published": null,
+      "published_note": "Page shows only a footer code dated October 2026 and a last-modified date of 2026-11-30.",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "h2h",
+      "title": "REDEFINE 4 headline results (Form 6-K, company announcement)",
+      "publisher": "U.S. Securities and Exchange Commission, filed by Novo Nordisk A/S",
+      "url": "https://www.sec.gov/Archives/edgar/data/353278/000117184326000996/f6k_022326.htm",
+      "tier": "primary",
+      "published": "2026-02-23",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "drugtopics",
+      "title": "CagriSema Did Not Meet Primary End Point of Noninferiority to Tirzepatide",
+      "publisher": "Drug Topics",
+      "url": "https://www.drugtopics.com/view/cagrisema-did-not-meet-primary-end-point-of-noninferiority-to-tirzepatide",
+      "tier": "secondary",
+      "published": "2026-02-24",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "novoq3",
+      "title": "Financial report for the period 1 January 2026 to 30 September 2026 (Form 6-K)",
+      "publisher": "U.S. Securities and Exchange Commission, filed by Novo Nordisk A/S",
+      "url": "https://www.sec.gov/Archives/edgar/data/0000353278/000162828026069805/caq32026.htm",
+      "tier": "primary",
+      "published": "2026-11-04",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "lillyq3",
+      "title": "Lilly third-quarter 2026 results (Form 8-K exhibit)",
+      "publisher": "U.S. Securities and Exchange Commission, filed by Eli Lilly and Company",
+      "url": "https://www.sec.gov/Archives/edgar/data/0000059478/000005947826000104/q326lillysalesandearningsp.htm",
+      "tier": "primary",
+      "published": "2026-10-29",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "drugscom",
+      "title": "CagriSema Demonstrates Superior Weight Loss in the REDEFINE 1 Trial (reprint of the Novo Nordisk release)",
+      "publisher": "Drugs.com",
+      "url": "https://www.drugs.com/clinical_trials/cagrisema-demonstrates-superior-weight-loss-adults-obesity-overweight-redefine-1-trial-21844.html",
+      "tier": "secondary",
+      "published": "2024-12-20",
+      "accessed": "2026-12-18"
+    },
+    {
+      "id": "healio",
+      "title": "Adults with obesity lost 22.7% of body weight with combination GLP-1/amylin analog",
+      "publisher": "Healio",
+      "url": "https://www.healio.com/news/endocrinology/20250214/adults-with-obesity-lost-227-of-body-weight-with-combination-glp1amylin-analog",
+      "tier": "secondary",
+      "published": "2024-12-23",
+      "accessed": "2026-12-18"
+    }
+  ],
+  "facts": [
+    {
+      "id": "gl",
+      "label": "Glemway self-pay price per month after the first fill, all doses",
+      "kind": "reported",
+      "display": "$299",
+      "value": 299,
+      "as_of": "2026-12-17",
+      "sources": [
+        "novo",
+        "yahoo"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novo",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "then $299 for all doses"
+        },
+        {
+          "pass": 2,
+          "source_id": "yahoo",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "followed by $299 for subsequent doses"
+        }
+      ]
+    },
+    {
+      "id": "intro",
+      "label": "Glemway self-pay price for one starter fill",
+      "kind": "reported",
+      "display": "$149",
+      "value": 149,
+      "as_of": "2026-12-17",
+      "sources": [
+        "novo",
+        "yahoo"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novo",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "promotional offers for Glemway will start at $149 for one fill of either the 0.25 mg/0.25 mg or 0.5 mg/0.5 mg dose"
+        },
+        {
+          "pass": 2,
+          "source_id": "yahoo",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "at a one-time introductory price of $149"
+        }
+      ]
+    },
+    {
+      "id": "pill",
+      "label": "Wegovy pill self-pay price per month, two highest doses",
+      "kind": "reported",
+      "display": "$299",
+      "value": 299,
+      "as_of": "2026-12-17",
+      "sources": [
+        "novocare"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novocare",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "Patients pay $149 for each month of 1.5 mg, $199 per month for 4 mg and $299 per month for 9 mg and 25 mg."
+        },
+        {
+          "pass": 2,
+          "source_id": "novocare",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "$299 per month for 9 mg and 25 mg"
+        }
+      ]
+    },
+    {
+      "id": "wg",
+      "label": "Wegovy pen self-pay price per month at standard doses",
+      "kind": "reported",
+      "display": "$349",
+      "value": 349,
+      "as_of": "2026-12-18",
+      "sources": [
+        "novocare",
+        "medlink"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novocare",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "then $349 per month for Wegovy 0.25 mg, 0.5 mg, 1 mg, 1.7 mg, or 2.4 mg"
+        },
+        {
+          "pass": 2,
+          "source_id": "medlink",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "$349 per month (1 mg, 1.7 mg, and 2.4 mg doses)"
+        }
+      ]
+    },
+    {
+      "id": "wghd",
+      "label": "Wegovy pen self-pay price per month at the highest dose",
+      "kind": "reported",
+      "display": "$399",
+      "value": 399,
+      "as_of": "2026-12-18",
+      "sources": [
+        "novocare",
+        "medlink"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novocare",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "$399 per month for Wegovy HD 7.2 mg"
+        },
+        {
+          "pass": 2,
+          "source_id": "medlink",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "$399 per month (7.2 mg dose)"
+        }
+      ]
+    },
+    {
+      "id": "zb",
+      "label": "Zepbound self-pay price per month at its four highest doses, with a timely refill",
+      "kind": "reported",
+      "display": "$449",
+      "value": 449,
+      "as_of": "2026-12-18",
+      "sources": [
+        "lillyd",
+        "lillyhcp"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "lillyd",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "Starting at $449/month (7.5 mg, 10 mg, 12.5 mg, 15 mg) when you refill within 45 days"
+        },
+        {
+          "pass": 2,
+          "source_id": "lillyhcp",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "Pay $449 for each 1-month supply of the 7.5 mg, 10 mg, 12.5 mg, and 15 mg"
+        }
+      ]
+    },
+    {
+      "id": "refill",
+      "label": "Days within which a Zepbound self-pay patient must refill to keep the lower price",
+      "kind": "reported",
+      "display": "45",
+      "value": 45,
+      "as_of": "2026-12-18",
+      "sources": [
+        "lillyd",
+        "lillyhcp"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "lillyd",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "Regular prices will apply if prescription is not refilled within 45 days"
+        },
+        {
+          "pass": 2,
+          "source_id": "lillyhcp",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "complete your refill purchase of the Zepbound single-dose vial or KwikPen within 45 days"
+        }
+      ]
+    },
+    {
+      "id": "h_gl",
+      "label": "Head-to-head trial: average weight loss with Glemway's ingredients, if all people stayed on treatment",
+      "kind": "reported",
+      "display": "23.0%",
+      "value": 23.0,
+      "as_of": "2026-02-23",
+      "sources": [
+        "h2h"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "h2h",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "people treated with CagriSema 2.4 mg/2.4 mg achieved a weight loss of 23.0% after 84 weeks compared to 25.5% with tirzepatide 15 mg"
+        },
+        {
+          "pass": 2,
+          "source_id": "h2h",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "achieved a weight loss of 23.0% after 84 weeks compared to 25.5% with tirzepatide 15 mg"
+        }
+      ]
+    },
+    {
+      "id": "h_zb",
+      "label": "Head-to-head trial: average weight loss with Zepbound's ingredient, if all people stayed on treatment",
+      "kind": "reported",
+      "display": "25.5%",
+      "value": 25.5,
+      "as_of": "2026-02-23",
+      "sources": [
+        "h2h",
+        "drugtopics"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "h2h",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "achieved a weight loss of 23.0% after 84 weeks compared to 25.5% with tirzepatide 15 mg"
+        },
+        {
+          "pass": 2,
+          "source_id": "drugtopics",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "tirzepatide led to a slightly higher weight loss of 25.5% under the same efficacy estimand"
+        }
+      ]
+    },
+    {
+      "id": "h_wk",
+      "label": "Length of the head-to-head trial, in weeks",
+      "kind": "reported",
+      "display": "84",
+      "value": 84,
+      "as_of": "2026-02-23",
+      "sources": [
+        "h2h",
+        "drugtopics"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "h2h",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "REDEFINE 4 was an 84-week trial investigating CagriSema"
+        },
+        {
+          "pass": 2,
+          "source_id": "drugtopics",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "CagriSema delivered 23% mean weight loss at 84 weeks"
+        }
+      ]
+    },
+    {
+      "id": "h_n",
+      "label": "People in the head-to-head trial",
+      "kind": "reported",
+      "display": "809",
+      "value": 809,
+      "as_of": "2026-02-23",
+      "sources": [
+        "h2h",
+        "drugtopics"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "h2h",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "The trial included 809 randomised people with obesity and one or more comorbidities"
+        },
+        {
+          "pass": 2,
+          "source_id": "drugtopics",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "which included 809 participants with a mean baseline weight of 114.2 kg"
+        }
+      ]
+    },
+    {
+      "id": "r_gl",
+      "label": "Earlier trial: average weight loss with Glemway's ingredients, if all people stayed on treatment",
+      "kind": "reported",
+      "display": "22.7%",
+      "value": 22.7,
+      "as_of": "2024-12-20",
+      "sources": [
+        "drugscom",
+        "healio"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "drugscom",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "people treated with CagriSema achieved a superior weight loss of 22.7% after 68 weeks"
+        },
+        {
+          "pass": 2,
+          "source_id": "healio",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "In the trial product estimand, adults receiving CagriSema achieved a 22.7% weight loss at 68 weeks"
+        }
+      ]
+    },
+    {
+      "id": "r_wg",
+      "label": "Earlier trial: average weight loss with semaglutide 2.4 mg alone, the Wegovy ingredient, if all people stayed on treatment",
+      "kind": "reported",
+      "display": "16.1%",
+      "value": 16.1,
+      "as_of": "2024-12-20",
+      "sources": [
+        "drugscom",
+        "healio"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "drugscom",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "compared to a reduction of 11.8% with cagrilintide 2.4 mg, 16.1% with semaglutide 2.4 mg and 2.3% with placebo alone"
+        },
+        {
+          "pass": 2,
+          "source_id": "healio",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "compared with a 16.1% weight reduction with semaglutide, a 11.8% drop in body weight with cagrilintide and a 2.3% weight loss with placebo"
+        }
+      ]
+    },
+    {
+      "id": "r_wk",
+      "label": "Length of the earlier trial, in weeks",
+      "kind": "reported",
+      "display": "68",
+      "value": 68,
+      "as_of": "2024-12-20",
+      "sources": [
+        "drugscom",
+        "healio"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "drugscom",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "achieved a superior weight loss of 22.7% after 68 weeks"
+        },
+        {
+          "pass": 2,
+          "source_id": "healio",
+          "method": "second_source",
+          "checked_on": "2026-12-18",
+          "evidence": "achieved a 22.7% weight loss at 68 weeks"
+        }
+      ]
+    },
+    {
+      "id": "rx",
+      "label": "Total US prescriptions for the Wegovy pen, third quarter 2026 (all payment channels)",
+      "kind": "reported",
+      "display": "4.1 million",
+      "value": 4.1,
+      "as_of": "2026-09-30",
+      "sources": [
+        "novoq3"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novoq3",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "total prescriptions for Wegovy injectable in the US amounted to approximately 4.1 million"
+        },
+        {
+          "pass": 2,
+          "source_id": "novoq3",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "total prescriptions for Wegovy injectable in the US amounted to approximately 4.1 million"
+        }
+      ]
+    },
+    {
+      "id": "sp",
+      "label": "Share of those prescriptions filled through self-pay",
+      "kind": "reported",
+      "display": "35%",
+      "value": 35,
+      "as_of": "2026-09-30",
+      "sources": [
+        "novoq3"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novoq3",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "around 35% were filled through the self-pay channel via retail and telehealth (including NovoCare)"
+        },
+        {
+          "pass": 2,
+          "source_id": "novoq3",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "of which around 35% were filled through the self-pay channel via retail and telehealth (including NovoCare)"
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "label": "Wegovy franchise share of new patient starts among branded US obesity medicines (more than)",
+      "kind": "reported",
+      "display": "50%",
+      "value": 50,
+      "as_of": "2026-09-30",
+      "sources": [
+        "novoq3"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novoq3",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "the market leader among branded obesity medications in the US with more than 50% share"
+        },
+        {
+          "pass": 2,
+          "source_id": "novoq3",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "Measured by new patient starts, the Wegovy franchise remains the market leader among branded obesity medications in the US ... with more than 50% share"
+        }
+      ]
+    },
+    {
+      "id": "inj",
+      "label": "Fall in US Wegovy pen sales, third quarter 2026, at constant exchange rates",
+      "kind": "reported",
+      "display": "13%",
+      "value": 13,
+      "as_of": "2026-09-30",
+      "sources": [
+        "novoq3"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "novoq3",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "Sales of Wegovy injectable in Q3 2026 decreased by 13% at CER"
+        },
+        {
+          "pass": 2,
+          "source_id": "novoq3",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "Sales of Wegovy injectable in Q3 2026 decreased by 13% at CER"
+        }
+      ]
+    },
+    {
+      "id": "zrev",
+      "label": "US Zepbound revenue, third quarter 2026",
+      "kind": "reported",
+      "display": "$5.3 billion",
+      "value": 5.3,
+      "as_of": "2026-09-30",
+      "sources": [
+        "lillyq3"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "lillyq3",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "For Q3 2026, U.S. Zepbound revenue increased 48% to $5.3 billion, primarily driven by strong demand, partially offset by lower realized prices."
+        },
+        {
+          "pass": 2,
+          "source_id": "lillyq3",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "U.S. Zepbound revenue increased 48% to $5.3 billion"
+        }
+      ]
+    },
+    {
+      "id": "zgr",
+      "label": "Growth in US Zepbound revenue, third quarter 2026",
+      "kind": "reported",
+      "display": "48%",
+      "value": 48,
+      "as_of": "2026-09-30",
+      "sources": [
+        "lillyq3"
+      ],
+      "verified": [
+        {
+          "pass": 1,
+          "source_id": "lillyq3",
+          "method": "quote",
+          "checked_on": "2026-12-18",
+          "evidence": "For Q3 2026, U.S. Zepbound revenue increased 48% to $5.3 billion"
+        },
+        {
+          "pass": 2,
+          "source_id": "lillyq3",
+          "method": "verbatim_refetch",
+          "checked_on": "2026-12-18",
+          "evidence": "U.S. Zepbound revenue increased 48% to $5.3 billion"
+        }
+      ]
+    },
+    {
+      "id": "gapw",
+      "label": "Monthly price given up when a standard-dose Wegovy pen user moves to Glemway (our arithmetic)",
+      "kind": "derived",
+      "display": "$50",
+      "value": 50,
+      "formula": "wg - gl",
+      "scale": 1,
+      "inputs": [
+        "wg",
+        "gl"
+      ],
+      "decimals": 0,
+      "as_of": "2026-12-18"
+    },
+    {
+      "id": "gapz",
+      "label": "Monthly price gap between Zepbound's higher doses and Glemway (our arithmetic)",
+      "kind": "derived",
+      "display": "$150",
+      "value": 150,
+      "formula": "zb - gl",
+      "scale": 1,
+      "inputs": [
+        "zb",
+        "gl"
+      ],
+      "decimals": 0,
+      "as_of": "2026-12-18"
+    },
+    {
+      "id": "cover",
+      "label": "Wegovy switches whose lost revenue equals one new Glemway patient (our arithmetic)",
+      "kind": "derived",
+      "display": "6.0x",
+      "value": 6.0,
+      "formula": "gl / (wg - gl)",
+      "scale": 1,
+      "inputs": [
+        "gl",
+        "wg"
+      ],
+      "decimals": 1,
+      "as_of": "2026-12-18"
+    },
+    {
+      "id": "be",
+      "label": "Share of Wegovy pen self-payers who would have to be leaving anyway for a switch to break even (our arithmetic)",
+      "kind": "derived",
+      "display": "14.3%",
+      "value": 14.3,
+      "formula": "(wg - gl) / wg",
+      "scale": 100,
+      "inputs": [
+        "wg",
+        "gl"
+      ],
+      "decimals": 1,
+      "as_of": "2026-12-18"
+    },
+    {
+      "id": "ppz",
+      "label": "Zepbound monthly price per percentage point of weight loss in the head-to-head trial (our arithmetic)",
+      "kind": "derived",
+      "display": "$17.6",
+      "value": 17.6,
+      "formula": "zb / h_zb",
+      "scale": 1,
+      "inputs": [
+        "zb",
+        "h_zb"
+      ],
+      "decimals": 1,
+      "as_of": "2026-12-18"
+    },
+    {
+      "id": "ppg",
+      "label": "Glemway monthly price per percentage point of weight loss in the head-to-head trial (our arithmetic)",
+      "kind": "derived",
+      "display": "$13.0",
+      "value": 13.0,
+      "formula": "gl / h_gl",
+      "scale": 1,
+      "inputs": [
+        "gl",
+        "h_gl"
+      ],
+      "decimals": 1,
+      "as_of": "2026-12-18"
+    },
+    {
+      "id": "sprx",
+      "label": "Wegovy pen self-pay prescriptions in the third quarter of 2026 (our arithmetic)",
+      "kind": "derived",
+      "display": "1.4 million",
+      "value": 1.4,
+      "formula": "rx * sp / 100",
+      "scale": 1,
+      "inputs": [
+        "rx",
+        "sp"
+      ],
+      "decimals": 1,
+      "as_of": "2026-09-30"
+    },
+    {
+      "id": "maxloss",
+      "label": "Quarterly revenue given up if every self-pay Wegovy pen prescription moved, at one month and $349 each, in $ millions (our arithmetic)",
+      "kind": "derived",
+      "display": "$72 million",
+      "value": 72,
+      "formula": "rx * sp / 100 * (wg - gl)",
+      "scale": 1,
+      "inputs": [
+        "rx",
+        "sp",
+        "wg",
+        "gl"
+      ],
+      "decimals": 0,
+      "as_of": "2026-12-18"
+    }
+  ],
+  "time_sensitive": [
+    {
+      "claim": "Novo's own page says Wegovy pen self-pay pricing will be updated after December 31, 2026, which would change the $349 comparison and Exhibit 2.",
+      "as_of": "2026-12-18",
+      "check_again_by": "2026-12-28"
+    },
+    {
+      "claim": "Glemway self-pay prices ($149 starter fill, then $299) and launch timing (online clinics in late December 2026, wide availability in early January 2027).",
+      "as_of": "2026-12-18",
+      "check_again_by": "2026-12-28"
+    },
+    {
+      "claim": "Prices for insured patients have not been disclosed; Novo says more coverage information will come in early January 2027.",
+      "as_of": "2026-12-18",
+      "check_again_by": "2026-12-28"
+    },
+    {
+      "claim": "Zepbound self-pay price of $449 a month at its four highest doses with a refill within 45 days; Lilly can change it at any time.",
+      "as_of": "2026-12-18",
+      "check_again_by": "2026-12-28"
+    }
+  ]
+}
