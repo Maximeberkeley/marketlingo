@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "week_start": "2026-12-14",
+  "market_id": "ev",
+  "kind": "original",
+  "presented_by": "MarketLingo",
+  "title": "Rivian's December Sale: Hit the Delivery Target or Hold the Price?",
+  "topic": "Year-end discounting of an electric SUV maker's older model year against margin and its own delivery guidance",
+  "hook": "Rivian is taking up to $8,000 off its 2026 R1 in December. It needs 25,193 deliveries in the quarter to reach its own target, and it already loses money on its cars.",
+  "tension": "Deeper year-end discounts on the 2026 R1 help Rivian reach its 67,000 delivery guidance and turn stock into cash, but each discount widens a car business that already lost $80 million at the gross level last quarter and teaches buyers to wait for the next sale.",
+  "as_of": "2026-12-11",
+  "stale_after": "2026-12-31",
+  "disclosure": "Educational case built from Rivian's public filings and news reports as of December 11, 2026. It is not investment advice, and the figures in Exhibit 2 are our arithmetic, not figures Rivian reports.",
+  "brief": [
+    "Rivian makes electric vehicles in Normal, Illinois. Its R1 line (the R1S SUV and R1T pickup) is the larger, pricier model. The smaller R2 started deliveries in 2026, and Rivian said in its third-quarter results that R2 was already its best-selling vehicle, ahead of R1 and its commercial vans. Rivian has launched a 2027 model year R1 with new trims, so 2026 R1s still on hand are older stock.",
+    "As of December 11, 2026, news reports from three outlets (EV.com, Electric-Vehicles.com and EVXL) say Rivian is taking $8,000 off new 2026 R1 Quad models, its four-motor top version, and $2,000 off other eligible 2026 R1 trims in the United States. Buyers must order and take delivery by December 31. The entry Dual Standard trim is left out. The same reports say financing on every 2027 R1 moved to a single rate of 3.99%, up from lower promotional rates in November.",
+    "The year-end target is demanding. Rivian delivered 10,365 vehicles in the first quarter, 12,194 in the second and a record 19,248 in the third: 41,807 in nine months. On October 29, 2026 it guided to 67,000 to 70,000 deliveries for the full year. That leaves the fourth quarter needing far more than any quarter so far.",
+    "The cars still lose money. In the third quarter Rivian had automotive revenue of $1.550 billion and an automotive gross loss of $80 million, meaning the cars cost more to build and deliver than they sold for. It guided to an adjusted EBITDA loss (earnings before interest, tax, depreciation and amortisation, adjusted) of $1.75 billion to $1.85 billion for 2026. It held $5.502 billion of cash and short-term investments at September 30, and inventory of $1,779 million, which it said partly reflects parts bought for the R2 launch.",
+    "Rivian has not disclosed how many 2026 R1s remain, the R1 margin on its own, or how R1 and R2 deliveries split. Missing the low end of guidance would be public in early January; discounts would show up in fourth-quarter margins."
+  ],
+  "exhibits": [
+    {
+      "id": "raw",
+      "title": "Exhibit 1. Rivian in 2026: deliveries, money and the December offer",
+      "note": "Deliveries and financials from Rivian's releases. The offer terms come from three news reports, not a Rivian document we could open.",
+      "columns": ["Item", "Figure"],
+      "rows": [
+        ["Deliveries: Q1 / Q2 / Q3 2026", "10,365 / 12,194 / 19,248"],
+        ["Full-year 2026 delivery guidance", "67,000 to 70,000"],
+        ["Q3 automotive revenue", "$1.550 billion"],
+        ["Q3 automotive gross loss", "$80 million"],
+        ["2026 adjusted EBITDA loss guidance", "$1.75 billion to $1.85 billion"],
+        ["Cash and short-term investments, September 30", "$5.502 billion"],
+        ["December discount: 2026 R1 Quad / other eligible 2026 R1", "$8,000 / $2,000"],
+        ["2027 R1 financing rate in December", "3.99%"]
+      ],
+      "source_ids": ["q3pr", "q3deck", "q2del", "q1del", "evcom", "evnews", "evxl"]
+    },
+    {
+      "id": "ratios",
+      "title": "Exhibit 2. What the target and the discount mean (our arithmetic)",
+      "note": "Per-vehicle figures average all Rivian vehicles delivered in Q3, including R2 and vans, so R1 numbers will differ.",
+      "columns": ["Measure", "Value"],
+      "rows": [
+        ["Deliveries January to September", "41,807"],
+        ["Q4 deliveries needed for the low end / high end of guidance", "25,193 / 28,193"],
+        ["Q4 low end versus record Q3", "1.31x (5,945 more vehicles)"],
+        ["Q3 automotive revenue per vehicle delivered", "$80,528"],
+        ["Q3 automotive gross loss per vehicle delivered", "$4,156"],
+        ["Q3 automotive gross loss as a share of automotive revenue", "5.2%"],
+        ["$8,000 / $2,000 discount as a share of Q3 revenue per vehicle", "9.9% / 2.5%"]
+      ],
+      "source_ids": ["q3pr", "q3deck", "q2del", "q1del", "evcom"]
+    }
+  ],
+  "question": {
+    "text": "You run R1 sales and pricing in the United States for Rivian, with three weeks left in 2026. Decide whether to deepen the 2026 R1 discount, hold the current offer, or pull it back, and defend the call with the numbers, knowing you do not see the R1-only margin."
+  },
+  "response": {
+    "parts": [
+      {
+        "id": "read",
+        "label": "Read the numbers",
+        "prompt": "What do Exhibit 2's figures say about how hard the delivery target is and how costly each discount is? What can the per-vehicle averages not tell you?",
+        "max_words": 90,
+        "minutes": 2
+      },
+      {
+        "id": "call",
+        "label": "Your call",
+        "prompt": "Deepen, hold or pull back the offer on 2026 R1s? Say which trims, by roughly how much, and why that beats the other two choices.",
+        "max_words": 140,
+        "minutes": 2.5
+      },
+      {
+        "id": "losers",
+        "label": "Who loses",
+        "prompt": "Who pays for your choice (recent R1 buyers, 2027 R1 shoppers, the R2 launch, or shareholders waiting on margins), and how would you limit the damage?",
+        "max_words": 90,
+        "minutes": 2
+      },
+      {
+        "id": "trigger",
+        "label": "When to switch",
+        "prompt": "What figure, checked when in December, would make you change course before December 31?",
+        "max_words": 60,
+        "minutes": 1.5
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "reading",
+      "name": "Reading the data",
+      "weight": 25,
+      "part_ids": ["read"],
+      "measures": "Whether the answer sizes the Q4 gap and the cost of the discount against the right base, and names what the averages hide.",
+      "excellent": "Uses the 1.31x jump over record Q3, puts the discounts against revenue and gross loss per vehicle, and notes that the averages mix R1 with the cheaper R2 and vans, so R1 economics are unknown.",
+      "weak": "Says the target is hard or the discount is big without a comparison, or treats the per-vehicle average as the R1's own margin."
+    },
+    {
+      "id": "call",
+      "name": "A clear, specific decision",
+      "weight": 30,
+      "part_ids": ["call"],
+      "measures": "Whether one option is chosen, with trims and size, and linked to the target, cash and margin.",
+      "excellent": "Commits to deepen, hold or pull back, names trims and a rough size, explains why that beats the other two, and connects it to the delivery gap and the per-vehicle loss.",
+      "weak": "Lists pros and cons with no decision, or decides without reference to the guidance or the margin."
+    },
+    {
+      "id": "losers",
+      "name": "Who loses and how to limit it",
+      "weight": 20,
+      "part_ids": ["losers"],
+      "measures": "Whether the answer names the real losers of its own plan and a credible mitigation.",
+      "excellent": "Names a specific group (for example November R1 buyers, 2027 R1 shoppers now facing 3.99% financing, or the R2 launch if R1 sales pull demand) and gives one concrete way to limit harm.",
+      "weak": "Claims nobody loses, or lists everyone without a mitigation."
+    },
+    {
+      "id": "trigger",
+      "name": "A measurable trigger",
+      "weight": 10,
+      "part_ids": ["trigger"],
+      "measures": "Whether the answer sets a dated, numeric test that would change the plan.",
+      "excellent": "Gives a metric, a threshold and a date in December, such as orders or deliveries against a run-rate toward 25,193 by mid-December.",
+      "weak": "Says the team will watch sales, with no number or date."
+    },
+    {
+      "id": "numbers",
+      "name": "Use of numbers throughout",
+      "weight": 15,
+      "part_ids": ["all"],
+      "measures": "Whether case figures support each claim across all parts, used accurately and without invented data.",
+      "excellent": "Uses at least three case figures correctly, labels averages as averages, and does not invent R1 inventory, R1 margin or order counts Rivian has not disclosed.",
+      "weak": "Uses no numbers, misreads a ratio, or invents a statistic."
+    }
+  ],
+  "model_answer": {
+    "summary": "Hold the current offer rather than deepen it. Let the R2 ramp carry most of the Q4 gap, keep the $8,000 Quad cut aimed at the slowest stock, and accept landing near the low end. Deepen only if mid-December deliveries fall clearly behind a 25,193 pace.",
+    "parts": [
+      {
+        "part_id": "read",
+        "text": "Q4 needs 25,193 deliveries for the low end, 1.31x the record Q3, or 5,945 more vehicles. The cars already lose $4,156 each on average, a 5.2% gross loss. The $8,000 cut equals 9.9% of Q3 revenue per vehicle, so on an average vehicle it would roughly triple the gross loss; the $2,000 cut is 2.5%. But the averages include R2 and vans: R1 sells for more and its own margin and remaining stock are not disclosed."
+      },
+      {
+        "part_id": "call",
+        "text": "Hold. Keep $8,000 on the Quad, the priciest trim, and $2,000 elsewhere, without going deeper or adding the Dual Standard. The extra 5,945 vehicles will likely lean on R2, which Rivian says is already its best seller, so deeper R1 cuts probably buy few extra deliveries at a high cost each. Landing near 67,000 with better margins protects the $5.502 billion cash pile better than extra discounted R1s. Pulling the offer risks leaving older stock unsold into 2027."
+      },
+      {
+        "part_id": "losers",
+        "text": "Shareholders may see deliveries land at the low end rather than the middle. Customers who paid full price in November lose out, and 2027 R1 shoppers now face 3.99% financing. Limit it by keeping the offer to 2026 stock only, so the 2027 price holds, and by offering recent buyers a service credit rather than cash."
+      },
+      {
+        "part_id": "trigger",
+        "text": "Check deliveries on December 15. If the quarter is not on a clear path to 25,193, add up to another $2,000 on remaining 2026 Tri and Dual stock. If the quarter is already near the low end, pull the $2,000 cut."
+      }
+    ],
+    "alternatives": [
+      {
+        "option": "Deepen: larger cuts across all 2026 R1 trims to land mid-range",
+        "better_when": "R2 output is behind plan, so R1 must carry the gap, and missing guidance would hurt the company's credibility more than one quarter of weaker margins."
+      },
+      {
+        "option": "Pull back: end the $2,000 cut and keep only the Quad offer",
+        "better_when": "Deliveries are already on track for the low end and the main risk is buyers learning to wait for December sales."
+      },
+      {
+        "option": "Shift the incentive to financing on 2027 R1 instead of cash off 2026 stock",
+        "better_when": "Few 2026 R1s remain, and the bigger problem is 2027 demand after the rate rose to 3.99%."
+      }
+    ],
+    "key_fact_ids": ["q4_low", "q4_vs_q3", "loss_per", "quad_pct", "auto_margin", "q4_gap"]
+  },
+  "common_traps": [
+    {
+      "trap": "Treating the per-vehicle averages as the R1's own economics",
+      "why": "Exhibit 2 averages R1, R2 and vans. The R1 sells for more, and Rivian has not disclosed its R1 margin or how many 2026 R1s remain. Say what you assume."
+    },
+    {
+      "trap": "Reading the $1,779 million inventory as unsold R1s",
+      "why": "Rivian said the inventory build partly reflects parts bought for the R2 launch. It is not a count of 2026 R1 stock."
+    },
+    {
+      "trap": "Answering as an investor",
+      "why": "The question is about running December pricing, not whether to buy or sell Rivian shares."
+    },
+    {
+      "trap": "Promising to hit the target and protect margin in full",
+      "why": "The case is about what gives. A plan with no priority and no trigger skips the trade-off."
+    }
+  ],
+  "sources": [
+    {
+      "id": "q3pr",
+      "title": "Rivian Releases Third Quarter 2026 Financial Results (Form 8-K Exhibit 99.1)",
+      "publisher": "U.S. Securities and Exchange Commission, filed by Rivian Automotive, Inc.",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001874178/000187417826000065/ex-9913q26rivianearningspr.htm",
+      "tier": "primary",
+      "published": "2026-10-29",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "q3deck",
+      "title": "Rivian Q3 2026 shareholder presentation (Form 8-K Exhibit 99.2)",
+      "publisher": "U.S. Securities and Exchange Commission, filed by Rivian Automotive, Inc.",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001874178/000187417826000065/ex-9923q26rivianearnings.htm",
+      "tier": "primary",
+      "published": "2026-10-29",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "q2del",
+      "title": "Rivian Releases Q2 2026 Production and Delivery Figures (Form 8-K Exhibit 99.1)",
+      "publisher": "U.S. Securities and Exchange Commission, filed by Rivian Automotive, Inc.",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001874178/000187417826000048/ex-9912q26deliveryproducti.htm",
+      "tier": "primary",
+      "published": "2026-07-02",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "q1del",
+      "title": "Rivian Releases Q1 2026 Production and Delivery Figures and Sets Date for First Quarter 2026 Financial Results",
+      "publisher": "Business Wire (Rivian Automotive, Inc. release)",
+      "url": "https://www.businesswire.com/news/home/20260402477119/en/Rivian-Releases-Q1-2026-Production-and-Delivery-Figures-and-Sets-Date-for-First-Quarter-2026-Financial-Results",
+      "tier": "primary",
+      "published": "2026-04-02",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "evcom",
+      "title": "Rivian Takes US$8,000 Off the 2026 R1 Quad and US$2,000 Off Other Eligible R1S and R1T Trims",
+      "publisher": "EV.com",
+      "url": "https://ev.com/news/rivian-december-price-cut-2026-r1-quad-8000-other-eligible-trims-2000",
+      "tier": "secondary",
+      "published": "2026-12-05",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "evnews",
+      "title": "Rivian Takes Up to $8,000 Off 2026 R1 in December, Raises 2027 R1 Rates",
+      "publisher": "Electric-Vehicles.com (eletric-vehicles.com)",
+      "url": "https://eletric-vehicles.com/rivian/rivian-takes-up-to-8000-off-2026-r1-in-december-raises-2027-r1-rates/",
+      "tier": "secondary",
+      "published": "2026-12-01",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "evxl",
+      "title": "Rivian Takes Up to $8,000 Off 2026 R1s, but 2027 Rates Rise to 3.99%",
+      "publisher": "EVXL",
+      "url": "https://evxl.co/2026/12/01/rivian-r1-up-to-8000-off-2026-2027-apr-rises-3-99-percent/",
+      "tier": "secondary",
+      "published": "2026-12-01",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "guidenews",
+      "title": "Tesla, Rivian U.S. Sales Climb in November as Lucid Slips, MI Says",
+      "publisher": "Electric-Vehicles.com (eletric-vehicles.com)",
+      "url": "https://eletric-vehicles.com/rivian/tesla-rivian-u-s-sales-climb-in-november-as-lucid-slips-mi-says/",
+      "tier": "secondary",
+      "published": "2026-12-03",
+      "accessed": "2026-12-11"
+    }
+  ],
+  "facts": [
+    {
+      "id": "q1_del", "label": "Rivian vehicles delivered, Q1 2026", "kind": "reported", "display": "10,365", "value": 10365, "as_of": "2026-03-31",
+      "sources": ["q1del"],
+      "verified": [
+        { "pass": 1, "source_id": "q1del", "method": "quote", "checked_on": "2026-12-11", "evidence": "produced 10,236 vehicles at its manufacturing facility in Normal, Illinois and delivered 10,365 vehicles during the same period" },
+        { "pass": 2, "source_id": "q1del", "method": "verbatim_refetch", "checked_on": "2026-12-11", "evidence": "The company produced 10,236 vehicles at its manufacturing facility in Normal, Illinois and delivered 10,365 vehicles during the same period." }
+      ]
+    },
+    {
+      "id": "q2_del", "label": "Rivian vehicles delivered, Q2 2026", "kind": "reported", "display": "12,194", "value": 12194, "as_of": "2026-06-30",
+      "sources": ["q2del"],
+      "verified": [
+        { "pass": 1, "source_id": "q2del", "method": "quote", "checked_on": "2026-12-11", "evidence": "The company produced 12,613 vehicles at its manufacturing facility in Normal, Illinois and delivered 12,194 vehicles during the same period." },
+        { "pass": 2, "source_id": "q2del", "method": "verbatim_refetch", "checked_on": "2026-12-11", "evidence": "and delivered 12,194 vehicles during the same period." }
+      ]
+    },
+    {
+      "id": "q3_del", "label": "Rivian vehicles delivered, Q3 2026 (record)", "kind": "reported", "display": "19,248", "value": 19248, "as_of": "2026-09-30",
+      "sources": ["q3pr"],
+      "verified": [
+        { "pass": 1, "source_id": "q3pr", "method": "quote", "checked_on": "2026-12-11", "evidence": "19,248 vehicles delivered to customers." },
+        { "pass": 2, "source_id": "q3pr", "method": "verbatim_refetch", "checked_on": "2026-12-11", "evidence": "The company had record deliveries of 19,248 units" }
+      ]
+    },
+    {
+      "id": "guide_low", "label": "Low end of full-year 2026 delivery guidance (October 29, 2026)", "kind": "reported", "display": "67,000", "value": 67000, "as_of": "2026-10-29",
+      "sources": ["q3deck", "q3pr", "guidenews"],
+      "verified": [
+        { "pass": 1, "source_id": "q3deck", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Full year delivery guidance is improving from 65,000 - 70,000 units to 67,000 - 70,000 units" },
+        { "pass": 2, "source_id": "q3pr", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Vehicles Delivered | 67,000 – 70,000" }
+      ]
+    },
+    {
+      "id": "guide_high", "label": "High end of full-year 2026 delivery guidance", "kind": "reported", "display": "70,000", "value": 70000, "as_of": "2026-10-29",
+      "sources": ["q3deck", "q3pr"],
+      "verified": [
+        { "pass": 1, "source_id": "q3deck", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Vehicles Delivered 67,000 – 70,000" },
+        { "pass": 2, "source_id": "q3pr", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Vehicles Delivered | 67,000 – 70,000" }
+      ]
+    },
+    {
+      "id": "auto_rev", "label": "Rivian automotive revenue, Q3 2026", "kind": "reported", "display": "$1.550 billion", "value": 1.55, "as_of": "2026-09-30",
+      "sources": ["q3pr"],
+      "verified": [
+        { "pass": 1, "source_id": "q3pr", "method": "quote", "checked_on": "2026-12-11", "evidence": "Automotive revenue was $1.550 billion, a 36 percent increase over the same quarter of the prior year" },
+        { "pass": 2, "source_id": "q3pr", "method": "verbatim_refetch", "checked_on": "2026-12-11", "evidence": "Automotive revenue was $1.550 billion, a 36 percent increase over the same quarter of the prior year" }
+      ]
+    },
+    {
+      "id": "auto_loss", "label": "Rivian automotive gross loss, Q3 2026", "kind": "reported", "display": "$80 million", "value": 80, "as_of": "2026-09-30",
+      "sources": ["q3pr"],
+      "verified": [
+        { "pass": 1, "source_id": "q3pr", "method": "quote", "checked_on": "2026-12-11", "evidence": "Automotive gross profit loss for the third quarter was $(80) million" },
+        { "pass": 2, "source_id": "q3pr", "method": "verbatim_refetch", "checked_on": "2026-12-11", "evidence": "Automotive gross profit loss for the third quarter was $(80) million compared to $(130) million in the same quarter of the prior year" }
+      ]
+    },
+    {
+      "id": "ebitda_better", "label": "2026 adjusted EBITDA loss guidance, better end", "kind": "reported", "display": "$1.75 billion", "value": 1.75, "as_of": "2026-10-29",
+      "sources": ["q3deck", "q3pr"],
+      "verified": [
+        { "pass": 1, "source_id": "q3deck", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Adjusted EBITDA | $(1.85)B – $(1.75)B" },
+        { "pass": 2, "source_id": "q3pr", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Adjusted EBITDA | $(1.85)B – $(1.75)B" }
+      ]
+    },
+    {
+      "id": "ebitda_worse", "label": "2026 adjusted EBITDA loss guidance, worse end", "kind": "reported", "display": "$1.85 billion", "value": 1.85, "as_of": "2026-10-29",
+      "sources": ["q3deck", "q3pr"],
+      "verified": [
+        { "pass": 1, "source_id": "q3deck", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Adjusted EBITDA | $(1.85)B – $(1.75)B" },
+        { "pass": 2, "source_id": "q3pr", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Adjusted EBITDA | $(1.85)B – $(1.75)B" }
+      ]
+    },
+    {
+      "id": "cash", "label": "Cash, cash equivalents and short-term investments, September 30, 2026", "kind": "reported", "display": "$5.502 billion", "value": 5.502, "as_of": "2026-09-30",
+      "sources": ["q3pr"],
+      "verified": [
+        { "pass": 1, "source_id": "q3pr", "method": "quote", "checked_on": "2026-12-11", "evidence": "Rivian ended the third quarter with $5.502 billion in cash, cash equivalents, and short-term investments." },
+        { "pass": 2, "source_id": "q3pr", "method": "verbatim_refetch", "checked_on": "2026-12-11", "evidence": "Rivian ended the third quarter with $5.502 billion in cash, cash equivalents, and short-term investments." }
+      ]
+    },
+    {
+      "id": "inv", "label": "Inventory on the balance sheet, September 30, 2026", "kind": "reported", "display": "$1,779 million", "value": 1779, "as_of": "2026-09-30",
+      "sources": ["q3pr", "q3deck"],
+      "verified": [
+        { "pass": 1, "source_id": "q3pr", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Inventory | 1,594 | 1,779 (December 31, 2025 | September 30, 2026, in millions); cash flow text: a buildup of inventory purchases to support the launch of R2" },
+        { "pass": 2, "source_id": "q3deck", "method": "table_row", "checked_on": "2026-12-11", "evidence": "Inventory | 1,594 | 1,779 (columns December 31, 2025 | September 30, 2026; table in millions)" }
+      ]
+    },
+    {
+      "id": "disc_quad", "label": "December 2026 discount on new 2026 R1S and R1T Quad (reported)", "kind": "reported", "display": "$8,000", "value": 8000, "as_of": "2026-12-01",
+      "sources": ["evcom", "evnews", "evxl"],
+      "verified": [
+        { "pass": 1, "source_id": "evcom", "method": "quote", "checked_on": "2026-12-11", "evidence": "Rivian is taking US$8,000 off new 2026 R1S and R1T Quad models" },
+        { "pass": 2, "source_id": "evxl", "method": "second_source", "checked_on": "2026-12-11", "evidence": "$2,000 off the Dual with Large Battery, the Dual with Max Battery and the Tri, and $8,000 off the Quad, while supplies last" }
+      ]
+    },
+    {
+      "id": "disc_other", "label": "December 2026 discount on other eligible 2026 R1 trims (reported)", "kind": "reported", "display": "$2,000", "value": 2000, "as_of": "2026-12-01",
+      "sources": ["evcom", "evnews", "evxl"],
+      "verified": [
+        { "pass": 1, "source_id": "evnews", "method": "quote", "checked_on": "2026-12-11", "evidence": "The 2026 Dual with Large or Max battery, with or without the Power Upgrade, and the 2026 Tri get $2,000 off." },
+        { "pass": 2, "source_id": "evcom", "method": "second_source", "checked_on": "2026-12-11", "evidence": "US$2,000 off the other eligible 2026 R1 configurations in the United States" }
+      ]
+    },
+    {
+      "id": "apr27", "label": "Financing rate on every 2027 R1 in December 2026 (reported)", "kind": "reported", "display": "3.99%", "value": 3.99, "as_of": "2026-12-01",
+      "sources": ["evxl", "evnews"],
+      "verified": [
+        { "pass": 1, "source_id": "evxl", "method": "quote", "checked_on": "2026-12-11", "evidence": "every 2027 R1 now finances at 3.99%" },
+        { "pass": 2, "source_id": "evnews", "method": "second_source", "checked_on": "2026-12-11", "evidence": "moves to a single 3.99% rate across the Premium, Premium with Power Upgrade, Premium Long Range, Premium Long Range with Power Upgrade and Performance" }
+      ]
+    },
+    {
+      "id": "ytd", "label": "Deliveries January to September 2026 (our arithmetic)", "kind": "derived", "display": "41,807", "value": 41807,
+      "formula": "q1_del + q2_del + q3_del", "scale": 1, "inputs": ["q1_del", "q2_del", "q3_del"], "decimals": 0, "as_of": "2026-09-30"
+    },
+    {
+      "id": "q4_low", "label": "Q4 deliveries needed for the low end of guidance (our arithmetic)", "kind": "derived", "display": "25,193", "value": 25193,
+      "formula": "guide_low - q1_del - q2_del - q3_del", "scale": 1, "inputs": ["guide_low", "q1_del", "q2_del", "q3_del"], "decimals": 0, "as_of": "2026-10-29"
+    },
+    {
+      "id": "q4_high", "label": "Q4 deliveries needed for the high end of guidance (our arithmetic)", "kind": "derived", "display": "28,193", "value": 28193,
+      "formula": "guide_high - q1_del - q2_del - q3_del", "scale": 1, "inputs": ["guide_high", "q1_del", "q2_del", "q3_del"], "decimals": 0, "as_of": "2026-10-29"
+    },
+    {
+      "id": "q4_vs_q3", "label": "Q4 low-end need divided by Q3 deliveries (our arithmetic)", "kind": "derived", "display": "1.31x", "value": 1.31,
+      "formula": "(guide_low - q1_del - q2_del - q3_del) / q3_del", "scale": 1, "inputs": ["guide_low", "q1_del", "q2_del", "q3_del"], "decimals": 2, "as_of": "2026-10-29"
+    },
+    {
+      "id": "q4_gap", "label": "Extra Q4 deliveries over Q3 needed for the low end (our arithmetic)", "kind": "derived", "display": "5,945", "value": 5945,
+      "formula": "guide_low - q1_del - q2_del - 2 * q3_del", "scale": 1, "inputs": ["guide_low", "q1_del", "q2_del", "q3_del"], "decimals": 0, "as_of": "2026-10-29"
+    },
+    {
+      "id": "rev_per", "label": "Q3 automotive revenue per vehicle delivered, all models (our arithmetic)", "kind": "derived", "display": "$80,528", "value": 80528,
+      "formula": "auto_rev * 1000000000 / q3_del", "scale": 1, "inputs": ["auto_rev", "q3_del"], "decimals": 0, "as_of": "2026-09-30"
+    },
+    {
+      "id": "loss_per", "label": "Q3 automotive gross loss per vehicle delivered, all models (our arithmetic)", "kind": "derived", "display": "$4,156", "value": 4156,
+      "formula": "auto_loss * 1000000 / q3_del", "scale": 1, "inputs": ["auto_loss", "q3_del"], "decimals": 0, "as_of": "2026-09-30"
+    },
+    {
+      "id": "auto_margin", "label": "Q3 automotive gross loss as a share of automotive revenue (our arithmetic)", "kind": "derived", "display": "5.2%", "value": 5.2,
+      "formula": "auto_loss / (auto_rev * 1000)", "scale": 100, "inputs": ["auto_loss", "auto_rev"], "decimals": 1, "as_of": "2026-09-30"
+    },
+    {
+      "id": "quad_pct", "label": "$8,000 discount as a share of Q3 automotive revenue per vehicle (our arithmetic)", "kind": "derived", "display": "9.9%", "value": 9.9,
+      "formula": "disc_quad * q3_del / (auto_rev * 1000000000)", "scale": 100, "inputs": ["disc_quad", "q3_del", "auto_rev"], "decimals": 1, "as_of": "2026-12-01"
+    },
+    {
+      "id": "other_pct", "label": "$2,000 discount as a share of Q3 automotive revenue per vehicle (our arithmetic)", "kind": "derived", "display": "2.5%", "value": 2.5,
+      "formula": "disc_other * q3_del / (auto_rev * 1000000000)", "scale": 100, "inputs": ["disc_other", "q3_del", "auto_rev"], "decimals": 1, "as_of": "2026-12-01"
+    }
+  ],
+  "time_sensitive": [
+    {
+      "claim": "The December 2026 R1 offer ($8,000 Quad, $2,000 other eligible 2026 trims, order and deliver by December 31) as reported by three outlets; Rivian could change or extend it.",
+      "as_of": "2026-12-11",
+      "check_again_by": "2026-12-18"
+    },
+    {
+      "claim": "Full-year 2026 delivery guidance of 67,000 to 70,000 (October 29, 2026); Rivian reports Q4 deliveries in early January.",
+      "as_of": "2026-12-11",
+      "check_again_by": "2026-12-21"
+    },
+    {
+      "claim": "2027 R1 financing at 3.99% in December 2026.",
+      "as_of": "2026-12-11",
+      "check_again_by": "2026-12-18"
+    }
+  ]
+}
