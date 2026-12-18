@@ -2873,5 +2873,1331 @@
       ],
       "stale_after": "2026-12-14"
     }
+  },
+  {
+    "weekly_case": {
+      "id": "f1b6330d-6e8c-577d-b44a-6624d2ccc887",
+      "week_start": "2026-12-07",
+      "market_id": "ev",
+      "kind": "original",
+      "presented_by": "MarketLingo",
+      "title": "Nio: Pricier Cars or More Cars?",
+      "topic": "Choosing between margin and volume across a three-brand electric carmaker as deliveries slow",
+      "status": "scheduled",
+      "opens_at": "2026-12-07T08:00:00.000Z",
+      "closes_at": "2026-12-14T08:00:00.000Z",
+      "content": {
+        "hook": "Nio sold its most expensive mix yet, but expects fourth-quarter deliveries down as much as 19.1% and its cheaper compact brand is gaining share. Margin or volume?",
+        "tension": "Steering 2027 sales toward Nio's premium brand protects revenue per car and a thin operating profit, but steering toward its compact brand protects the deliveries and scale that Nio's large fixed costs depend on.",
+        "disclosure": "Educational case built from Nio's public releases of December 1, 2026. It is not investment advice, and the shares and ratios in Exhibit 2 are our arithmetic, not figures the company reports.",
+        "as_of": "2026-12-04",
+        "brief": [
+          "Nio is a Chinese electric carmaker with three brands. Its own releases describe the NIO brand as premium. FIREFLY, launched in 2025, was presented as a premium compact car for first-time buyers and second cars. Its other brand is ONVO. Nio does not report prices, revenue or margins by brand.",
+          "On December 1, 2026, Nio reported its third quarter, ended September 30, 2026. It delivered 109,178 vehicles, up 25.4% on a year earlier, but vehicle sales revenue rose faster, by 60.4% to RMB 30,802.3 million. Nio said the higher average selling price came from changes in product mix. The NIO brand supplied 62,500 of the cars.",
+          "Profit improved but stayed thin. Vehicle margin (vehicle sales minus their direct cost, as a share of vehicle sales) was 17.2%, up from 14.7% a year earlier but down from 18.5% in the second quarter, which Nio attributed to higher raw material costs. Gross profit of RMB 5,854.4 million did not cover R&D of RMB 2,343.5 million plus selling and administrative costs of RMB 4,413.3 million, so Nio had a loss from operations of RMB 750.2 million. On its adjusted (non-GAAP) measure, which excludes items such as stock pay, it made an operating profit of RMB 120.5 million, its fourth positive quarter in a row. It held RMB 63.0 billion of cash and investments.",
+          "The outlook is weaker. As of December 1, 2026, Nio expects 101,000 to 104,000 deliveries in the fourth quarter, down 19.1% to 16.7% on a year earlier, and revenue of RMB 29,405 million to RMB 30,595 million. It delivered 34,246 cars in October and 34,323 in November, when FIREFLY supplied 10,430 of them."
+        ],
+        "exhibits": [
+          {
+            "id": "raw",
+            "title": "Exhibit 1. Deliveries by brand and quarter-level results",
+            "note": "Q3 is the quarter ended September 30, 2026. RMB is Chinese yuan.",
+            "columns": [
+              "Item",
+              "Q3 2026",
+              "Month of November"
+            ],
+            "rows": [
+              [
+                "NIO brand deliveries",
+                "62,500",
+                "16,148"
+              ],
+              [
+                "ONVO brand deliveries",
+                "27,728",
+                "7,745"
+              ],
+              [
+                "FIREFLY brand deliveries",
+                "18,950",
+                "10,430"
+              ],
+              [
+                "Total deliveries",
+                "109,178",
+                "34,323"
+              ],
+              [
+                "Total revenues",
+                "RMB 33,954.6 million",
+                "not reported"
+              ],
+              [
+                "Vehicle margin",
+                "17.2%",
+                "not reported"
+              ],
+              [
+                "Non-GAAP operating profit",
+                "RMB 120.5 million",
+                "not reported"
+              ]
+            ],
+            "source_ids": [
+              "q3",
+              "nov",
+              "ff"
+            ]
+          },
+          {
+            "id": "ratios",
+            "title": "Exhibit 2. Mix, price and cushion (our arithmetic)",
+            "note": "Revenue per vehicle uses total revenue, which includes some non-car sales. Q4 uses the midpoints of Nio's outlook.",
+            "columns": [
+              "Measure",
+              "Value"
+            ],
+            "rows": [
+              [
+                "NIO brand share of deliveries: Q3 / November",
+                "57.2% / 47.0%"
+              ],
+              [
+                "FIREFLY share of deliveries: Q3 / November",
+                "17.4% / 30.4%"
+              ],
+              [
+                "ONVO share of deliveries: Q3 / November",
+                "25.4% / 22.6%"
+              ],
+              [
+                "Vehicle sales per car delivered, Q3",
+                "RMB 282,129"
+              ],
+              [
+                "Total revenue per car: Q3 / Q4 outlook",
+                "RMB 311,002 / RMB 292,683"
+              ],
+              [
+                "Change in revenue per car, Q3 to Q4 outlook",
+                "down 5.9%"
+              ],
+              [
+                "December deliveries implied by the outlook",
+                "32,431 to 35,431"
+              ],
+              [
+                "One point of margin on Q3 revenue",
+                "RMB 339.5 million"
+              ],
+              [
+                "One point of margin versus non-GAAP operating profit",
+                "2.8x"
+              ]
+            ],
+            "source_ids": [
+              "q3",
+              "nov"
+            ]
+          }
+        ],
+        "question": {
+          "text": "You lead sales and product planning at Nio for the first half of 2027. Sales, marketing and production attention cannot go everywhere at once. Decide whether your plan leans toward the premium NIO brand to protect revenue per car and margin, or toward FIREFLY and ONVO to protect volume, while keeping the adjusted operating profit positive."
+        },
+        "response": {
+          "parts": [
+            {
+              "id": "read",
+              "label": "Read the numbers",
+              "prompt": "What do Exhibits 1 and 2 say about where Nio's revenue per car and its profit cushion are heading, and why?",
+              "max_words": 90,
+              "minutes": 2
+            },
+            {
+              "id": "call",
+              "label": "Your call",
+              "prompt": "Choose which side your plan leans toward. Say what you would push, what you would hold back, and how it keeps adjusted operating profit positive.",
+              "max_words": 140,
+              "minutes": 2.5
+            },
+            {
+              "id": "losers",
+              "label": "Who loses",
+              "prompt": "Who pays for your choice (buyers of one brand, dealers and staff, or shareholders), and how would you limit the damage?",
+              "max_words": 80,
+              "minutes": 1.5
+            },
+            {
+              "id": "trigger",
+              "label": "When to switch",
+              "prompt": "What result, measured when, would make you change course?",
+              "max_words": 60,
+              "minutes": 1.5
+            }
+          ]
+        },
+        "sources": [
+          {
+            "id": "q3",
+            "title": "NIO Inc. Reports Unaudited Third Quarter 2026 Financial Results (Form 6-K Exhibit 99.1)",
+            "publisher": "U.S. Securities and Exchange Commission, filed by NIO Inc.",
+            "url": "https://www.sec.gov/Archives/edgar/data/0001736541/000110465926133029/tm2630826d1_ex99-1.htm",
+            "published": "2026-12-01",
+            "accessed": "2026-12-04",
+            "tier": "primary"
+          },
+          {
+            "id": "nov",
+            "title": "NIO Inc. Provides November 2026 Delivery Update (Form 6-K Exhibit 99.1)",
+            "publisher": "U.S. Securities and Exchange Commission, filed by NIO Inc.",
+            "url": "https://www.sec.gov/Archives/edgar/data/0001736541/000110465926132985/tm2630826d2_ex99-1.htm",
+            "published": "2026-12-01",
+            "accessed": "2026-12-04",
+            "tier": "primary"
+          },
+          {
+            "id": "ff",
+            "title": "Nio's Firefly begins deliveries in China with goal to capture 10% of premium compact EV segment",
+            "publisher": "CarNewsChina",
+            "url": "https://carnewschina.com/2025/04/30/nios-firefly-begins-deliveries-with-goal-to-capture-10-of-premium-compact-ev-segment/",
+            "published": "2025-04-30",
+            "accessed": "2026-12-04",
+            "tier": "secondary"
+          }
+        ]
+      }
+    },
+    "scoring": {
+      "case_id": "f1b6330d-6e8c-577d-b44a-6624d2ccc887",
+      "rubric": [
+        {
+          "id": "reading",
+          "name": "Reading the data",
+          "weight": 25,
+          "part_ids": [
+            "read"
+          ],
+          "measures": "Whether the answer links the brand-mix shift to revenue per car and sizes the profit cushion correctly.",
+          "excellent": "Notes FIREFLY's share rising from 17.4% to 30.4% while revenue per car is guided down 5.9%, and shows that one point of margin is about 2.8x the adjusted operating profit, while saying Nio does not report brand margins.",
+          "weak": "Lists deliveries without comparing mix, or claims to know each brand's margin or price."
+        },
+        {
+          "id": "call",
+          "name": "A clear decision with a profit path",
+          "weight": 30,
+          "part_ids": [
+            "call"
+          ],
+          "measures": "Whether the plan commits to one lean and explains concretely how it keeps adjusted operating profit positive.",
+          "excellent": "Commits to a side, names what gets pushed and what gets held back, and connects it to margin per car, fixed costs of about RMB 6,756.8 million a quarter and the falling outlook.",
+          "weak": "Says to grow every brand at once, or picks a side with no link to the profit cushion."
+        },
+        {
+          "id": "losers",
+          "name": "Who loses and how to limit it",
+          "weight": 20,
+          "part_ids": [
+            "losers"
+          ],
+          "measures": "Whether the answer names the real losers of its own plan and a credible way to reduce harm.",
+          "excellent": "Names a specific group, such as FIREFLY buyers facing fewer offers, staff on underused lines, or shareholders waiting for GAAP profit, and gives one concrete mitigation.",
+          "weak": "Claims nobody loses, or lists everyone with no mitigation."
+        },
+        {
+          "id": "trigger",
+          "name": "A measurable trigger",
+          "weight": 10,
+          "part_ids": [
+            "trigger"
+          ],
+          "measures": "Whether the answer sets a dated, numeric test that would change the plan.",
+          "excellent": "Gives a metric, a threshold and a date, for example monthly deliveries against the 32,431 implied for December, or vehicle margin against 17.2% at the next quarterly report.",
+          "weak": "Says the team will monitor sales, with no number or date."
+        },
+        {
+          "id": "numbers",
+          "name": "Use of numbers throughout",
+          "weight": 15,
+          "part_ids": [
+            "all"
+          ],
+          "measures": "Whether case figures support each claim across all parts, used accurately and without invented data.",
+          "excellent": "Uses at least three case figures correctly, labels shares and per-car figures as our arithmetic, and does not invent brand prices, brand margins or factory capacity.",
+          "weak": "Uses no numbers, misreads a ratio, or invents a statistic."
+        }
+      ],
+      "model_answer": {
+        "summary": "Lean toward the premium NIO brand, keep FIREFLY growing only where it adds margin, and switch to a volume push if deliveries fall well below the outlook.",
+        "parts": [
+          {
+            "part_id": "read",
+            "text": "Mix drove the gains: vehicle sales rose 60.4% on 25.4% more deliveries, and Nio credits product mix. That mix is reversing. FIREFLY rose from 17.4% of deliveries in Q3 to 30.4% in November while the NIO brand fell from 57.2% to 47.0%, and revenue per car is guided down 5.9%. The cushion is tiny: one point of margin is RMB 339.5 million, 2.8x the RMB 120.5 million adjusted profit, and margin already slipped from 18.5% to 17.2%."
+          },
+          {
+            "part_id": "call",
+            "text": "Lean premium. Put launch and marketing effort behind NIO-brand models, where Nio's own release ties the higher selling price to mix. Keep FIREFLY selling, but avoid deep discounts to buy volume, because each point of margin lost costs about 2.8x the adjusted profit. Hold back new ONVO and FIREFLY spending until margins recover. This accepts lower deliveries against RMB 6,756.8 million of quarterly R&D and selling costs, so trim selling spend on the cheaper brands to keep adjusted profit positive."
+          },
+          {
+            "part_id": "losers",
+            "text": "FIREFLY and ONVO buyers see fewer offers, and staff on those lines face slower hiring. Shareholders hoping for volume growth wait. Limit it by keeping prices stable rather than raising them, and by moving staff to NIO-brand demand instead of cutting."
+          },
+          {
+            "part_id": "trigger",
+            "text": "If December deliveries come in below 32,431, or vehicle margin falls below 17.2% at the next report, shift toward volume and cost cuts."
+          }
+        ],
+        "alternatives": [
+          {
+            "option": "Volume first: push FIREFLY and ONVO to fill factories",
+            "better_when": "Material costs ease and the cheaper brands earn margins close to the average, so scale spreads the fixed costs faster than mix loses revenue per car."
+          },
+          {
+            "option": "Cost first: cut R&D and selling spend, keep the mix as it is",
+            "better_when": "Demand falls across all three brands, so neither lean can lift revenue and only lower fixed costs protect the adjusted profit."
+          },
+          {
+            "option": "Use the RMB 63.0 billion cash to accept losses for share",
+            "better_when": "Rivals cut prices hard and losing buyers now would cost more later than a few quarters of losses."
+          }
+        ],
+        "key_fact_ids": [
+          "ff_sh_nov",
+          "ff_sh_q3",
+          "rpv_drop",
+          "pt1_x",
+          "vm_q3",
+          "vm_q2",
+          "dec_lo",
+          "opex_q3"
+        ]
+      },
+      "common_traps": [
+        {
+          "trap": "Inventing prices or margins for each brand",
+          "why": "Nio does not report revenue, price or margin by brand. Use the mix shift and revenue per car, and say what you would need to learn."
+        },
+        {
+          "trap": "Answering as an investor",
+          "why": "The question is about running Nio's sales and product plan, not whether to buy or sell the shares."
+        },
+        {
+          "trap": "Promising more volume and higher margin at once",
+          "why": "The case is about what gives when the two pull apart. A plan with no lean and no trigger skips the trade-off."
+        },
+        {
+          "trap": "Reading the adjusted profit as GAAP profit",
+          "why": "Nio still had a GAAP loss from operations of RMB 750.2 million. The adjusted figure excludes items such as stock pay."
+        }
+      ],
+      "facts": [
+        {
+          "id": "deliv_q3",
+          "label": "Vehicle deliveries, quarter ended September 30, 2026",
+          "kind": "reported",
+          "display": "109,178",
+          "value": 109178,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Vehicle deliveries were 109,178 in the third quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Vehicle deliveries were 109,178 in the third quarter of 2026"
+            }
+          ]
+        },
+        {
+          "id": "deliv_g",
+          "label": "Delivery growth versus the third quarter of 2025",
+          "kind": "reported",
+          "display": "25.4%",
+          "value": 25.4,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "representing an increase of 25.4% from the third quarter of 2025"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "representing an increase of 25.4% from the third quarter of 2025"
+            }
+          ]
+        },
+        {
+          "id": "nio_q3",
+          "label": "NIO brand deliveries, third quarter of 2026",
+          "kind": "reported",
+          "display": "62,500",
+          "value": 62500,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "The deliveries consisted of 62,500 vehicles from NIO brand"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "The deliveries consisted of 62,500 vehicles from NIO brand"
+            }
+          ]
+        },
+        {
+          "id": "onvo_q3",
+          "label": "ONVO brand deliveries, third quarter of 2026",
+          "kind": "reported",
+          "display": "27,728",
+          "value": 27728,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "27,728 vehicles from ONVO brand"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "27,728 vehicles from ONVO brand"
+            }
+          ]
+        },
+        {
+          "id": "ff_q3",
+          "label": "FIREFLY brand deliveries, third quarter of 2026",
+          "kind": "reported",
+          "display": "18,950",
+          "value": 18950,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "and 18,950 vehicles from FIREFLY brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "18,950 vehicles from FIREFLY brand"
+            }
+          ]
+        },
+        {
+          "id": "vs_q3",
+          "label": "Vehicle sales revenue, third quarter of 2026",
+          "kind": "reported",
+          "display": "RMB 30,802.3 million",
+          "value": 30802.3,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Vehicle sales were RMB30,802.3 million (US$4,594.3 million) in the third quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Vehicle sales were RMB30,802.3 million"
+            }
+          ]
+        },
+        {
+          "id": "vsg",
+          "label": "Vehicle sales growth versus the third quarter of 2025",
+          "kind": "reported",
+          "display": "60.4%",
+          "value": 60.4,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "representing an increase of 60.4% from the third quarter of 2025"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "representing an increase of 60.4% from the third quarter of 2025"
+            }
+          ]
+        },
+        {
+          "id": "rev_q3",
+          "label": "Total revenues, third quarter of 2026",
+          "kind": "reported",
+          "display": "RMB 33,954.6 million",
+          "value": 33954.6,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Total revenues were RMB33,954.6 million (US$5,064.5 million) in the third quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Total revenues were RMB33,954.6 million"
+            }
+          ]
+        },
+        {
+          "id": "vm_q3",
+          "label": "Vehicle margin, third quarter of 2026",
+          "kind": "reported",
+          "display": "17.2%",
+          "value": 17.2,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Vehicle margin in the third quarter of 2026 was 17.2%, compared with 14.7% in the third quarter of 2025"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Vehicle margin in the third quarter of 2026 was 17.2%"
+            }
+          ]
+        },
+        {
+          "id": "vm_q2",
+          "label": "Vehicle margin, second quarter of 2026",
+          "kind": "reported",
+          "display": "18.5%",
+          "value": 18.5,
+          "as_of": "2026-06-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "and 18.5% in the second quarter of 2026."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "18.5% in the second quarter of 2026"
+            }
+          ]
+        },
+        {
+          "id": "vm_q3_25",
+          "label": "Vehicle margin, third quarter of 2025",
+          "kind": "reported",
+          "display": "14.7%",
+          "value": 14.7,
+          "as_of": "2025-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "compared with 14.7% in the third quarter of 2025"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "14.7% in the third quarter of 2025"
+            }
+          ]
+        },
+        {
+          "id": "gp_q3",
+          "label": "Gross profit, third quarter of 2026",
+          "kind": "reported",
+          "display": "RMB 5,854.4 million",
+          "value": 5854.4,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Gross profit was RMB5,854.4 million (US$873.2 million) in the third quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Gross profit was RMB5,854.4 million"
+            }
+          ]
+        },
+        {
+          "id": "rd_q3",
+          "label": "Research and development expenses, third quarter of 2026",
+          "kind": "reported",
+          "display": "RMB 2,343.5 million",
+          "value": 2343.5,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Research and development expenses in the third quarter of 2026 were RMB2,343.5 million (US$349.5 million)"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Research and development expenses in the third quarter of 2026 were RMB2,343.5 million"
+            }
+          ]
+        },
+        {
+          "id": "sga_q3",
+          "label": "Selling, general and administrative expenses, third quarter of 2026",
+          "kind": "reported",
+          "display": "RMB 4,413.3 million",
+          "value": 4413.3,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Selling, general and administrative expenses in the third quarter of 2026 were RMB4,413.3 million (US$658.3 million)"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Selling, general and administrative expenses in the third quarter of 2026 were RMB4,413.3 million"
+            }
+          ]
+        },
+        {
+          "id": "oploss",
+          "label": "Loss from operations (GAAP), third quarter of 2026",
+          "kind": "reported",
+          "display": "RMB 750.2 million",
+          "value": 750.2,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Loss from operations was RMB750.2 million (US$111.9 million) in the third quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Loss from operations was RMB750.2 million"
+            }
+          ]
+        },
+        {
+          "id": "ng_op",
+          "label": "Adjusted (non-GAAP) profit from operations, third quarter of 2026",
+          "kind": "reported",
+          "display": "RMB 120.5 million",
+          "value": 120.5,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "adjusted profit from operations (non-GAAP) was RMB120.5 million (US$18.0 million)"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "adjusted profit from operations (non-GAAP) was RMB120.5 million"
+            }
+          ]
+        },
+        {
+          "id": "cash",
+          "label": "Cash, restricted cash, short-term investments and long-term time deposits, September 30, 2026",
+          "kind": "reported",
+          "display": "RMB 63.0 billion",
+          "value": 63,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Cash and cash equivalents, restricted cash, short-term investment and long-term time deposits were RMB63.0 billion (US$9.4 billion) as of September 30, 2026."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "were RMB63.0 billion (US$9.4 billion) as of September 30, 2026."
+            }
+          ]
+        },
+        {
+          "id": "q4_lo",
+          "label": "Low end of fourth-quarter 2026 delivery outlook",
+          "kind": "reported",
+          "display": "101,000",
+          "value": 101000,
+          "as_of": "2026-12-31",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Deliveries of vehicles to be between 101,000 and 104,000 vehicles"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Deliveries of vehicles to be between 101,000 and 104,000 vehicles"
+            }
+          ]
+        },
+        {
+          "id": "q4_hi",
+          "label": "High end of fourth-quarter 2026 delivery outlook",
+          "kind": "reported",
+          "display": "104,000",
+          "value": 104000,
+          "as_of": "2026-12-31",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Deliveries of vehicles to be between 101,000 and 104,000 vehicles"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "Deliveries of vehicles to be between 101,000 and 104,000 vehicles"
+            }
+          ]
+        },
+        {
+          "id": "q4_dlo",
+          "label": "Outlook decline in deliveries versus fourth quarter of 2025, high end of the drop",
+          "kind": "reported",
+          "display": "19.1%",
+          "value": 19.1,
+          "as_of": "2026-12-31",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "representing a decrease of approximately 19.1% to 16.7% from the same quarter of 2025."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "representing a decrease of approximately 19.1% to 16.7% from the same quarter of 2025"
+            }
+          ]
+        },
+        {
+          "id": "q4_dhi",
+          "label": "Outlook decline in deliveries versus fourth quarter of 2025, low end of the drop",
+          "kind": "reported",
+          "display": "16.7%",
+          "value": 16.7,
+          "as_of": "2026-12-31",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "representing a decrease of approximately 19.1% to 16.7% from the same quarter of 2025."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "representing a decrease of approximately 19.1% to 16.7% from the same quarter of 2025"
+            }
+          ]
+        },
+        {
+          "id": "q4r_lo",
+          "label": "Low end of fourth-quarter 2026 total revenue outlook",
+          "kind": "reported",
+          "display": "RMB 29,405 million",
+          "value": 29405,
+          "as_of": "2026-12-31",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Total revenues to be between RMB29,405 million (US$4,386 million) and RMB30,595 million (US$4,563 million)"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "between RMB29,405 million"
+            }
+          ]
+        },
+        {
+          "id": "q4r_hi",
+          "label": "High end of fourth-quarter 2026 total revenue outlook",
+          "kind": "reported",
+          "display": "RMB 30,595 million",
+          "value": 30595,
+          "as_of": "2026-12-31",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "Total revenues to be between RMB29,405 million (US$4,386 million) and RMB30,595 million (US$4,563 million)"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "RMB30,595 million"
+            }
+          ]
+        },
+        {
+          "id": "oct",
+          "label": "Deliveries in October 2026",
+          "kind": "reported",
+          "display": "34,246",
+          "value": 34246,
+          "as_of": "2026-10-31",
+          "sources": [
+            "q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "The Company delivered 34,246 vehicles and 34,323 vehicles in October and November 2026, respectively."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "The Company delivered 34,246 vehicles and 34,323 vehicles in October and November 2026, respectively."
+            }
+          ]
+        },
+        {
+          "id": "nov",
+          "label": "Deliveries in November 2026",
+          "kind": "reported",
+          "display": "34,323",
+          "value": 34323,
+          "as_of": "2026-11-30",
+          "sources": [
+            "nov"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "nov",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "The Company delivered 34,323 vehicles in November 2026."
+            },
+            {
+              "pass": 2,
+              "source_id": "nov",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "The Company delivered 34,323 vehicles in November 2026."
+            }
+          ]
+        },
+        {
+          "id": "nio_nov",
+          "label": "NIO brand deliveries, November 2026",
+          "kind": "reported",
+          "display": "16,148",
+          "value": 16148,
+          "as_of": "2026-11-30",
+          "sources": [
+            "nov"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "nov",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "The deliveries consisted of 16,148 vehicles from NIO brand"
+            },
+            {
+              "pass": 2,
+              "source_id": "nov",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "The deliveries consisted of 16,148 vehicles from NIO brand, 7,745 vehicles from ONVO brand, and 10,430 vehicles from FIREFLY brand."
+            }
+          ]
+        },
+        {
+          "id": "onvo_nov",
+          "label": "ONVO brand deliveries, November 2026",
+          "kind": "reported",
+          "display": "7,745",
+          "value": 7745,
+          "as_of": "2026-11-30",
+          "sources": [
+            "nov"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "nov",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "7,745 vehicles from ONVO brand"
+            },
+            {
+              "pass": 2,
+              "source_id": "nov",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "The deliveries consisted of 16,148 vehicles from NIO brand, 7,745 vehicles from ONVO brand, and 10,430 vehicles from FIREFLY brand."
+            }
+          ]
+        },
+        {
+          "id": "ff_nov",
+          "label": "FIREFLY brand deliveries, November 2026",
+          "kind": "reported",
+          "display": "10,430",
+          "value": 10430,
+          "as_of": "2026-11-30",
+          "sources": [
+            "nov"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "nov",
+              "method": "quote",
+              "checked_on": "2026-12-04",
+              "evidence": "and 10,430 vehicles from FIREFLY brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "nov",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-04",
+              "evidence": "The deliveries consisted of 16,148 vehicles from NIO brand, 7,745 vehicles from ONVO brand, and 10,430 vehicles from FIREFLY brand."
+            }
+          ]
+        },
+        {
+          "id": "asp_q3",
+          "label": "Vehicle sales per vehicle delivered, third quarter of 2026, in RMB (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 282,129",
+          "value": 282129,
+          "formula": "vs_q3 * 1000000 / deliv_q3",
+          "scale": 1,
+          "inputs": [
+            "vs_q3",
+            "deliv_q3"
+          ],
+          "decimals": 0,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "nio_sh_q3",
+          "label": "NIO brand share of deliveries, third quarter of 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "57.2%",
+          "value": 57.2,
+          "formula": "nio_q3 / deliv_q3",
+          "scale": 100,
+          "inputs": [
+            "nio_q3",
+            "deliv_q3"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "onvo_sh_q3",
+          "label": "ONVO brand share of deliveries, third quarter of 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "25.4%",
+          "value": 25.4,
+          "formula": "onvo_q3 / deliv_q3",
+          "scale": 100,
+          "inputs": [
+            "onvo_q3",
+            "deliv_q3"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "ff_sh_q3",
+          "label": "FIREFLY brand share of deliveries, third quarter of 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "17.4%",
+          "value": 17.4,
+          "formula": "ff_q3 / deliv_q3",
+          "scale": 100,
+          "inputs": [
+            "ff_q3",
+            "deliv_q3"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "nio_sh_nov",
+          "label": "NIO brand share of deliveries, November 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "47.0%",
+          "value": 47,
+          "formula": "nio_nov / nov",
+          "scale": 100,
+          "inputs": [
+            "nio_nov",
+            "nov"
+          ],
+          "decimals": 1,
+          "as_of": "2026-11-30"
+        },
+        {
+          "id": "onvo_sh_nov",
+          "label": "ONVO brand share of deliveries, November 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "22.6%",
+          "value": 22.6,
+          "formula": "onvo_nov / nov",
+          "scale": 100,
+          "inputs": [
+            "onvo_nov",
+            "nov"
+          ],
+          "decimals": 1,
+          "as_of": "2026-11-30"
+        },
+        {
+          "id": "ff_sh_nov",
+          "label": "FIREFLY brand share of deliveries, November 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "30.4%",
+          "value": 30.4,
+          "formula": "ff_nov / nov",
+          "scale": 100,
+          "inputs": [
+            "ff_nov",
+            "nov"
+          ],
+          "decimals": 1,
+          "as_of": "2026-11-30"
+        },
+        {
+          "id": "dec_lo",
+          "label": "December 2026 deliveries implied by the low end of the outlook (our arithmetic)",
+          "kind": "derived",
+          "display": "32,431",
+          "value": 32431,
+          "formula": "q4_lo - oct - nov",
+          "scale": 1,
+          "inputs": [
+            "q4_lo",
+            "oct",
+            "nov"
+          ],
+          "decimals": 0,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "dec_hi",
+          "label": "December 2026 deliveries implied by the high end of the outlook (our arithmetic)",
+          "kind": "derived",
+          "display": "35,431",
+          "value": 35431,
+          "formula": "q4_hi - oct - nov",
+          "scale": 1,
+          "inputs": [
+            "q4_hi",
+            "oct",
+            "nov"
+          ],
+          "decimals": 0,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "rpv_q3",
+          "label": "Total revenue per vehicle delivered, third quarter of 2026, in RMB (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 311,002",
+          "value": 311002,
+          "formula": "rev_q3 * 1000000 / deliv_q3",
+          "scale": 1,
+          "inputs": [
+            "rev_q3",
+            "deliv_q3"
+          ],
+          "decimals": 0,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "rpv_q4",
+          "label": "Total revenue per vehicle delivered at the midpoint of the fourth-quarter outlook, in RMB (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 292,683",
+          "value": 292683,
+          "formula": "(q4r_lo + q4r_hi) * 1000000 / (q4_lo + q4_hi)",
+          "scale": 1,
+          "inputs": [
+            "q4r_lo",
+            "q4r_hi",
+            "q4_lo",
+            "q4_hi"
+          ],
+          "decimals": 0,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "rpv_drop",
+          "label": "Drop in revenue per vehicle from the third quarter to the fourth-quarter outlook midpoint (our arithmetic)",
+          "kind": "derived",
+          "display": "5.9%",
+          "value": 5.9,
+          "formula": "1 - (q4r_lo + q4r_hi) * 1000000 / (q4_lo + q4_hi) / (rev_q3 * 1000000 / deliv_q3)",
+          "scale": 100,
+          "inputs": [
+            "q4r_lo",
+            "q4r_hi",
+            "q4_lo",
+            "q4_hi",
+            "rev_q3",
+            "deliv_q3"
+          ],
+          "decimals": 1,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "opex_q3",
+          "label": "R&D plus SG&A expenses, third quarter of 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 6,756.8 million",
+          "value": 6756.8,
+          "formula": "rd_q3 + sga_q3",
+          "scale": 1,
+          "inputs": [
+            "rd_q3",
+            "sga_q3"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "pt1",
+          "label": "One percentage point of margin on third-quarter revenue, in RMB million (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 339.5 million",
+          "value": 339.5,
+          "formula": "rev_q3 / 100",
+          "scale": 1,
+          "inputs": [
+            "rev_q3"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "pt1_x",
+          "label": "One point of margin divided by non-GAAP operating profit (our arithmetic)",
+          "kind": "derived",
+          "display": "2.8x",
+          "value": 2.8,
+          "formula": "rev_q3 / 100 / ng_op",
+          "scale": 1,
+          "inputs": [
+            "rev_q3",
+            "ng_op"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        }
+      ],
+      "time_sensitive": [
+        {
+          "claim": "Nio's fourth-quarter 2026 outlook of 101,000 to 104,000 deliveries and RMB 29,405 million to RMB 30,595 million of revenue (December 1, 2026 release).",
+          "as_of": "2026-12-04",
+          "check_again_by": "2026-12-14"
+        },
+        {
+          "claim": "December 2026 deliveries, once Nio reports them, will test the implied range of 32,431 to 35,431.",
+          "as_of": "2026-12-04",
+          "check_again_by": "2026-12-21"
+        },
+        {
+          "claim": "Monthly brand mix: FIREFLY's share of November 2026 deliveries; the December update could change it.",
+          "as_of": "2026-12-04",
+          "check_again_by": "2026-12-21"
+        }
+      ],
+      "stale_after": "2026-12-21"
+    }
   }
 ]
