@@ -3,6 +3,7 @@ import { localDateString } from "./dayMath";
 import { normalizeDisplayName } from "./displayName";
 import { log } from "./logger";
 import { storage } from "./storage";
+import { getStreakGoal, lastKnownStreak, streakGoalReminder } from "./streakGoal";
 const dateTrigger = (date) => ({ type: "date", date });
 let notificationsCache = null;
 async function loadNotifications() {
@@ -129,11 +130,14 @@ async function scheduleRolling(lessonCompletedToday) {
       { key: "urgent", hour: 22, minute: 10 }
     ];
     const ids = [];
+    const goal = await getStreakGoal(await storage.getUserId());
+    const streak = await lastKnownStreak();
     for (const window of windows) {
       const fireAt = new Date(now);
       fireAt.setHours(window.hour, window.minute, 0, 0);
       if (fireAt <= now) continue;
-      const script = getLeoNudge(window.key, displayName);
+      const goalLine = window.key === "evening" || window.key === "urgent" ? streakGoalReminder(window.key, streak, goal) : null;
+      const script = goalLine ? { title: goalLine.title, body: personalized(goalLine.body, displayName) } : getLeoNudge(window.key, displayName);
       const id = await Notifications.scheduleNotificationAsync({
         content: {
           title: script.title,
@@ -192,6 +196,8 @@ async function scheduleDailyFallbacks() {
     } catch (error) {
       log.warn("[LeoNudges] Could not verify today\u2019s lesson:", error);
     }
+    const goal = await getStreakGoal(await storage.getUserId());
+    const goalOpen = !!goal && await lastKnownStreak() < goal.days;
     for (let day = 0; day < 7; day += 1) {
       if (day === 0 && !todayUnfinished) continue;
       for (const slot of DAILY_FALLBACKS) {
@@ -202,7 +208,7 @@ async function scheduleDailyFallbacks() {
         await Notifications.scheduleNotificationAsync({
           content: {
             title: slot.title,
-            body: personalized(slot.body, displayName),
+            body: personalized(slot.key === "evening" && goalOpen && goal ? `{name}, one lesson keeps your ${goal.days}-day streak goal on track.` : slot.body, displayName),
             sound: true,
             data: { type: "daily_fallback", route: "/(tabs)/home", slot: slot.key, localDate: localDateString(fireAt) }
           },

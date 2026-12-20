@@ -7,6 +7,10 @@
     "ms": 5208,
     "loop": false
   },
+  "leo-calendar": {
+    "ms": 3133,
+    "loop": false
+  },
   "leo-call-listen": {
     "ms": 7917,
     "loop": true
@@ -18,6 +22,22 @@
   "leo-call-think": {
     "ms": 6917,
     "loop": true
+  },
+  "leo-cheer": {
+    "ms": 3133,
+    "loop": false
+  },
+  "leo-clipboard-hold": {
+    "ms": 67,
+    "loop": false
+  },
+  "leo-clipboard-in": {
+    "ms": 1667,
+    "loop": false
+  },
+  "leo-clipboard-write": {
+    "ms": 2733,
+    "loop": false
   },
   "leo-done": {
     "ms": 5067,
@@ -31,9 +51,17 @@
     "ms": 2000,
     "loop": false
   },
+  "leo-excited": {
+    "ms": 2667,
+    "loop": false
+  },
   "leo-eyes-open": {
     "ms": 800,
     "loop": false
+  },
+  "leo-flame-loop": {
+    "ms": 4467,
+    "loop": true
   },
   "leo-greet": {
     "ms": 2000,
@@ -51,6 +79,10 @@
     "ms": 6048,
     "loop": true
   },
+  "leo-nod": {
+    "ms": 2533,
+    "loop": false
+  },
   "leo-notes-loop": {
     "ms": 4600,
     "loop": true
@@ -59,8 +91,16 @@
     "ms": 2667,
     "loop": false
   },
+  "leo-phone-peek": {
+    "ms": 3133,
+    "loop": false
+  },
   "leo-play": {
     "ms": 5333,
+    "loop": false
+  },
+  "leo-point": {
+    "ms": 2667,
     "loop": false
   },
   "leo-reading-loop": {
@@ -82,5 +122,9 @@
   "leo-wake": {
     "ms": 3200,
     "loop": false
+  },
+  "leo-wave-loop": {
+    "ms": 5267,
+    "loop": true
   }
 }

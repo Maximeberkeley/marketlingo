@@ -45,3 +45,16 @@ conv leo-encourage     --speed 2
 conv leo-greet         --speed 2
 # Loading screen
 conv leo-loading-loop  --loop --fps 24 --size 512 --drop-last 1   # the shipped file also blends its last 6 frames into the first
+# Onboarding (app/onboarding/preview). leo-clipboard-in / -write / -hold are frames 0-47, 48-83 and 48 of one
+# Runway clip: trim with ffmpeg (trim=start_frame=..:end_frame=..) before converting.
+conv leo-wave-loop      --loop --hold 1200
+conv leo-clipboard-in   --speed 1.2
+conv leo-clipboard-write  --speed 0.55   # frames 48-83, plays once per tap
+conv leo-clipboard-hold   # frame 48 alone: Leo holding the clipboard still
+conv leo-nod            --speed 1.6
+conv leo-excited        --speed 1.5
+conv leo-phone-peek     --speed 1.3
+conv leo-point          --speed 1.5
+conv leo-cheer          --speed 1.3
+conv leo-flame-loop     --loop --speed 0.9
+conv leo-calendar       --speed 1.3

@@ -5,9 +5,13 @@ import { COLORS } from '../../lib/constants';
 
 interface StreakBadgeProps {
   count: number;
+  /** The learner's streak goal in days; shows "3/14" and a thin bar filling toward it. */
+  goal?: number | null;
 }
 
-export function StreakBadge({ count }: StreakBadgeProps) {
+export function StreakBadge({ count, goal }: StreakBadgeProps) {
+  const showGoal = !!goal && goal > 0;
+  const pct = showGoal ? Math.min(1, count / goal!) : 0;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
   const flameRotate = useRef(new Animated.Value(0)).current;
   const isOnFire = count >= 7;
@@ -46,7 +50,15 @@ export function StreakBadge({ count }: StreakBadgeProps) {
       <Animated.View style={isOnFire ? { transform: [{ rotate: rotation }] } : undefined}>
         <MaterialCommunityIcons name="fire" size={22} color={COLORS.streak} />
       </Animated.View>
-      <Text style={styles.count}>{count}</Text>
+      <Text style={styles.count}>
+        {count}
+        {showGoal ? <Text style={styles.goal}>/{goal}</Text> : null}
+      </Text>
+      {showGoal && (
+        <View style={styles.goalTrack}>
+          <View style={[styles.goalFill, { width: `${pct * 100}%` }]} />
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -70,5 +82,26 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     color: COLORS.streak,
+  },
+  goal: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.streak,
+    opacity: 0.6,
+  },
+  goalTrack: {
+    position: 'absolute',
+    left: 14,
+    right: 14,
+    bottom: 5,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: COLORS.streakBadgeBorder,
+    overflow: 'hidden',
+  },
+  goalFill: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: COLORS.streak,
   },
 });
