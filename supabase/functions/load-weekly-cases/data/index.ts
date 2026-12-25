@@ -2876,5 +2876,789 @@ export const WEEKLY_CASES = [
       ],
       "stale_after": "2026-12-14"
     }
+  },
+  {
+    "weekly_case": {
+      "id": "bdddb017-5641-5588-ab0c-8c4804a18b47",
+      "week_start": "2026-12-28",
+      "market_id": "fintech",
+      "kind": "original",
+      "presented_by": "MarketLingo",
+      "title": "Capital One Buys Cars.com: Neutral Marketplace or Loan Funnel?",
+      "topic": "How a bank should use a car marketplace it is buying without driving away the dealers who pay for it",
+      "status": "scheduled",
+      "opens_at": "2026-12-28T08:00:00.000Z",
+      "closes_at": "2027-01-04T08:00:00.000Z",
+      "content": {
+        "hook": "Capital One is paying $993 million for Cars.com, where 24.7 million people shop each month. Dealers pay 89.8% of its revenue. Whose loans should shoppers see?",
+        "tension": "Putting Capital One loans in front of Cars.com shoppers could add car loans for the bank, but the dealers who pay 89.8% of Cars.com revenue also earn money arranging loans from rival lenders and may leave a site that competes with them.",
+        "disclosure": "Educational case built from company releases and filings as of December 24, 2026. It is not investment advice. The ratios in Exhibit 2 are our arithmetic, not figures the companies report.",
+        "as_of": "2026-12-24",
+        "brief": [
+          "On December 21, 2026, Capital One agreed to buy Cars.com for $17.00 per share in cash, a total equity value of about $993 million. Cars.com runs a website where people shop for new and used cars, and sells subscriptions, advertising and software to car dealers. Capital One also lends to car buyers, mostly through dealers. As of December 21, 2026, the deal is pending: it needs a majority of Cars.com shares tendered and antitrust clearance in the US and Canada, and is expected to close in the first quarter of 2027.",
+          "Cars.com is a dealer business. In the third quarter of 2026 it earned $181.9 million of revenue, of which $163.4 million came from dealer subscriptions. It had 19,251 paying dealer customers on September 30, 2026, against 19,526 a year earlier, and each paid an average of $2,532 a month. About 24.7 million people visited each month on average, and its adjusted EBITDA margin (profit before interest, tax and depreciation, adjusted by the company) was 30.7%.",
+          "Capital One Auto lends mostly through dealers. It originated $13,103 million of car loans in the third quarter of 2026, 22% more than a year before, and held $92.9 billion of auto loans on September 30, 2026. Its Dealer Navigator software, used by more than 15,000 dealers, lets dealers adjust loan terms in real time.",
+          "Reporting by Yahoo Finance quotes Capital One's chief executive describing each car loan as a dealer \"holding an auction\" among lenders; buying Cars.com gives Capital One a way to reach shoppers before that auction. The companies say Cars.com will keep running its marketplace and dealer software alongside Capital One Auto. They have not said whether other lenders' offers will appear on the site, and they have given no target for loans or savings from the deal."
+        ],
+        "exhibits": [
+          {
+            "id": "figures",
+            "title": "Exhibit 1. The two businesses",
+            "note": "Cars.com figures are for the quarter ended September 30, 2026. Capital One auto loans are the balance at that date.",
+            "columns": [
+              "Item",
+              "Figure"
+            ],
+            "rows": [
+              [
+                "Deal equity value",
+                "$993 million"
+              ],
+              [
+                "Price per Cars.com share, cash",
+                "$17.00"
+              ],
+              [
+                "Cars.com revenue, Q3 2026",
+                "$181.9 million"
+              ],
+              [
+                "Of which dealer subscriptions",
+                "$163.4 million"
+              ],
+              [
+                "Paying dealers, September 30, 2026 (a year earlier)",
+                "19,251 (19,526)"
+              ],
+              [
+                "Average revenue per dealer, per month",
+                "$2,532"
+              ],
+              [
+                "Monthly unique visitors",
+                "24.7 million"
+              ],
+              [
+                "Capital One auto originations, Q3 2026 (growth)",
+                "$13,103 million (22%)"
+              ],
+              [
+                "Dealers using Capital One Dealer Navigator",
+                "more than 15,000"
+              ]
+            ],
+            "source_ids": [
+              "cof_release",
+              "cars_q3",
+              "cof_10q"
+            ]
+          },
+          {
+            "id": "ratios",
+            "title": "Exhibit 2. What is at stake (our arithmetic)",
+            "note": "Each line uses figures in Exhibit 1. The overlap between Dealer Navigator dealers and Cars.com dealers is not disclosed.",
+            "columns": [
+              "Comparison",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Dealer subscriptions as a share of Cars.com revenue",
+                "89.8%"
+              ],
+              [
+                "Yearly revenue from each thousand dealers at $2,532 a month",
+                "$30.4 million"
+              ],
+              [
+                "Paying dealers lost in the year to September 30, 2026",
+                "275"
+              ],
+              [
+                "Deal value as a share of one quarter of Capital One auto loans made",
+                "7.6%"
+              ],
+              [
+                "Dealer Navigator dealers as a share of Cars.com paying dealers",
+                "78%"
+              ]
+            ],
+            "source_ids": [
+              "cof_release",
+              "cars_q3",
+              "cof_10q"
+            ]
+          }
+        ],
+        "question": {
+          "text": "You will run Cars.com inside Capital One Auto once the deal closes. Before closing, the leadership team wants your policy for the first year on how car loans appear to shoppers on Cars.com: stay open to all lenders, put Capital One first, or something in between. The dealers who pay for the site must stay."
+        },
+        "response": {
+          "parts": [
+            {
+              "id": "read",
+              "label": "Read the numbers",
+              "prompt": "What do Exhibits 1 and 2 tell you about where Cars.com's money comes from and what a dealer exodus would cost?",
+              "max_words": 90,
+              "minutes": 2
+            },
+            {
+              "id": "call",
+              "label": "Your call",
+              "prompt": "State your first-year policy for loan offers on Cars.com. What will shoppers see, what will dealers keep, and what changes for rival lenders?",
+              "max_words": 140,
+              "minutes": 2.5
+            },
+            {
+              "id": "losers",
+              "label": "Who loses",
+              "prompt": "Who pays for your choice (dealers, rival lenders or Capital One), and how would you limit the damage?",
+              "max_words": 90,
+              "minutes": 2
+            },
+            {
+              "id": "trigger",
+              "label": "When to switch",
+              "prompt": "What result, measured when, would make you change the policy?",
+              "max_words": 60,
+              "minutes": 1.5
+            }
+          ]
+        },
+        "sources": [
+          {
+            "id": "cof_release",
+            "title": "Capital One to Acquire Cars.com (press release, Form 8-K Exhibit 99.1)",
+            "publisher": "U.S. Securities and Exchange Commission, filed by Capital One Financial Corporation",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000927628/000119312526504393/d193636dex991.htm",
+            "published": "2026-12-21",
+            "accessed": "2026-12-25",
+            "tier": "primary"
+          },
+          {
+            "id": "cars_release",
+            "title": "Capital One to Acquire Cars.com",
+            "publisher": "Cars.com Inc. investor relations",
+            "url": "https://investor.cars.com/2026-12-21-Capital-One-to-Acquire-Cars-com",
+            "published": "2026-12-21",
+            "accessed": "2026-12-25",
+            "tier": "primary"
+          },
+          {
+            "id": "cars_q3",
+            "title": "Cars.com Reports Third Quarter 2026 Results",
+            "publisher": "Cars.com Inc. investor relations",
+            "url": "https://investor.cars.com/2026-11-05-Cars-com-Reports-Third-Quarter-2026-Results",
+            "published": "2026-11-05",
+            "accessed": "2026-12-25",
+            "tier": "primary"
+          },
+          {
+            "id": "cof_10q",
+            "title": "Capital One Financial Corporation Form 10-Q for the quarter ended September 30, 2026",
+            "publisher": "U.S. Securities and Exchange Commission",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000927628/000092762826000152/cof-20260930.htm",
+            "published": null,
+            "accessed": "2026-12-25",
+            "tier": "primary"
+          },
+          {
+            "id": "yahoo",
+            "title": "Capital One makes a $993 million bet it can change how Americans buy cars",
+            "publisher": "Yahoo Finance",
+            "url": "https://finance.yahoo.com/markets/stocks/article/capital-one-makes-a-993-million-bet-it-can-change-how-americans-buy-cars-150358360.html",
+            "published": "2026-12-21",
+            "accessed": "2026-12-25",
+            "tier": "secondary"
+          }
+        ]
+      }
+    },
+    "scoring": {
+      "case_id": "bdddb017-5641-5588-ab0c-8c4804a18b47",
+      "rubric": [
+        {
+          "id": "reading",
+          "name": "Reading the data",
+          "weight": 25,
+          "part_ids": [
+            "read"
+          ],
+          "measures": "Whether the answer sees that Cars.com is paid by dealers, not shoppers, and sizes the cost of losing them.",
+          "excellent": "Notes that dealers pay 89.8% of revenue, converts dealer losses into money (about $30.4 million a year for each thousand dealers), sees that the base was already shrinking (275 fewer in a year), and compares the $993 million price with Capital One's loan volume.",
+          "weak": "Treats the 24.7 million visitors as the business, or lists the figures without saying what they mean for the decision."
+        },
+        {
+          "id": "call",
+          "name": "A clear, concrete policy",
+          "weight": 30,
+          "part_ids": [
+            "call"
+          ],
+          "measures": "Whether the answer commits to one policy and says what shoppers, dealers and rival lenders will experience.",
+          "excellent": "Picks a policy, describes how loan offers are shown, says what dealers keep (pricing, control of the sale, access for other lenders), and links the choice to the numbers.",
+          "weak": "Says \"balance both\" with no rule, or picks an option without saying how it would work on the site."
+        },
+        {
+          "id": "losers",
+          "name": "Who loses and how to limit it",
+          "weight": 20,
+          "part_ids": [
+            "losers"
+          ],
+          "measures": "Whether the answer names who bears the cost and gives a credible way to limit it.",
+          "excellent": "Names the losing group plainly (for example Capital One forgoing loans in year one, or dealers losing control of financing) and offers a specific guardrail such as a written lender-neutral rule or unchanged subscription prices.",
+          "weak": "Claims nobody loses, or names a loser with no response."
+        },
+        {
+          "id": "trigger",
+          "name": "A measurable trigger",
+          "weight": 10,
+          "part_ids": [
+            "trigger"
+          ],
+          "measures": "Whether the answer sets a metric, a threshold and a time to review.",
+          "excellent": "Sets a dealer-count or churn threshold, and a loan-volume signal, with a review date after closing.",
+          "weak": "Says \"monitor results\" with no number or date."
+        },
+        {
+          "id": "numbers",
+          "name": "Use of numbers throughout",
+          "weight": 15,
+          "part_ids": [
+            "read",
+            "call",
+            "losers",
+            "trigger"
+          ],
+          "measures": "Whether figures from the case are used correctly and none are invented.",
+          "excellent": "Uses at least three case figures accurately, labels its own arithmetic, and says what the companies have not disclosed instead of guessing.",
+          "weak": "Invents a loan margin, conversion rate or synergy target, or misreads units such as monthly versus yearly revenue."
+        }
+      ],
+      "model_answer": {
+        "summary": "Keep Cars.com open to all lenders in year one, add Capital One pre-qualification as an opt-in shopper tool shown beside dealer financing, and keep dealer prices and control unchanged. Tighten only if dealers stay.",
+        "parts": [
+          {
+            "part_id": "read",
+            "text": "Cars.com is paid by dealers: subscriptions are 89.8% of revenue. At $2,532 a month, each thousand dealers who leave cost about $30.4 million a year, and the base already fell by 275 in a year. The visitors matter only because dealers pay to reach them. For Capital One the price is small, 7.6% of one quarter's auto loans, so the risk is less the $993 million than spoiling a dealer channel it already lends through."
+          },
+          {
+            "part_id": "call",
+            "text": "Stay open, with an opt-in Capital One tool. Shoppers can choose to see a Capital One pre-qualified rate next to the dealer's own financing, never instead of it. Dealers keep their subscription prices, set their own deals and can still send loans to any lender. Rival lenders keep any access they have. Capital One wins by being useful to shoppers and by tying Cars.com software to Dealer Navigator, which already reaches more than 15,000 dealers, about 78% as many as Cars.com's paying base."
+          },
+          {
+            "part_id": "losers",
+            "text": "Capital One gives up faster loan growth in year one, and shareholders wait for proof. Dealers lose a little control because some shoppers arrive with a rate in hand. Limit it with a published lender-neutral rule for listings and a one-year price freeze for dealer subscriptions."
+          },
+          {
+            "part_id": "trigger",
+            "text": "Review two quarters after closing. If paying dealers fall below 18,251, a loss of a thousand, pull the tool back. If dealers hold steady and opt-in shoppers turn into loans, put Capital One offers higher on the page."
+          }
+        ],
+        "alternatives": [
+          {
+            "option": "Capital One first: show its pre-qualified rate on every listing",
+            "better_when": "Most Cars.com dealers already use Dealer Navigator, so they gain from Capital One loans and are unlikely to cancel, and loan growth matters more than Cars.com revenue."
+          },
+          {
+            "option": "Fully neutral: run Cars.com at arm's length with no Capital One features in year one",
+            "better_when": "Dealer cancellations rise after the deal is announced, or regulators ask for neutrality, so protecting $163.4 million a quarter of dealer revenue comes first."
+          },
+          {
+            "option": "Dealer-side first: sell Dealer Navigator and lending to Cars.com dealers, leave the shopper side unchanged",
+            "better_when": "Dealers welcome cheaper bundled software, so Capital One can grow loans through dealers without competing with them for shoppers."
+          }
+        ],
+        "key_fact_ids": [
+          "dealer_share",
+          "per1000",
+          "dealer_drop",
+          "price_vs_orig",
+          "nav_vs_dealers",
+          "arpd"
+        ]
+      },
+      "common_traps": [
+        {
+          "trap": "Mixing monthly and yearly figures",
+          "why": "$2,532 is revenue per dealer per month. Multiply by twelve before comparing with yearly amounts, and remember the quarterly figures cover three months."
+        },
+        {
+          "trap": "Inventing how many shoppers would take a Capital One loan",
+          "why": "Neither company has given a conversion rate, loan target or profit per loan. Say what you would need to know instead of assuming one."
+        },
+        {
+          "trap": "Answering as an investor or regulator",
+          "why": "The question asks how to run Cars.com after the deal, not whether $993 million is a fair price or whether the deal should be allowed."
+        },
+        {
+          "trap": "Skipping the trade-off",
+          "why": "A plan that grows Capital One loans without saying what dealers keep, or protects dealers without any path to new loans, misses the tension the case is built on."
+        }
+      ],
+      "facts": [
+        {
+          "id": "price",
+          "label": "Cash price per Cars.com share",
+          "kind": "reported",
+          "display": "$17.00",
+          "value": 17,
+          "as_of": "2026-12-21",
+          "sources": [
+            "cof_release",
+            "cars_release"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cof_release",
+              "method": "quote",
+              "checked_on": "2026-12-25",
+              "evidence": "Capital One will acquire Cars.com in an all-cash transaction for $17.00 per share"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_release",
+              "method": "second_source",
+              "checked_on": "2026-12-25",
+              "evidence": "in an all-cash transaction for $17.00 per share"
+            }
+          ]
+        },
+        {
+          "id": "equity",
+          "label": "Total equity value of the deal",
+          "kind": "reported",
+          "display": "$993 million",
+          "value": 993,
+          "as_of": "2026-12-21",
+          "sources": [
+            "cof_release",
+            "cars_release"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cof_release",
+              "method": "quote",
+              "checked_on": "2026-12-25",
+              "evidence": "for $17.00 per share or a total equity value of approximately $993 million"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_release",
+              "method": "second_source",
+              "checked_on": "2026-12-25",
+              "evidence": "or a total equity value of approximately $993 million."
+            }
+          ]
+        },
+        {
+          "id": "navigator",
+          "label": "Dealers using Capital One Dealer Navigator",
+          "kind": "reported",
+          "display": "15,000",
+          "value": 15000,
+          "as_of": "2026-12-21",
+          "sources": [
+            "cof_release",
+            "cars_release"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cof_release",
+              "method": "quote",
+              "checked_on": "2026-12-25",
+              "evidence": "Dealer Navigator equips more than 15,000 dealers to adjust financing terms in real time"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_release",
+              "method": "second_source",
+              "checked_on": "2026-12-25",
+              "evidence": "Dealer Navigator equips more than 15,000 dealers to adjust financing terms in real time"
+            }
+          ]
+        },
+        {
+          "id": "q3rev",
+          "label": "Cars.com total revenue, Q3 2026",
+          "kind": "reported",
+          "display": "$181.9 million",
+          "value": 181.9,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cars_q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cars_q3",
+              "method": "quote",
+              "checked_on": "2026-12-25",
+              "evidence": "Revenue for the third quarter of $181.9 million was up slightly year-over-year."
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Revenue for the third quarter of $181.9 million was up slightly year-over-year."
+            }
+          ]
+        },
+        {
+          "id": "dealer_rev",
+          "label": "Cars.com subscription dealer revenue, Q3 2026",
+          "kind": "reported",
+          "display": "$163.4 million",
+          "value": 163.4,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cars_q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cars_q3",
+              "method": "quote",
+              "checked_on": "2026-12-25",
+              "evidence": "Subscription-based Dealer revenue of $163.4 million was up 1% year-over-year"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Subscription-based Dealer revenue of $163.4 million was up 1% year-over-year"
+            }
+          ]
+        },
+        {
+          "id": "dealers",
+          "label": "Cars.com paying dealer customers, September 30, 2026",
+          "kind": "reported",
+          "display": "19,251",
+          "value": 19251,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cars_q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cars_q3",
+              "method": "table_row",
+              "checked_on": "2026-12-25",
+              "evidence": "Dealer Customers1 | 19,251 | 19,343 | 19,526 | NM | (1 %) (columns Sept 30 2026, June 30 2026, Sept 30 2025; footnote: excludes non-paid Marketplace Starter packages)"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Dealer Customers1 19,251 19,343 19,526 NM (1 %)"
+            }
+          ]
+        },
+        {
+          "id": "dealers_ya",
+          "label": "Cars.com paying dealer customers, September 30, 2025",
+          "kind": "reported",
+          "display": "19,526",
+          "value": 19526,
+          "as_of": "2025-09-30",
+          "sources": [
+            "cars_q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cars_q3",
+              "method": "table_row",
+              "checked_on": "2026-12-25",
+              "evidence": "Dealer Customers1 | 19,251 | 19,343 | 19,526 | NM | (1 %)"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Dealer Customers1 19,251 19,343 19,526 NM (1 %)"
+            }
+          ]
+        },
+        {
+          "id": "arpd",
+          "label": "Cars.com monthly average revenue per dealer, Q3 2026",
+          "kind": "reported",
+          "display": "$2,532",
+          "value": 2532,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cars_q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cars_q3",
+              "method": "table_row",
+              "checked_on": "2026-12-25",
+              "evidence": "Monthly Average Revenue Per Dealer (\"ARPD\") | $ 2,532 | $ 2,500 | $ 2,460 | 1 % | 3 %"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Monthly Average Revenue Per Dealer (\"ARPD\") $2,532 $2,500 $2,460 1 % 3 %"
+            }
+          ]
+        },
+        {
+          "id": "uvs",
+          "label": "Cars.com average monthly unique visitors, Q3 2026",
+          "kind": "reported",
+          "display": "24.7 million",
+          "value": 24.7,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cars_q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cars_q3",
+              "method": "table_row",
+              "checked_on": "2026-12-25",
+              "evidence": "Table \"(in millions, except dealer data)\": Average Monthly Unique Visitors (\"UVs\") | 24.7 | 22.8 | 25.5 | 8 % | (3 %)"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Average Monthly Unique Visitors (\"UVs\") 24.7 22.8 25.5 8 % (3 %)"
+            }
+          ]
+        },
+        {
+          "id": "ebitda_margin",
+          "label": "Cars.com adjusted EBITDA margin, Q3 2026",
+          "kind": "reported",
+          "display": "30.7%",
+          "value": 30.7,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cars_q3"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cars_q3",
+              "method": "quote",
+              "checked_on": "2026-12-25",
+              "evidence": "Adjusted EBITDA grew to $55.8 million and Adjusted EBITDA margin of 30.7% outperformed guidance range by 120 bps"
+            },
+            {
+              "pass": 2,
+              "source_id": "cars_q3",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Adjusted EBITDA for the third quarter was $55.8 million, or 30.7% of revenue"
+            }
+          ]
+        },
+        {
+          "id": "orig",
+          "label": "Capital One auto loan originations, Q3 2026",
+          "kind": "reported",
+          "display": "$13,103 million",
+          "value": 13103,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cof_10q"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cof_10q",
+              "method": "table_row",
+              "checked_on": "2026-12-25",
+              "evidence": "Table 10 (Dollars in millions), three months ended Sept 30: Auto loan originations | 13,103 | 10,731 | 22"
+            },
+            {
+              "pass": 2,
+              "source_id": "cof_10q",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Auto loan originations | 13,103 | 10,731 | 22 (table header: Dollars in millions, except as noted)"
+            }
+          ]
+        },
+        {
+          "id": "orig_growth",
+          "label": "Growth in Capital One auto originations, Q3 2026 versus Q3 2025 (company-reported change)",
+          "kind": "reported",
+          "display": "22%",
+          "value": 22,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cof_10q"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cof_10q",
+              "method": "table_row",
+              "checked_on": "2026-12-25",
+              "evidence": "Auto loan originations | 13,103 | 10,731 | 22"
+            },
+            {
+              "pass": 2,
+              "source_id": "cof_10q",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Auto loan originations | 13,103 | 10,731 | 22"
+            }
+          ]
+        },
+        {
+          "id": "auto_loans",
+          "label": "Capital One auto loans held for investment, September 30, 2026",
+          "kind": "reported",
+          "display": "$92.9 billion",
+          "value": 92.9,
+          "as_of": "2026-09-30",
+          "sources": [
+            "cof_10q"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "cof_10q",
+              "method": "table_row",
+              "checked_on": "2026-12-25",
+              "evidence": "Loans held for investment, period-end (Dollars in millions): Auto | $92,901 | $83,600 | 11%"
+            },
+            {
+              "pass": 2,
+              "source_id": "cof_10q",
+              "method": "verbatim_refetch",
+              "checked_on": "2026-12-25",
+              "evidence": "Auto | $92,901 | $83,600 | 11% (under Loans held for investment period-end)"
+            }
+          ]
+        },
+        {
+          "id": "dealer_share",
+          "label": "Dealer subscriptions as a share of Cars.com revenue, Q3 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "89.8%",
+          "value": 89.8,
+          "formula": "dealer_rev / q3rev",
+          "scale": 100,
+          "inputs": [
+            "dealer_rev",
+            "q3rev"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "per1000",
+          "label": "Yearly revenue from 1,000 dealers at Q3 2026 ARPD (our arithmetic)",
+          "kind": "derived",
+          "display": "$30.4 million",
+          "value": 30.4,
+          "formula": "arpd * 12 * 1000 / 1000000",
+          "scale": 1,
+          "inputs": [
+            "arpd"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "price_vs_orig",
+          "label": "Deal equity value as a share of one quarter of Capital One auto originations (our arithmetic)",
+          "kind": "derived",
+          "display": "7.6%",
+          "value": 7.6,
+          "formula": "equity / orig",
+          "scale": 100,
+          "inputs": [
+            "equity",
+            "orig"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "nav_vs_dealers",
+          "label": "Dealer Navigator dealers relative to Cars.com paying dealers (our arithmetic)",
+          "kind": "derived",
+          "display": "78%",
+          "value": 78,
+          "formula": "navigator / dealers",
+          "scale": 100,
+          "inputs": [
+            "navigator",
+            "dealers"
+          ],
+          "decimals": 0,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "dealer_drop",
+          "label": "Fall in Cars.com paying dealers, year to September 30, 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "275",
+          "value": 275,
+          "formula": "dealers_ya - dealers",
+          "scale": 1,
+          "inputs": [
+            "dealers_ya",
+            "dealers"
+          ],
+          "decimals": 0,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "floor",
+          "label": "Paying dealers if 1,000 left from the September 30, 2026 level (our arithmetic)",
+          "kind": "derived",
+          "display": "18,251",
+          "value": 18251,
+          "formula": "dealers - 1000",
+          "scale": 1,
+          "inputs": [
+            "dealers"
+          ],
+          "decimals": 0,
+          "as_of": "2026-09-30"
+        }
+      ],
+      "time_sensitive": [
+        {
+          "claim": "The deal is pending tender of a majority of Cars.com shares and US and Canadian antitrust clearance, expected to close in the first quarter of 2027 (per the December 21, 2026 release).",
+          "as_of": "2026-12-24",
+          "check_again_by": "2027-01-08"
+        },
+        {
+          "claim": "The companies have not said whether other lenders' offers will appear on Cars.com or given loan or savings targets (as of December 24, 2026).",
+          "as_of": "2026-12-24",
+          "check_again_by": "2027-01-08"
+        },
+        {
+          "claim": "Cars.com dealer count, ARPD and revenue are for Q3 2026; fourth-quarter results may update them.",
+          "as_of": "2026-12-24",
+          "check_again_by": "2027-01-11"
+        }
+      ],
+      "stale_after": "2027-01-11"
+    }
   }
 ] as const;
