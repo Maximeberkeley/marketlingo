@@ -2876,5 +2876,1088 @@ export const WEEKLY_CASES = [
       ],
       "stale_after": "2026-12-14"
     }
+  },
+  {
+    "weekly_case": {
+      "id": "3f965d04-cba2-5d71-9068-1be19cd30091",
+      "week_start": "2027-01-04",
+      "market_id": "ev",
+      "kind": "original",
+      "presented_by": "MarketLingo",
+      "title": "NIO's Three Brands: Chase Volume or Protect Margin?",
+      "topic": "Choosing where an electric-car maker with three brands puts its 2027 push after growth slowed",
+      "status": "scheduled",
+      "opens_at": "2027-01-04T08:00:00.000Z",
+      "closes_at": "2027-01-11T08:00:00.000Z",
+      "content": {
+        "hook": "NIO delivered 404,451 cars in 2026, but Q4 fell 16.6% and its small firefly brand jumped to 30.6% of December sales. Push volume or protect margin?",
+        "tension": "Pushing the cheaper firefly brand could win back the lost volume NIO needs to cover its fixed costs, but each firefly sale likely earns far less than the average car and could erode a 17.2% vehicle margin that supports only a thin adjusted operating profit.",
+        "disclosure": "Educational case built from NIO company releases as of December 31, 2026. It is not investment advice. The shares and per-vehicle figures in Exhibit 2 are our arithmetic, not figures NIO reports.",
+        "as_of": "2026-12-31",
+        "brief": [
+          "On December 31, 2026, Chinese electric-car maker NIO said it delivered 404,451 vehicles in 2026, up 24.1% on 2025. NIO sells cars under three brands: NIO, ONVO and firefly. It describes firefly as a brand of \"high-end compact\" electric cars for city drivers; firefly launched in China on April 19, 2025, at a starting price of RMB 119,800.",
+          "Growth slowed sharply late in the year. In the first three quarters of 2026, deliveries were up 49.2% on a year earlier. In the fourth quarter NIO delivered 104,150 vehicles, against 124,807 in the fourth quarter of 2025: 20,657 fewer cars, a fall of 16.6%. The company said the quarter beat the top of its own guidance range.",
+          "The mix of brands also shifted. In the third quarter, the NIO brand made up 57.2% of deliveries and firefly 17.4%. In December, the NIO brand was 48.6% and firefly 30.6%, with 10,900 firefly cars out of 35,581.",
+          "The latest financial results, for the third quarter of 2026, show a business that has only just turned the corner. Vehicle margin (vehicle sales minus their direct cost, as a share of vehicle sales) was 17.2%, up from 14.7% a year earlier but down from 18.5% in the second quarter. Adjusted profit from operations, which excludes share-based pay, a legal provision and what NIO calls organizational optimization charges, was RMB 120.5 million. The company held RMB 63.0 billion in cash, restricted cash, short-term investments and long-term time deposits at September 30, 2026.",
+          "NIO does not report revenue or margin by brand. What can be worked out is the average: in the third quarter, vehicle revenue per car delivered was about RMB 282,129, and firefly's launch price was 42.5% of that average. A firefly sale therefore probably earns far less gross profit per car than the average, but NIO has not said how much."
+        ],
+        "exhibits": [
+          {
+            "id": "deliveries",
+            "title": "Exhibit 1. NIO deliveries by brand",
+            "note": "Company-reported figures. The December row is the last month of the same year as the Q4 2026 row. Q4 totals were not split by brand.",
+            "columns": [
+              "Period",
+              "NIO brand",
+              "ONVO",
+              "firefly",
+              "Total"
+            ],
+            "rows": [
+              [
+                "Q3 2026",
+                "62,500",
+                "27,728",
+                "18,950",
+                "109,178"
+              ],
+              [
+                "December (month)",
+                "17,280",
+                "7,401",
+                "10,900",
+                "35,581"
+              ],
+              [
+                "Q4 2025",
+                "n/a",
+                "n/a",
+                "n/a",
+                "124,807"
+              ],
+              [
+                "Q4 2026",
+                "n/a",
+                "n/a",
+                "n/a",
+                "104,150"
+              ]
+            ],
+            "source_ids": [
+              "deliv",
+              "q3res"
+            ]
+          },
+          {
+            "id": "ratios",
+            "title": "Exhibit 2. Mix and money per car (our arithmetic)",
+            "note": "Shares divide brand deliveries by the total. Per-car figures divide Q3 2026 vehicle revenue of RMB 30,802.3 million by 109,178 cars and apply the 17.2% vehicle margin; they are averages across all three brands.",
+            "columns": [
+              "Measure",
+              "Value"
+            ],
+            "rows": [
+              [
+                "NIO brand share: Q3 2026 / December (month)",
+                "57.2% / 48.6%"
+              ],
+              [
+                "ONVO share: Q3 2026 / December (month)",
+                "25.4% / 20.8%"
+              ],
+              [
+                "firefly share: Q3 2026 / December (month)",
+                "17.4% / 30.6%"
+              ],
+              [
+                "Change in Q4 deliveries, 2026 versus 2025",
+                "-16.6%"
+              ],
+              [
+                "Average vehicle revenue per car, Q3 2026",
+                "RMB 282,129"
+              ],
+              [
+                "Average vehicle gross profit per car, Q3 2026",
+                "RMB 48,526"
+              ],
+              [
+                "firefly launch price as a share of average revenue per car",
+                "42.5%"
+              ]
+            ],
+            "source_ids": [
+              "deliv",
+              "q3res",
+              "ffl"
+            ]
+          }
+        ],
+        "question": {
+          "text": "You lead strategy at NIO and must recommend where the 2027 sales push goes: more volume through the lower-priced brands, or protecting margin by putting marketing and pricing effort behind the NIO brand. You cannot fund both at full strength, and you must keep the company's thin adjusted operating profit positive."
+        },
+        "response": {
+          "parts": [
+            {
+              "id": "read",
+              "label": "Read the numbers",
+              "prompt": "What do Exhibits 1 and 2 tell you about volume, mix and profit per car? What can you not know from them?",
+              "max_words": 90,
+              "minutes": 2
+            },
+            {
+              "id": "call",
+              "label": "Your call",
+              "prompt": "Choose where the 2027 push goes and what you would deliberately not do. Use at least two numbers to justify it.",
+              "max_words": 140,
+              "minutes": 2.5
+            },
+            {
+              "id": "losers",
+              "label": "Who loses",
+              "prompt": "Who pays for your choice (buyers of one brand, dealers and service staff, or shareholders waiting for profit), and how would you limit the damage?",
+              "max_words": 90,
+              "minutes": 2
+            },
+            {
+              "id": "trigger",
+              "label": "When to switch",
+              "prompt": "What result, measured when, would make you change course?",
+              "max_words": 60,
+              "minutes": 1.5
+            }
+          ]
+        },
+        "sources": [
+          {
+            "id": "deliv",
+            "title": "NIO Inc. Provides December, Fourth Quarter and Full Year 2026 Delivery Update",
+            "publisher": "NIO Inc. (company press release via GlobeNewswire, on Yahoo Finance)",
+            "url": "https://finance.yahoo.com/markets/stocks/articles/nio-inc-provides-december-fourth-043000944.html",
+            "published": "2026-12-31",
+            "accessed": "2027-01-01",
+            "tier": "primary"
+          },
+          {
+            "id": "q3res",
+            "title": "NIO Inc. Reports Unaudited Third Quarter 2026 Financial Results (Form 6-K Exhibit 99.1)",
+            "publisher": "U.S. Securities and Exchange Commission, filed by NIO Inc.",
+            "url": "https://www.sec.gov/Archives/edgar/data/0001736541/000110465926133029/tm2630826d1_ex99-1.htm",
+            "published": "2026-12-01",
+            "accessed": "2027-01-01",
+            "tier": "primary"
+          },
+          {
+            "id": "q3deliv",
+            "title": "NIO Inc. Provides September and Third Quarter 2026 Delivery Update (Form 6-K Exhibit 99.1)",
+            "publisher": "U.S. Securities and Exchange Commission, filed by NIO Inc.",
+            "url": "https://www.sec.gov/Archives/edgar/data/0001736541/000110465926112996/tm2626774d1_ex99-1.htm",
+            "published": "2026-10-01",
+            "accessed": "2027-01-01",
+            "tier": "primary"
+          },
+          {
+            "id": "ffl",
+            "title": "firefly global launch announcement",
+            "publisher": "firefly (NIO Inc.)",
+            "url": "https://www.firefly.world/news/20250423006",
+            "published": "2025-04-23",
+            "accessed": "2027-01-01",
+            "tier": "primary"
+          },
+          {
+            "id": "gasgoo",
+            "title": "NIO Inc.'s FIREFLY all-electric car model hits market, starting at 119,800 yuan",
+            "publisher": "Gasgoo",
+            "url": "https://autonews.gasgoo.com/articles/ev/nio-incs-firefly-all-electric-car-model-hits-market-starting-at-119800-yuan-70037061",
+            "published": "2025-04-21",
+            "accessed": "2027-01-01",
+            "tier": "secondary"
+          }
+        ]
+      }
+    },
+    "scoring": {
+      "case_id": "3f965d04-cba2-5d71-9068-1be19cd30091",
+      "rubric": [
+        {
+          "id": "reading",
+          "name": "Reading the data",
+          "weight": 25,
+          "part_ids": [
+            "read"
+          ],
+          "measures": "Whether the answer connects the Q4 volume fall, the shift toward firefly and the average profit per car, and names what is unknown.",
+          "excellent": "Notes Q4 deliveries fell 16.6% while firefly rose from 17.4% to 30.6% of the mix, works out that average gross profit per car is about RMB 48,526, and says per-brand margin is not disclosed so firefly's profit per car is unknown.",
+          "weak": "Repeats that 2026 deliveries grew 24.1% and calls the year a success, or treats the average profit per car as if every brand earned it."
+        },
+        {
+          "id": "decision",
+          "name": "A clear, reasoned call",
+          "weight": 30,
+          "part_ids": [
+            "call"
+          ],
+          "measures": "Whether the answer commits to one direction, says what it gives up, and ties the choice to the numbers.",
+          "excellent": "Picks volume or margin (or a clearly bounded mix), states what will not be funded, and argues from the margin, the volume gap and the thin RMB 120.5 million adjusted operating profit.",
+          "weak": "Says NIO should grow every brand and raise margins at once, or gives a choice with no numbers and no cost."
+        },
+        {
+          "id": "stakeholders",
+          "name": "Who loses and how to limit it",
+          "weight": 20,
+          "part_ids": [
+            "losers"
+          ],
+          "measures": "Whether the answer names specific losers from the chosen path and a concrete way to soften the cost.",
+          "excellent": "Names a specific group, such as buyers of the brand losing support or shareholders waiting longer for profit, and offers a concrete step such as a price floor, a dated review or a shared service network.",
+          "weak": "Says nobody loses or lists every group with no mitigation."
+        },
+        {
+          "id": "numbers",
+          "name": "Use of numbers across all parts",
+          "weight": 25,
+          "part_ids": [
+            "all"
+          ],
+          "measures": "Whether figures are used correctly, in the right units and periods, and whether derived figures are labelled as estimates.",
+          "excellent": "Uses several figures from both exhibits correctly, keeps quarterly and monthly figures apart, and labels any per-brand profit guess as an assumption.",
+          "weak": "Mixes December and quarterly numbers, invents a firefly margin, or quotes numbers that do not support the argument."
+        }
+      ],
+      "model_answer": {
+        "summary": "Protect margin, with a capped volume role for firefly. Fund the NIO brand's pricing and marketing first, let firefly grow only at prices that keep overall vehicle margin near Q3's 17.2%, and switch toward volume if deliveries keep falling year on year.",
+        "parts": [
+          {
+            "part_id": "read",
+            "text": "Volume is slipping and the mix is getting cheaper. Q4 deliveries fell 16.6%, and firefly rose from 17.4% of Q3 deliveries to 30.6% in December, while the NIO brand fell from 57.2% to 48.6%. The average car earned about RMB 48,526 of vehicle gross profit in Q3, but firefly launched at 42.5% of the average revenue per car, so it almost certainly earns less. NIO does not disclose per-brand margin, so firefly's real profit per car is unknown."
+          },
+          {
+            "part_id": "call",
+            "text": "Protect margin. Adjusted operating profit was only RMB 120.5 million in Q3, so a fall in margin from 17.2% could wipe it out faster than extra volume adds to it. At Q3 price and margin, the 20,657-car Q4 shortfall is worth roughly RMB 1.0 billion of gross profit, 8.3x that profit, which shows how much volume matters, but only at the average margin. Put the push behind the NIO brand, keep firefly growing without price cuts, and do not fund discounting."
+          },
+          {
+            "part_id": "losers",
+            "text": "Price-sensitive buyers lose, because firefly will not get cheaper, and firefly sales teams lose budget. Shareholders may see slower volume. Limit it with a firefly price floor announced openly, a shared service network so the smaller brand still feels supported, and a mid-year review."
+          },
+          {
+            "part_id": "trigger",
+            "text": "If quarterly deliveries are still down year on year by the Q2 2027 results, or vehicle margin falls below the 14.7% of Q3 2025 despite this plan, shift budget to volume."
+          }
+        ],
+        "alternatives": [
+          {
+            "option": "Volume first: push firefly and ONVO to win back the lost cars",
+            "better_when": "NIO shows that firefly's margin is close to the average, or that scale cuts parts costs enough that extra cars add more profit than the mix loses."
+          },
+          {
+            "option": "Cut costs and hold volume flat",
+            "better_when": "The market keeps shrinking, so neither volume nor price can grow, and RMB 63.0 billion of cash must last longer."
+          },
+          {
+            "option": "Split the push by region or channel rather than brand",
+            "better_when": "Export markets give firefly higher prices than China, so volume and margin no longer pull against each other."
+          }
+        ],
+        "key_fact_ids": [
+          "q4_chg",
+          "ff_decs",
+          "ff_q3s",
+          "vgp",
+          "vm_q3",
+          "adj_op",
+          "lost_gp",
+          "lost_x",
+          "ff_vs_asp"
+        ]
+      },
+      "common_traps": [
+        {
+          "trap": "Treating the average profit per car as firefly's profit per car",
+          "why": "RMB 48,526 is an average across all three brands. firefly launched at 42.5% of the average revenue per car, and NIO does not report its margin, so any firefly margin is an assumption and must be labelled as one."
+        },
+        {
+          "trap": "Calling 2026 a strong year because deliveries grew 24.1%",
+          "why": "The full-year figure hides the slowdown: growth was 49.2% in the first three quarters, and Q4 fell 16.6%. The decision is about 2027, so the trend matters more than the total."
+        },
+        {
+          "trap": "Comparing December with quarterly figures",
+          "why": "December's 35,581 cars are one month; Q3's 109,178 are three. Compare shares, not raw counts, across periods."
+        },
+        {
+          "trap": "Answering as an investor or a car buyer",
+          "why": "The role is NIO's head of strategy. The answer should say where the company puts effort and money, not whether to buy the shares or the car."
+        },
+        {
+          "trap": "Recommending growth in every brand and a higher margin at once",
+          "why": "The question says you cannot fund both at full strength. An answer that skips the trade-off has not made a decision."
+        }
+      ],
+      "facts": [
+        {
+          "id": "fy26",
+          "label": "Vehicles delivered in full-year 2026",
+          "kind": "reported",
+          "display": "404,451",
+          "value": 404451,
+          "as_of": "2026-12-31",
+          "sources": [
+            "deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "For the full year 2026, total deliveries reached 404,451 vehicles, increasing by 24.1% year-over-year."
+            },
+            {
+              "pass": 2,
+              "source_id": "deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "For the full year 2026, total deliveries reached 404,451 vehicles, increasing by 24.1% year-over-year."
+            }
+          ]
+        },
+        {
+          "id": "fy_g",
+          "label": "Full-year 2026 delivery growth, year over year",
+          "kind": "reported",
+          "display": "24.1%",
+          "value": 24.1,
+          "as_of": "2026-12-31",
+          "sources": [
+            "deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "For the full year 2026, total deliveries reached 404,451 vehicles, increasing by 24.1% year-over-year."
+            },
+            {
+              "pass": 2,
+              "source_id": "deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "404,451 vehicles were delivered in 2026 in total, increasing by 24.1% year-over-year"
+            }
+          ]
+        },
+        {
+          "id": "m9_g",
+          "label": "Delivery growth in the first three quarters of 2026, year over year",
+          "kind": "reported",
+          "display": "49.2%",
+          "value": 49.2,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "The Company delivered 300,301 vehicles in the first three quarters of 2026, representing an increase of 49.2% year-over-year."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The Company delivered 300,301 vehicles in the first three quarters of 2026, representing an increase of 49.2% year-over-year."
+            }
+          ]
+        },
+        {
+          "id": "q4_26",
+          "label": "Vehicles delivered in Q4 2026",
+          "kind": "reported",
+          "display": "104,150",
+          "value": 104150,
+          "as_of": "2026-12-31",
+          "sources": [
+            "deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "The Company delivered 104,150 vehicles in the fourth quarter of 2026."
+            },
+            {
+              "pass": 2,
+              "source_id": "deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The Company delivered 104,150 vehicles in the fourth quarter of 2026."
+            }
+          ]
+        },
+        {
+          "id": "q4_25",
+          "label": "Vehicles delivered in Q4 2025",
+          "kind": "reported",
+          "display": "124,807",
+          "value": 124807,
+          "as_of": "2025-12-31",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "table_row",
+              "checked_on": "2027-01-01",
+              "evidence": "Total deliveries table: Q4 2025 124,807"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "Deliveries table header 2026 Q3 / 2026 Q2 / 2026 Q1 / 2025 Q4; row Deliveries 109,178 / 107,658 / 83,465 / 124,807"
+            }
+          ]
+        },
+        {
+          "id": "dec_t",
+          "label": "Vehicles delivered in December 2026",
+          "kind": "reported",
+          "display": "35,581",
+          "value": 35581,
+          "as_of": "2026-12-31",
+          "sources": [
+            "deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "The Company delivered 35,581 vehicles in December 2026."
+            },
+            {
+              "pass": 2,
+              "source_id": "deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The Company delivered 35,581 vehicles in December 2026."
+            }
+          ]
+        },
+        {
+          "id": "dec_nio",
+          "label": "NIO-brand vehicles delivered in December 2026",
+          "kind": "reported",
+          "display": "17,280",
+          "value": 17280,
+          "as_of": "2026-12-31",
+          "sources": [
+            "deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 17,280 vehicles from NIO brand, 7,401 vehicles from ONVO brand, and 10,900 vehicles from firefly brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 17,280 vehicles from NIO brand, 7,401 vehicles from ONVO brand, and 10,900 vehicles from firefly brand."
+            }
+          ]
+        },
+        {
+          "id": "dec_onvo",
+          "label": "ONVO-brand vehicles delivered in December 2026",
+          "kind": "reported",
+          "display": "7,401",
+          "value": 7401,
+          "as_of": "2026-12-31",
+          "sources": [
+            "deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 17,280 vehicles from NIO brand, 7,401 vehicles from ONVO brand, and 10,900 vehicles from firefly brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 17,280 vehicles from NIO brand, 7,401 vehicles from ONVO brand, and 10,900 vehicles from firefly brand."
+            }
+          ]
+        },
+        {
+          "id": "dec_ff",
+          "label": "firefly-brand vehicles delivered in December 2026",
+          "kind": "reported",
+          "display": "10,900",
+          "value": 10900,
+          "as_of": "2026-12-31",
+          "sources": [
+            "deliv"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "deliv",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 17,280 vehicles from NIO brand, 7,401 vehicles from ONVO brand, and 10,900 vehicles from firefly brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "deliv",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 17,280 vehicles from NIO brand, 7,401 vehicles from ONVO brand, and 10,900 vehicles from firefly brand."
+            }
+          ]
+        },
+        {
+          "id": "q3_t",
+          "label": "Vehicles delivered in Q3 2026",
+          "kind": "reported",
+          "display": "109,178",
+          "value": 109178,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle deliveries were 109,178 in the third quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle deliveries were 109,178 in the third quarter of 2026"
+            }
+          ]
+        },
+        {
+          "id": "q3_nio",
+          "label": "NIO-brand vehicles delivered in Q3 2026",
+          "kind": "reported",
+          "display": "62,500",
+          "value": 62500,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "62,500 vehicles from NIO brand, 27,728 vehicles from ONVO brand, and 18,950 vehicles from FIREFLY brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 62,500 vehicles from NIO brand, 27,728 vehicles from ONVO brand, and 18,950 vehicles from FIREFLY brand."
+            }
+          ]
+        },
+        {
+          "id": "q3_onvo",
+          "label": "ONVO-brand vehicles delivered in Q3 2026",
+          "kind": "reported",
+          "display": "27,728",
+          "value": 27728,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "62,500 vehicles from NIO brand, 27,728 vehicles from ONVO brand, and 18,950 vehicles from FIREFLY brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 62,500 vehicles from NIO brand, 27,728 vehicles from ONVO brand, and 18,950 vehicles from FIREFLY brand."
+            }
+          ]
+        },
+        {
+          "id": "q3_ff",
+          "label": "firefly-brand vehicles delivered in Q3 2026",
+          "kind": "reported",
+          "display": "18,950",
+          "value": 18950,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "62,500 vehicles from NIO brand, 27,728 vehicles from ONVO brand, and 18,950 vehicles from FIREFLY brand."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "The deliveries consisted of 62,500 vehicles from NIO brand, 27,728 vehicles from ONVO brand, and 18,950 vehicles from FIREFLY brand."
+            }
+          ]
+        },
+        {
+          "id": "vrev",
+          "label": "Vehicle sales revenue in Q3 2026, RMB millions",
+          "kind": "reported",
+          "display": "RMB 30,802.3 million",
+          "value": 30802.3,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle sales were RMB30,802.3 million (US$4,594.3 million) in the third quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle sales were RMB30,802.3 million (US$4,594.3 million) in the third quarter of 2026"
+            }
+          ]
+        },
+        {
+          "id": "vm_q3",
+          "label": "Vehicle margin, Q3 2026",
+          "kind": "reported",
+          "display": "17.2%",
+          "value": 17.2,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle margin was 17.2% in the third quarter of 2026, compared with 14.7% in the third quarter of 2025 and 18.5% in the second quarter of 2026."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle margin in the third quarter of 2026 was 17.2%, compared with 14.7% in the third quarter of 2025 and 18.5% in the second quarter of 2026."
+            }
+          ]
+        },
+        {
+          "id": "vm_q2",
+          "label": "Vehicle margin, Q2 2026",
+          "kind": "reported",
+          "display": "18.5%",
+          "value": 18.5,
+          "as_of": "2026-06-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "compared with 14.7% in the third quarter of 2025 and 18.5% in the second quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle margin in the third quarter of 2026 was 17.2%, compared with 14.7% in the third quarter of 2025 and 18.5% in the second quarter of 2026."
+            }
+          ]
+        },
+        {
+          "id": "vm_q325",
+          "label": "Vehicle margin, Q3 2025",
+          "kind": "reported",
+          "display": "14.7%",
+          "value": 14.7,
+          "as_of": "2025-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "compared with 14.7% in the third quarter of 2025 and 18.5% in the second quarter of 2026"
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "Vehicle margin in the third quarter of 2026 was 17.2%, compared with 14.7% in the third quarter of 2025 and 18.5% in the second quarter of 2026."
+            }
+          ]
+        },
+        {
+          "id": "adj_op",
+          "label": "Adjusted (non-GAAP) profit from operations, Q3 2026, RMB millions",
+          "kind": "reported",
+          "display": "RMB 120.5 million",
+          "value": 120.5,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "adjusted profit from operations (non-GAAP) was RMB120.5 million (US$18.0 million)."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "adjusted profit from operations (non-GAAP) was RMB120.5 million (US$18.0 million) in the third quarter of 2026"
+            }
+          ]
+        },
+        {
+          "id": "cash",
+          "label": "Cash, restricted cash, short-term investments and long-term time deposits, September 30, 2026, RMB billions",
+          "kind": "reported",
+          "display": "RMB 63.0 billion",
+          "value": 63,
+          "as_of": "2026-09-30",
+          "sources": [
+            "q3res"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "q3res",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "Cash and cash equivalents, restricted cash, short-term investment and long-term time deposits were RMB63.0 billion (US$9.4 billion) as of September 30, 2026."
+            },
+            {
+              "pass": 2,
+              "source_id": "q3res",
+              "method": "verbatim_refetch",
+              "checked_on": "2027-01-01",
+              "evidence": "Balance of cash and cash equivalents, restricted cash, short-term investment and long-term time deposits was RMB63.0 billion (US$9.4 billion) as of September 30, 2026."
+            }
+          ]
+        },
+        {
+          "id": "ff_price",
+          "label": "firefly starting price at its April 2025 China launch, RMB",
+          "kind": "reported",
+          "display": "RMB 119,800",
+          "value": 119800,
+          "as_of": "2025-04-19",
+          "sources": [
+            "ffl",
+            "gasgoo"
+          ],
+          "verified": [
+            {
+              "pass": 1,
+              "source_id": "ffl",
+              "method": "quote",
+              "checked_on": "2027-01-01",
+              "evidence": "officially launched in China with a starting price of RMB 119,800 and first user deliveries planned for end of April"
+            },
+            {
+              "pass": 2,
+              "source_id": "gasgoo",
+              "method": "second_source",
+              "checked_on": "2027-01-01",
+              "evidence": "On April 19, NIO Inc. officially put the FIREFLY ... onto the market ... with starting prices of 119,800 yuan and 125,800 yuan, respectively."
+            }
+          ]
+        },
+        {
+          "id": "q4_chg",
+          "label": "Change in Q4 deliveries, 2026 versus 2025 (our arithmetic)",
+          "kind": "derived",
+          "display": "16.6%",
+          "value": -16.6,
+          "formula": "(q4_26 - q4_25) / q4_25",
+          "scale": 100,
+          "inputs": [
+            "q4_26",
+            "q4_25"
+          ],
+          "decimals": 1,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "q4_gap",
+          "label": "Vehicles fewer in Q4 2026 than Q4 2025 (our arithmetic)",
+          "kind": "derived",
+          "display": "20,657",
+          "value": 20657,
+          "formula": "q4_25 - q4_26",
+          "scale": 1,
+          "inputs": [
+            "q4_25",
+            "q4_26"
+          ],
+          "decimals": 0,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "asp",
+          "label": "Average vehicle sales revenue per vehicle delivered, Q3 2026, RMB (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 282,129",
+          "value": 282129,
+          "formula": "vrev * 1000000 / q3_t",
+          "scale": 1,
+          "inputs": [
+            "vrev",
+            "q3_t"
+          ],
+          "decimals": 0,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "vgp",
+          "label": "Average vehicle gross profit per vehicle, Q3 2026, RMB (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 48,526",
+          "value": 48526,
+          "formula": "vrev * 1000000 / q3_t * vm_q3 / 100",
+          "scale": 1,
+          "inputs": [
+            "vrev",
+            "q3_t",
+            "vm_q3"
+          ],
+          "decimals": 0,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "ff_vs_asp",
+          "label": "firefly launch price as a share of Q3 2026 average revenue per vehicle (our arithmetic)",
+          "kind": "derived",
+          "display": "42.5%",
+          "value": 42.5,
+          "formula": "ff_price / (vrev * 1000000 / q3_t)",
+          "scale": 100,
+          "inputs": [
+            "ff_price",
+            "vrev",
+            "q3_t"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "lost_gp",
+          "label": "Illustrative vehicle gross profit on the Q4 shortfall at Q3 2026 price and margin, RMB billions (our arithmetic)",
+          "kind": "derived",
+          "display": "RMB 1.0 billion",
+          "value": 1,
+          "formula": "(q4_25 - q4_26) * vrev * 1000000 / q3_t * vm_q3 / 100 / 1000000000",
+          "scale": 1,
+          "inputs": [
+            "q4_25",
+            "q4_26",
+            "vrev",
+            "q3_t",
+            "vm_q3"
+          ],
+          "decimals": 1,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "lost_x",
+          "label": "Illustrative gross profit on the shortfall versus Q3 2026 adjusted operating profit (our arithmetic)",
+          "kind": "derived",
+          "display": "8.3x",
+          "value": 8.3,
+          "formula": "(q4_25 - q4_26) * vrev / q3_t * vm_q3 / 100 / adj_op",
+          "scale": 1,
+          "inputs": [
+            "q4_25",
+            "q4_26",
+            "vrev",
+            "q3_t",
+            "vm_q3",
+            "adj_op"
+          ],
+          "decimals": 1,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "nio_q3s",
+          "label": "NIO brand share of deliveries, Q3 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "57.2%",
+          "value": 57.2,
+          "formula": "q3_nio / q3_t",
+          "scale": 100,
+          "inputs": [
+            "q3_nio",
+            "q3_t"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "nio_decs",
+          "label": "NIO brand share of deliveries, December 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "48.6%",
+          "value": 48.6,
+          "formula": "dec_nio / dec_t",
+          "scale": 100,
+          "inputs": [
+            "dec_nio",
+            "dec_t"
+          ],
+          "decimals": 1,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "onvo_q3s",
+          "label": "ONVO share of deliveries, Q3 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "25.4%",
+          "value": 25.4,
+          "formula": "q3_onvo / q3_t",
+          "scale": 100,
+          "inputs": [
+            "q3_onvo",
+            "q3_t"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "onvo_decs",
+          "label": "ONVO share of deliveries, December 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "20.8%",
+          "value": 20.8,
+          "formula": "dec_onvo / dec_t",
+          "scale": 100,
+          "inputs": [
+            "dec_onvo",
+            "dec_t"
+          ],
+          "decimals": 1,
+          "as_of": "2026-12-31"
+        },
+        {
+          "id": "ff_q3s",
+          "label": "firefly share of deliveries, Q3 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "17.4%",
+          "value": 17.4,
+          "formula": "q3_ff / q3_t",
+          "scale": 100,
+          "inputs": [
+            "q3_ff",
+            "q3_t"
+          ],
+          "decimals": 1,
+          "as_of": "2026-09-30"
+        },
+        {
+          "id": "ff_decs",
+          "label": "firefly share of deliveries, December 2026 (our arithmetic)",
+          "kind": "derived",
+          "display": "30.6%",
+          "value": 30.6,
+          "formula": "dec_ff / dec_t",
+          "scale": 100,
+          "inputs": [
+            "dec_ff",
+            "dec_t"
+          ],
+          "decimals": 1,
+          "as_of": "2026-12-31"
+        }
+      ],
+      "time_sensitive": [
+        {
+          "claim": "Vehicle margin, adjusted operating profit and cash are from NIO's Q3 2026 results (released December 1, 2026); its Q4 2026 results will replace them.",
+          "as_of": "2026-12-31",
+          "check_again_by": "2027-01-15"
+        },
+        {
+          "claim": "Brand mix is based on December 2026 deliveries; January 2027 deliveries will be reported in early February.",
+          "as_of": "2026-12-31",
+          "check_again_by": "2027-01-18"
+        },
+        {
+          "claim": "firefly's starting price of RMB 119,800 is its April 2025 launch price and may have changed since.",
+          "as_of": "2026-12-31",
+          "check_again_by": "2027-01-11"
+        }
+      ],
+      "stale_after": "2027-01-18"
+    }
   }
 ] as const;
