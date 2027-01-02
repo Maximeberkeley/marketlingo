@@ -23,6 +23,7 @@ import { LeoCharacter } from '../components/mascot/LeoCharacter';
 import { LeoAnimated } from '../components/mascot/LeoAnimated';
 import { normalizeDisplayName } from '../lib/displayName';
 import { applyPendingInvite } from '../lib/invites';
+import { trackFunnel } from '../lib/funnel';
 
 /** Leo waves hello once, then idles. This screen is replaced after sign-in. */
 function AuthLeo() {
@@ -42,7 +43,10 @@ export default function AuthScreen() {
   const [displayName, setDisplayName] = useState('');
 
   useEffect(() => {
-    if (params.mode === 'signup') setMode('signup');
+    if (params.mode === 'signup') {
+      setMode('signup');
+      trackFunnel('signup_opened', 'auth');
+    }
     void storage.getDisplayName().then((name) => {
       if (name) {
         setDisplayName(name);
@@ -67,14 +71,17 @@ export default function AuthScreen() {
       if (!result.success) {
         Alert.alert('Error', result.error || 'Something went wrong.');
       } else if (mode === 'signup' && result.message) {
+        trackFunnel('account_created', 'auth', { confirm_email: true });
         Alert.alert('Check your email', result.message);
       } else if (mode === 'signup') {
+        trackFunnel('account_created', 'auth', { confirm_email: false });
         await storage.setDisplayName(normalizeDisplayName(displayName));
         // Connect to whoever invited them; never blocks onboarding.
         void applyPendingInvite().catch(() => {});
         // Industry, goal and level were picked before sign-up; attach them and continue to the walkthrough.
         router.replace({ pathname: '/onboarding/familiarity', params: { resume: '1' } } as any);
       } else {
+        trackFunnel('signed_in', 'auth');
         void applyPendingInvite().catch(() => {});
         // Existing users go to index which handles routing
         router.replace('/');

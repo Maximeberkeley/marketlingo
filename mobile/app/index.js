@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 import { trackEvent, identifyUser } from "../lib/analytics";
 import { COLORS } from "../lib/constants";
 import { log } from "../lib/logger";
+import { trackFirstOpen } from "../lib/funnel";
 import { storage } from "../lib/storage";
 import { routeForAccountWithoutIndustry } from "../lib/onboardingFlow";
 const STARTUP_TIMEOUT_MS = 6e3;
@@ -30,6 +31,7 @@ function Index() {
     async function redirect() {
       if (!user) {
         const level = await storage.getFamiliarity().catch(() => null);
+        void trackFirstOpen({ returning_guest: !!level });
         safeReplace(level ? "/auth?mode=signup" : "/onboarding");
         return;
       }

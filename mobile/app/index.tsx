@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { trackEvent, identifyUser } from '../lib/analytics';
 import { COLORS } from '../lib/constants';
 import { log } from '../lib/logger';
+import { trackFirstOpen } from '../lib/funnel';
 import { storage } from '../lib/storage';
 import { routeForAccountWithoutIndustry } from '../lib/onboardingFlow';
 
@@ -37,6 +38,7 @@ export default function Index() {
       if (!user) {
         // First open: Industry → Goal → Level, then sign up.
         const level = await storage.getFamiliarity().catch(() => null);
+        void trackFirstOpen({ returning_guest: !!level });
         safeReplace(level ? '/auth?mode=signup' : '/onboarding');
         return;
       }

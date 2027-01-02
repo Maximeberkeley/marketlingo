@@ -5,6 +5,7 @@ import { storage } from '../lib/storage';
 import { log } from '../lib/logger';
 import { localDateString } from '../lib/dayMath';
 import { clearWidgetSnapshot } from '../lib/widgetBridge';
+import { claimFunnelInstall } from '../lib/funnel';
 
 interface AuthContextType {
   user: User | null;
@@ -41,6 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const persistUserId = (nextUser: User | null) => {
       if (!nextUser) return;
+      // Attach this phone's first-open funnel rows to the account (once per account, never blocks).
+      void claimFunnelInstall(nextUser.id);
       void storage.setUserId(nextUser.id).catch((storageError) => {
         log.warn('[Auth] Failed to persist user id:', storageError);
       });

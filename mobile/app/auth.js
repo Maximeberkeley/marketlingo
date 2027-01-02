@@ -22,6 +22,7 @@ import { LeoCharacter } from "../components/mascot/LeoCharacter";
 import { LeoAnimated } from "../components/mascot/LeoAnimated";
 import { normalizeDisplayName } from "../lib/displayName";
 import { applyPendingInvite } from "../lib/invites";
+import { trackFunnel } from "../lib/funnel";
 function AuthLeo() {
   const [greeted, setGreeted] = useState(false);
   return /* @__PURE__ */ React.createElement(LeoAnimated, { size: 160, clip: greeted ? "leo-idle-loop" : "leo-greet", fallback: "idle", onEnd: () => setGreeted(true) });
@@ -37,7 +38,10 @@ function AuthScreen() {
   const [signupStep, setSignupStep] = useState("name");
   const [displayName, setDisplayName] = useState("");
   useEffect(() => {
-    if (params.mode === "signup") setMode("signup");
+    if (params.mode === "signup") {
+      setMode("signup");
+      trackFunnel("signup_opened", "auth");
+    }
     void storage.getDisplayName().then((name) => {
       if (name) {
         setDisplayName(name);
@@ -56,13 +60,16 @@ function AuthScreen() {
       if (!result.success) {
         Alert.alert("Error", result.error || "Something went wrong.");
       } else if (mode === "signup" && result.message) {
+        trackFunnel("account_created", "auth", { confirm_email: true });
         Alert.alert("Check your email", result.message);
       } else if (mode === "signup") {
+        trackFunnel("account_created", "auth", { confirm_email: false });
         await storage.setDisplayName(normalizeDisplayName(displayName));
         void applyPendingInvite().catch(() => {
         });
         router.replace({ pathname: "/onboarding/familiarity", params: { resume: "1" } });
       } else {
+        trackFunnel("signed_in", "auth");
         void applyPendingInvite().catch(() => {
         });
         router.replace("/");

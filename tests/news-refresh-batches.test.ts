@@ -28,8 +28,8 @@ describe('the news refresh fits in one run', () => {
     expect(cron).toContain("PERFORM cron.unschedule('refresh-market-news-evening')");
     expect(cron).toContain("'7 */2 * * *'");
     expect(cron).toContain('timeout_milliseconds := 120000');
-    const tags = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries.map((e: { tag: string }) => e.tag);
-    expect(tags[tags.length - 1]).toBe('0082_news_refresh_every_two_hours');
+    const entries = JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries as { tag: string; when: number }[];
+    expect(entries.find(e => e.tag === '0082_news_refresh_every_two_hours')?.when).toBe(1797000000082);
   });
 });
 

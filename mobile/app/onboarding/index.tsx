@@ -28,6 +28,7 @@ import { markets } from '../../lib/markets';
 import { STARTUP_STAGES } from '../../hooks/useUserXP';
 import { setStreakGoal as saveStreakGoal } from '../../lib/streakGoal';
 import { storage } from '../../lib/storage';
+import { trackFunnel } from '../../lib/funnel';
 import { clearDemoXP, getDemoXP, saveDemoXP } from '../../lib/demoXPBridge';
 import { useAuth } from '../../hooks/useAuth';
 import { DemoLesson } from '../../components/demo/DemoLesson';
@@ -546,6 +547,12 @@ export default function OnboardingScreen() {
   const instant = !!bundled || industry === 'ai';
   const lessonTitle = bundled?.title ?? (industry === 'ai' ? AI_FIRST_LESSON_TITLE : first?.title ?? AI_FIRST_LESSON_TITLE);
 
+  // First-open funnel: every screen a newcomer reaches, in order, before an account exists.
+  useEffect(() => {
+    trackFunnel('onboarding_step', step, { index: ORDER.indexOf(step), signed_in: !!user });
+  }, [step]);
+  const lessonKind = bundled ? 'playful' : industry === 'ai' ? 'demo' : first ? 'day1' : 'demo';
+
   const go = (next: Step) => {
     enter.setValue(0);
     setReaction(null);
@@ -555,6 +562,10 @@ export default function OnboardingScreen() {
   // Each answer is kept on the device as it is given; after sign-up the familiarity screen
   // (resume=1) attaches industry, goal and level to the account, as before.
   const next = () => {
+    if (step === 'industry' && industry) trackFunnel('onboarding_answer', step, { value: industry });
+    if (step === 'goal' && goal) trackFunnel('onboarding_answer', step, { value: goal });
+    if (step === 'level' && level) trackFunnel('onboarding_answer', step, { value: level });
+    if (step === 'commit' && streakGoal) trackFunnel('onboarding_answer', step, { value: streakGoal });
     if (step === 'industry' && industry) void storage.setIndustry(industry).catch(() => {});
     if (step === 'goal' && goal) void storage.setLearningGoal(goal).catch(() => {});
     if (step === 'level' && level) {
@@ -572,6 +583,7 @@ export default function OnboardingScreen() {
     else router.push({ pathname: '/auth', params: { mode: 'signup' } } as any);
   };
   const lessonDone = async () => {
+    trackFunnel('first_lesson_completed', 'lesson', { kind: 'demo', market: industry });
     const { xp } = await getDemoXP().catch(() => ({ xp: LESSON_XP, market: null }));
     setEarned(xp > 0 ? xp : LESSON_XP);
     go('complete');
@@ -587,6 +599,7 @@ export default function OnboardingScreen() {
   // takes over after a few seconds offline), then the curtain fades away.
   const startLesson = () => {
     setSkipped(false);
+    trackFunnel('first_lesson_started', 'ready', { kind: lessonKind, market: industry });
     setWiping(true);
     wipeFade.setValue(0);
     Animated.timing(wipeFade, { toValue: 1, duration: 260, useNativeDriver: true }).start(async () => {
@@ -602,6 +615,7 @@ export default function OnboardingScreen() {
     });
   };
   const realLessonDone = (xp: number) => {
+    trackFunnel('first_lesson_completed', 'lesson', { kind: 'day1', market: industry });
     const banked = Math.max(XP_REWARDS.LESSON_COMPLETE, Math.round(xp));
     if (first && industry) void savePendingLessonCredit({ stackId: first.stackId, marketId: industry, xp: banked });
     setEarned(banked);
@@ -611,6 +625,7 @@ export default function OnboardingScreen() {
   // by the end of the lesson): Home credits it after sign-up, so the streak it lights is real.
   // Offline, it falls back to the demo reward, which the account claims the same way as before.
   const playfulLessonDone = async () => {
+    trackFunnel('first_lesson_completed', 'lesson', { kind: lessonKind, market: industry });
     const wait = new Promise<null>(resolve => setTimeout(() => resolve(null), 2500));
     const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]).catch(() => null) : null);
     if (found && industry) {
@@ -622,6 +637,12 @@ export default function OnboardingScreen() {
       setEarned(LESSON_XP);
     }
     go('complete');
+  };
+  // Skip (or leaving the Day 1 lesson) goes straight to sign-up.
+  const skipLesson = () => {
+    trackFunnel('first_lesson_skipped', 'lesson', { kind: lessonKind, market: industry });
+    setSkipped(true);
+    go('signup');
   };
   const curtain = wiping ? (
     <Animated.View pointerEvents="none" style={[styles.curtain, { opacity: wipeFade }]}>
@@ -653,9 +674,9 @@ export default function OnboardingScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: COLORS.bg0 }}>
         {bundled ? (
-          <FirstLessonPlayer lesson={bundled} onComplete={() => void playfulLessonDone()} onSkip={() => { setSkipped(true); go('signup'); }} />
+          <FirstLessonPlayer lesson={bundled} onComplete={() => void playfulLessonDone()} onSkip={() => { skipLesson(); }} />
         ) : industry === 'ai' ? (
-          <DemoLesson handBack onComplete={() => void playfulLessonDone()} onSkip={() => { setSkipped(true); go('signup'); }} />
+          <DemoLesson handBack onComplete={() => void playfulLessonDone()} onSkip={() => { skipLesson(); }} />
         ) : first ? (
           <LessonScreen
             lesson={first.lesson}
@@ -663,11 +684,11 @@ export default function OnboardingScreen() {
             stackId={first.stackId}
             confirmExit={false}
             skipSummary
-            onExit={() => { setSkipped(true); go('signup'); }}
+            onExit={() => { skipLesson(); }}
             onFinish={({ xp }) => { realLessonDone(xp); }}
           />
         ) : (
-          <DemoLesson handBack onComplete={() => void lessonDone()} onSkip={() => { setSkipped(true); go('signup'); }} />
+          <DemoLesson handBack onComplete={() => void lessonDone()} onSkip={() => { skipLesson(); }} />
         )}
         {curtain}
       </View>

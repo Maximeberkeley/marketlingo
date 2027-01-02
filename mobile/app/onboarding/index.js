@@ -19,6 +19,7 @@ import { markets } from "../../lib/markets";
 import { STARTUP_STAGES } from "../../hooks/useUserXP";
 import { setStreakGoal as saveStreakGoal } from "../../lib/streakGoal";
 import { storage } from "../../lib/storage";
+import { trackFunnel } from "../../lib/funnel";
 import { clearDemoXP, getDemoXP, saveDemoXP } from "../../lib/demoXPBridge";
 import { useAuth } from "../../hooks/useAuth";
 import { DemoLesson } from "../../components/demo/DemoLesson";
@@ -312,6 +313,10 @@ function OnboardingScreen() {
   const bundled = useMemo(() => firstLessonFor(industry), [industry]);
   const instant = !!bundled || industry === "ai";
   const lessonTitle = bundled?.title ?? (industry === "ai" ? AI_FIRST_LESSON_TITLE : first?.title ?? AI_FIRST_LESSON_TITLE);
+  useEffect(() => {
+    trackFunnel("onboarding_step", step, { index: ORDER.indexOf(step), signed_in: !!user });
+  }, [step]);
+  const lessonKind = bundled ? "playful" : industry === "ai" ? "demo" : first ? "day1" : "demo";
   const go = (next2) => {
     enter.setValue(0);
     setReaction(null);
@@ -319,6 +324,10 @@ function OnboardingScreen() {
     Animated.timing(enter, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   };
   const next = () => {
+    if (step === "industry" && industry) trackFunnel("onboarding_answer", step, { value: industry });
+    if (step === "goal" && goal) trackFunnel("onboarding_answer", step, { value: goal });
+    if (step === "level" && level) trackFunnel("onboarding_answer", step, { value: level });
+    if (step === "commit" && streakGoal) trackFunnel("onboarding_answer", step, { value: streakGoal });
     if (step === "industry" && industry) void storage.setIndustry(industry).catch(() => {
     });
     if (step === "goal" && goal) void storage.setLearningGoal(goal).catch(() => {
@@ -339,6 +348,7 @@ function OnboardingScreen() {
     else router.push({ pathname: "/auth", params: { mode: "signup" } });
   };
   const lessonDone = async () => {
+    trackFunnel("first_lesson_completed", "lesson", { kind: "demo", market: industry });
     const { xp } = await getDemoXP().catch(() => ({ xp: LESSON_XP, market: null }));
     setEarned(xp > 0 ? xp : LESSON_XP);
     go("complete");
@@ -351,6 +361,7 @@ function OnboardingScreen() {
   };
   const startLesson = () => {
     setSkipped(false);
+    trackFunnel("first_lesson_started", "ready", { kind: lessonKind, market: industry });
     setWiping(true);
     wipeFade.setValue(0);
     Animated.timing(wipeFade, { toValue: 1, duration: 260, useNativeDriver: true }).start(async () => {
@@ -366,12 +377,14 @@ function OnboardingScreen() {
     });
   };
   const realLessonDone = (xp) => {
+    trackFunnel("first_lesson_completed", "lesson", { kind: "day1", market: industry });
     const banked = Math.max(XP_REWARDS.LESSON_COMPLETE, Math.round(xp));
     if (first && industry) void savePendingLessonCredit({ stackId: first.stackId, marketId: industry, xp: banked });
     setEarned(banked);
     go("complete");
   };
   const playfulLessonDone = async () => {
+    trackFunnel("first_lesson_completed", "lesson", { kind: lessonKind, market: industry });
     const wait = new Promise((resolve) => setTimeout(() => resolve(null), 2500));
     const found = first ?? (firstLoad.current ? await Promise.race([firstLoad.current, wait]).catch(() => null) : null);
     if (found && industry) {
@@ -384,6 +397,11 @@ function OnboardingScreen() {
       setEarned(LESSON_XP);
     }
     go("complete");
+  };
+  const skipLesson = () => {
+    trackFunnel("first_lesson_skipped", "lesson", { kind: lessonKind, market: industry });
+    setSkipped(true);
+    go("signup");
   };
   const curtain = wiping ? /* @__PURE__ */ React.createElement(Animated.View, { pointerEvents: "none", style: [styles.curtain, { opacity: wipeFade }] }, /* @__PURE__ */ React.createElement(Leo, { loop: "leo-reading-loop", size: 150, fallback: "reading" }), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainEyebrow }, "DAY 1"), /* @__PURE__ */ React.createElement(Text, { style: styles.curtainTitle, numberOfLines: 2 }, lessonTitle)) : null;
   const canContinue = step === "industry" ? !!industry : step === "goal" ? !!goal : step === "level" ? !!level : step === "commit" ? !!streakGoal : true;
@@ -404,11 +422,9 @@ function OnboardingScreen() {
   const leoLine = step === "industry" ? industry ? `${marketName}. Great pick!` : "Which industry do you want to learn?" : step === "goal" ? goal ? REACTIONS[goal] : "What brings you here?" : `How much do you know about ${marketName}?`;
   if (step === "lesson") {
     return /* @__PURE__ */ React.createElement(View, { style: { flex: 1, backgroundColor: COLORS.bg0 } }, bundled ? /* @__PURE__ */ React.createElement(FirstLessonPlayer, { lesson: bundled, onComplete: () => void playfulLessonDone(), onSkip: () => {
-      setSkipped(true);
-      go("signup");
+      skipLesson();
     } }) : industry === "ai" ? /* @__PURE__ */ React.createElement(DemoLesson, { handBack: true, onComplete: () => void playfulLessonDone(), onSkip: () => {
-      setSkipped(true);
-      go("signup");
+      skipLesson();
     } }) : first ? /* @__PURE__ */ React.createElement(
       LessonScreen,
       {
@@ -418,16 +434,14 @@ function OnboardingScreen() {
         confirmExit: false,
         skipSummary: true,
         onExit: () => {
-          setSkipped(true);
-          go("signup");
+          skipLesson();
         },
         onFinish: ({ xp }) => {
           realLessonDone(xp);
         }
       }
     ) : /* @__PURE__ */ React.createElement(DemoLesson, { handBack: true, onComplete: () => void lessonDone(), onSkip: () => {
-      setSkipped(true);
-      go("signup");
+      skipLesson();
     } }), curtain);
   }
   return /* @__PURE__ */ React.createElement(View, { style: [styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }] }, /* @__PURE__ */ React.createElement(View, { style: styles.topBar }, i > 0 && step !== "complete" ? /* @__PURE__ */ React.createElement(Pressable, { onPress: back, hitSlop: 12, accessibilityLabel: "Back" }, /* @__PURE__ */ React.createElement(Feather, { name: "arrow-left", size: 24, color: COLORS.textMuted })) : /* @__PURE__ */ React.createElement(View, { style: { width: 24 } }), q >= 0 ? /* @__PURE__ */ React.createElement(StepBar, { value: (q + 1) / (QUESTIONS.length + 1) }) : /* @__PURE__ */ React.createElement(View, { style: { flex: 1 } })), q >= 0 && /* @__PURE__ */ React.createElement(View, { style: styles.leoRow }, /* @__PURE__ */ React.createElement(

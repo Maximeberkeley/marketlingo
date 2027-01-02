@@ -4,6 +4,7 @@ import { storage } from '../lib/storage';
 import { log } from '../lib/logger';
 import { localDateString } from '../lib/dayMath';
 import { clearWidgetSnapshot } from '../lib/widgetBridge';
+import { claimFunnelInstall } from '../lib/funnel';
 const AuthContext = createContext(undefined);
 const AUTH_STARTUP_TIMEOUT_MS = 6000;
 function withAuthTimeout(request) {
@@ -23,6 +24,8 @@ export function AuthProvider({ children }) {
         const persistUserId = (nextUser) => {
             if (!nextUser)
                 return;
+            // Attach this phone's first-open funnel rows to the account (once per account, never blocks).
+            void claimFunnelInstall(nextUser.id);
             void storage.setUserId(nextUser.id).catch((storageError) => {
                 log.warn('[Auth] Failed to persist user id:', storageError);
             });
